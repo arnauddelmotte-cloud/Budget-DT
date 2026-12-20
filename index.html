@@ -148,6 +148,7 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .foot{margin-top:30px;font-size:12px;color:var(--muted);line-height:1.6}
 .addbtn{margin-top:10px}
 .note{font-size:12px;color:var(--muted);margin-top:6px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .tl{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .tl-col{flex:1 1 300px;min-width:250px}
 .tl-col h3{font-family:var(--fdisp);font-size:13px;color:var(--accent);margin:0 0 10px;text-transform:uppercase;letter-spacing:.07em}
@@ -160,6 +161,7 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .tl-depts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .dchip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .dchip b{color:var(--primary);font-weight:600}
+.ddot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .tl-sum{font-size:11.5px;color:var(--muted);margin-top:4px}
 .tl-item.relache{opacity:.55}
 .topstick{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -563,12 +565,13 @@ const cellDeriv=(ii,tt,pp)=>`<b>${ii||'·'}</b>`+((tt||pp)?`<span class="deriv">
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function frShort(n){const dt=new Date(n*864e5);return dt.getUTCDate()+' '+MOIS[dt.getUTCMonth()];}
 const TLCOL={dech:'#8a6d3b',mont:'#b2801f',msp:'#1f3a5f',ital:'#2f7d55',mso:'#2f7d55',gepiano:'#7a4fb0',prege:'#7a4fb0',gen:'#7a4fb0',repr:'#b5541f',present:'#2f8f9f',demont:'#8a6d3b',relache:'#9aa7b6',mspstudio:'#1f3a5f'};
+const DEPTCOL={mach:'#c06a2b',elec:'#c9a227',son:'#2f7d55',video:'#7a4fb0',acc:'#2f8f9f',hab:'#b5417a',maq:'#3b6fb0'};
 function headcount(type){const a=state.act[type];if(!a)return null;let tot=0,perm=0,int=0;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;tot+=t;perm+=Math.min(p,t);int+=Math.max(0,t-p);});return {tot,perm,int};}
 function tlItem(type,s,e,days,forceLabel){const a=state.act[type];const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
  const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));
  let body='';
  if(a&&type!=='relache'){let tot=0,perm=0;const parts=[];
-  DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0,ii=Math.max(0,t-p);tot+=t;perm+=Math.min(p,t);if(ii>0)parts.push(`<span class="dchip">${d.short} <b>${ii}</b></span>`);});
+  DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0,ii=Math.max(0,t-p);tot+=t;perm+=Math.min(p,t);if(ii>0)parts.push(`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <b>${ii}</b></span>`);});
   const chips=parts.length?`<div class="tl-depts">${parts.join('')}</div>`:`<div class="tl-sum">Couvert par les permanents — aucun intermittent</div>`;
   body=chips+`<div class="tl-sum">${tot} au total · ${perm} permanents mobilisés</div>`;}
  return `<div class="tl-item${type==='relache'?' relache':''}" style="border-left-color:${col}"><div class="tl-date">${dr}</div><div class="tl-main"><span class="tl-label">${esc(lab)}</span><span class="tl-days">${days} j</span></div>${body}</div>`;}
@@ -579,7 +582,8 @@ function buildTimeline(){const el=document.getElementById('timeline');if(!el)ret
  const plateau=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
  let studioCol='';const sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);
  if(sn>0&&sd!=null)studioCol=`<div class="tl-col tl-studio"><h3>Studio ∥</h3>${tlItem('mspstudio',sd,sd+sn-1,sn,'MSP studio')}</div>`;
- el.innerHTML=`<div class="tl"><div class="tl-col"><h3>Plateau</h3>${plateau}</div>${studioCol}</div>`;}
+ const legend=`<div class="tl-legend">${DEPTS.map(d=>`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short}</span>`).join('')}</div>`;
+ el.innerHTML=legend+`<div class="tl"><div class="tl-col"><h3>Plateau</h3>${plateau}</div>${studioCol}</div>`;}
 
 /* ============ rendu ============ */
 function buildHead(){let h='<th class="act">Service</th>';DEPTS.forEach(d=>h+=`<th>${d.short}</th>`);h+='<th>Jours</th><th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
