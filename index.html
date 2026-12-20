@@ -425,7 +425,7 @@ const EVTYPES=[{key:'repr',label:'Représentation'},{key:'gen',label:'Générale
 const PATRON_ACTS=['dech','mont','demont','svclum','msp','entretien'];
 const DEF_PATRON={dech:[1,0,1,0,0],mont:[1,0,1,1,0],svclum:[1,0,0,0,0],msp:[1,0,1,1,0],ital:[0,0,1,0,0],mso:[0,0,1,1,0],gepiano:[0,0,0,1,1],prege:[0,0,0,1,1],gen:[0,0,0,1,1],repr:[0,0,0,1,1],demont:[1,0,1,1,0],mspstudio:[1,0,1,0,0],present:[0,0,1,0,0],entretien:[1,0,1,0,0]};
 const MAQ_H=8,STORE='oonm-budget-dt-v2',OLD='oonm-budget-dt-v1';
-const EXPORTS=[['pagedegarde','Page de garde'],['recap','Récapitulatif'],['services','Détail services'],['calendrier','Calendrier'],['effectifs','Effectifs (total/perm/interm)'],['patron','Patron de service'],['persext','Personnel extérieur'],['frais','Frais & transports'],['studio','MSP studio'],['prep','Préparation'],['maq','Maquillage'],['tarifs','Tarifs']];
+const EXPORTS=[['pagedegarde','Page de garde'],['recap','Récapitulatif'],['frise','Frise de production'],['services','Détail services'],['calendrier','Calendrier'],['effectifs','Effectifs (total/perm/interm)'],['patron','Patron de service'],['persext','Personnel extérieur'],['frais','Frais & transports'],['studio','MSP studio'],['prep','Préparation'],['maq','Maquillage'],['tarifs','Tarifs']];
 
 /* ============ données ============ */
 function defMaq(){return {fenCho:50,fenSol:120,taux:26.5,hpj:8,cats:[]};}
@@ -575,10 +575,12 @@ function tlItem(type,s,e,days,forceLabel){const a=state.act[type];const col=TLCO
   const chips=parts.length?`<div class="tl-depts">${parts.join('')}</div>`:`<div class="tl-sum">Couvert par les permanents — aucun intermittent</div>`;
   body=chips+`<div class="tl-sum">${tot} au total · ${perm} permanents mobilisés</div>`;}
  return `<div class="tl-item${type==='relache'?' relache':''}" style="border-left-color:${col}"><div class="tl-date">${dr}</div><div class="tl-main"><span class="tl-label">${esc(lab)}</span><span class="tl-days">${days} j</span></div>${body}</div>`;}
+function tlPeriods(){const cal=genCalendar(state.plan),per=[];cal.days.forEach(d=>{if(d.type==='gap')return;const last=per[per.length-1];if(last&&last.type===d.type&&d.n===last.endN+1){last.endN=d.n;last.days++;}else per.push({type:d.type,startN:d.n,endN:d.n,days:1});});return per;}
+function tlInt(type){const a=state.act[type],o={tot:0,perm:0,per:{}};if(!a)return o;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;o.tot+=t;o.perm+=Math.min(p,t);o.per[d.key]=Math.max(0,t-p);});return o;}
+function tlRange(s,e){return s===e?frShort(s):frShort(s)+' – '+frShort(e);}
 function buildTimeline(){const el=document.getElementById('timeline');if(!el)return;
  if(!datesSet()){el.innerHTML='<p class="note">Renseignez la date de début (onglet Planning) pour générer la frise.</p>';return;}
- const cal=genCalendar(state.plan),per=[];
- cal.days.forEach(d=>{if(d.type==='gap')return;const last=per[per.length-1];if(last&&last.type===d.type&&d.n===last.endN+1){last.endN=d.n;last.days++;}else per.push({type:d.type,startN:d.n,endN:d.n,days:1});});
+ const per=tlPeriods();
  const plateau=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
  let studioCol='';const sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);
  if(sn>0&&sd!=null)studioCol=`<div class="tl-col tl-studio"><h3>Studio ∥</h3>${tlItem('mspstudio',sd,sd+sn-1,sn,'MSP studio')}</div>`;
@@ -790,6 +792,12 @@ document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspd
   let y3=doc.lastAutoTable.finalY+18,gBud=budI+ab.reduce((s,x)=>s+x[1],0);doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL GÉNÉRAL — prévisionnel',M+12,y3+18);const gt=eur.format(r.grand);doc.text(gt,W-M-12-doc.getTextWidth(gt),y3+18);
   doc.setFontSize(13);doc.text('TOTAL GÉNÉRAL — budget',M+12,y3+37);const gb=eur.format(gBud);doc.text(gb,W-M-12-doc.getTextWidth(gb),y3+37);}
+ // frise
+ if(ex.frise&&datesSet()){let y=title(newPage(),'Frise de production');
+  const rows=tlPeriods().map(p=>{const o=tlInt(p.type);const svc=DEPTS.filter(d=>o.per[d.key]>0).map(d=>d.short+' '+o.per[d.key]).join(' · ');return [tlRange(p.startN,p.endN),labelOf(p.type),p.days,p.type==='relache'?'—':(svc||'couvert perm.'),p.type==='relache'?'':o.tot,p.type==='relache'?'':o.perm];});
+  const sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);
+  if(sn>0&&sd!=null){const o=tlInt('mspstudio');const svc=DEPTS.filter(d=>o.per[d.key]>0).map(d=>d.short+' '+o.per[d.key]).join(' · ');rows.push([tlRange(sd,sd+sn-1),'MSP studio (∥)',sn,svc||'—',o.tot,o.perm]);}
+  doc.autoTable({startY:y+10,head:[['Dates','Phase','J','Intermittents par service','Tot.','Perm.']],body:rows,styles:{font:'helvetica',fontSize:8.5,cellPadding:3.5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{2:{halign:'center'},4:{halign:'right'},5:{halign:'right'}},margin:{left:M,right:M}});}
  // effectifs
  if(ex.effectifs){let y=title(newPage(),'Effectifs par service');
   const eb=ACTS.filter(a=>DEPTS.some(d=>(state.act[a.key].tot[d.key]||0)>0)).map(a=>[a.label,...DEPTS.map(d=>{const tt=state.act[a.key].tot[d.key]||0,pp=state.act[a.key].perm[d.key]||0,ii=Math.max(0,tt-pp);return tt||pp?`${ii} (${tt}−${pp})`:'';})]);
@@ -848,6 +856,10 @@ document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLS
   ACTS.forEach(a=>d.push([a.label,...DEPTS.map(x=>state.act[a.key].tot[x.key]||0),...DEPTS.map(x=>state.act[a.key].perm[x.key]||0),...DEPTS.map(x=>Math.max(0,(state.act[a.key].tot[x.key]||0)-(state.act[a.key].perm[x.key]||0)))]));
   d.push([]);d.push(['Permanents en poste',...DEPTS.map(x=>state.permanents[x.key]||0)]);
   add('Effectifs',d,[{wch:24},...Array(21).fill({wch:7})]);}
+ if(ex.frise&&datesSet()){const d=[['Dates','Phase','Jours',...DEPTS.map(x=>x.short),'Total','Permanents']];
+  tlPeriods().forEach(p=>{const o=tlInt(p.type);d.push([tlRange(p.startN,p.endN),labelOf(p.type),p.days,...DEPTS.map(x=>p.type==='relache'?'':(o.per[x.key]||0)),p.type==='relache'?'':o.tot,p.type==='relache'?'':o.perm]);});
+  const sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);if(sn>0&&sd!=null){const o=tlInt('mspstudio');d.push([tlRange(sd,sd+sn-1),'MSP studio (∥)',sn,...DEPTS.map(x=>o.per[x.key]||0),o.tot,o.perm]);}
+  add('Frise',d,[{wch:18},{wch:24},{wch:6},...Array(7).fill({wch:7}),{wch:7},{wch:11}]);}
  if(ex.services){const d=[['Service','Jours','Coût (€)']];ACTS.forEach(a=>d.push([a.label,jm[a.key]||0,Math.round(r.actC[a.key]||0)]));add('Détail services',d,[{wch:26},{wch:8},{wch:12}]);}
  if(ex.patron){const d=[['Activité','8-12','12-14','14-18','18-20','20-23']];PATRON_ACTS.forEach(k=>{const p=state.patron[k]||DEF_PATRON[k];d.push([ACTS.find(x=>x.key===k).label,...p]);});add('Patron',d,[{wch:24},...Array(5).fill({wch:7})]);}
  if(ex.calendrier&&r.cal.days.length){const d=[['Date','Jour','Service']];r.cal.days.forEach(x=>{const dt=new Date(x.n*864e5);d.push([frDate(dstr(x.n)),JOURS_FR[dt.getUTCDay()],labelOf(x.type)]);});add('Calendrier',d,[{wch:12},{wch:10},{wch:24}]);}
