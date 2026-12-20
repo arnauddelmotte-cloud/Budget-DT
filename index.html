@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fbody);font-variant
 <body>
 <style>
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px 72px}
-header.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.bar{background:var(--surface)}
 .bar-in{max-width:1060px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between}
 .brand{display:flex;flex-direction:column;gap:2px;min-width:0}
 .brand .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
@@ -140,14 +140,38 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .foot{margin-top:30px;font-size:12px;color:var(--muted);line-height:1.6}
 .addbtn{margin-top:10px}
 .note{font-size:12px;color:var(--muted);margin-top:6px}
+.topstick{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.bar{border-bottom:none}
+nav.tabs{background:transparent}
+.tabs-in{max-width:1060px;margin:0 auto;padding:4px 10px 10px;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;min-height:44px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.tab svg{width:18px;height:18px;flex:0 0 auto}
+.tab:hover{color:var(--ink);border-color:var(--primary)}
+.tab[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 3px 10px rgba(31,58,95,.28)}
+.panel{display:none}
+.panel.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card,.recap,.scroll{box-shadow:0 1px 3px rgba(20,30,50,.06)}
+details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
+.panel>section:first-child{margin-top:14px}
 </style>
 
+<div class="topstick">
 <header class="bar">
   <div class="bar-in">
     <div class="brand"><span class="k">Opéra Orchestre National Montpellier</span><h1>Budget prévisionnel — Direction technique</h1></div>
     <div class="total-chip"><div class="lbl">Total général — prévisionnel</div><div class="val" id="grandTotal">—</div><div class="sub">Budget : <b id="grandBudget">—</b></div></div>
   </div>
 </header>
+<nav class="tabs"><div class="tabs-in" id="tabs" role="tablist">
+  <button class="tab" type="button" data-tab="planning" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>Planning</button>
+  <button class="tab" type="button" data-tab="effectifs" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.6a3 3 0 0 1 0 4.8M20.5 20c0-2.4-1.6-4-3.6-4.6"/></svg>Équipes</button>
+  <button class="tab" type="button" data-tab="maquillage" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 9.5 10 19H5v-5z"/><path d="M12.5 6.5 17.5 11.5"/></svg>Maquillage</button>
+  <button class="tab" type="button" data-tab="budget" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7.5a5 5 0 1 0 0 9"/><path d="M4 11h8M4 14h8"/></svg>Budget</button>
+  <button class="tab" type="button" data-tab="recap" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12.5h6M9 16h6"/></svg>Récap &amp; export</button>
+</div></nav>
+</div>
 
 <div class="wrap">
   <div class="projbar">
@@ -166,6 +190,7 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
     <div class="field prod"><label for="prod">Titre de l'ouvrage (= nom du projet)</label><input id="prod" type="text" placeholder="ex. Lucie de Lammermoor" autocomplete="off"></div>
   </div>
 
+  <div class="panel on" data-panel="planning">
   <section>
     <div class="sec-h"><h2>Dates &amp; planning</h2><span class="hint">Le calendrier et les jours par service se calculent d'ici</span></div>
     <div class="card">
@@ -191,7 +216,9 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
       <div class="cal" id="cal-list"></div>
     </details>
   </section>
+  </div>
 
+  <div class="panel" data-panel="effectifs">
   <section>
     <div class="sec-h"><h2>Effectif permanent de l'établissement</h2><span class="hint">Référence / plafond (OONM)</span></div>
     <div class="card"><div class="perm0" id="perm0"></div></div>
@@ -227,7 +254,9 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
       <p class="note">Ces plages pilotent les phases hors spectacle (déchargement, montage, démontage, service lumière, MSP, entretien). Pour les italiennes, MSO, générales et représentations, les plages sont déduites des horaires saisis dans les événements.</p>
     </div>
   </section>
+  </div>
 
+  <div class="panel" data-panel="maquillage">
   <section>
     <div class="sec-h"><h2>Maquillage — dimensionnement</h2><span class="hint">Nombre de maquilleuses selon les fenêtres</span></div>
     <div class="card">
@@ -248,7 +277,9 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
       <button class="minibtn addbtn" id="maq-apply" type="button">Appliquer aux générales &amp; représentations</button>
     </div>
   </section>
+  </div>
 
+  <div class="panel" data-panel="budget">
   <section>
     <div class="sec-h"><h2>Autres postes</h2><span class="hint">Détail → récapitulatif</span></div>
     <div class="grid2">
@@ -286,7 +317,9 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
       </div>
     </details>
   </section>
+  </div>
 
+  <div class="panel" data-panel="recap">
   <section>
     <div class="sec-h"><h2>Récapitulatif</h2>
       <span class="round-ctl">Budget arrondi au supérieur
@@ -309,6 +342,7 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
     <div class="tarif-grid" id="tarif-grid"></div>
     <div style="padding:0 16px 16px;font-size:12px;color:var(--muted)">Maq/Coiff = forfait 8 h / jour de présence. Vidéo = forfait / jour (chiffrage MSP studio et §vidéo).</div>
   </details>
+  </div>
 
   <div class="foot">Réplique complète du classeur Excel : dates → calendrier → heures par service (plage par plage) → budget intermittent par département, identique à l'Excel. Modèle permanents/intermittents, patron de service éditable, module maquillage, postes détaillés (personnel extérieur, frais, transports, préparation) et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json avant toute grosse mise à jour.</div>
 </div>
@@ -374,11 +408,11 @@ const SEEDS=[{key:'lucie-comedie-v4',data:LUCIE_SEED},{key:'modele-vierge',data:
 
 function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settings.seeded=[];let added=null;
  SEEDS.forEach(s=>{if(!store.settings.seeded.includes(s.key)){const p=newProject(s.data);store.projects.push(p);store.settings.seeded.push(s.key);if(!added&&s.key==='lucie-comedie-v4')added=p.id;}});return added;}
-function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'interm',exportSel:ex};}
+function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'interm',exportSel:ex,tab:'planning'};}
 function loadStore(){let store=null;
  try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));
    if(!s.settings)s.settings=defSettings();if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;
-   if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.exportSel){s.settings.exportSel={};EXPORTS.forEach(e=>s.settings.exportSel[e[0]]=true);}
+   if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.tab)s.settings.tab='planning';if(!s.settings.exportSel){s.settings.exportSel={};EXPORTS.forEach(e=>s.settings.exportSel[e[0]]=true);}
    store=s;}}catch(e){}
  if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:defSettings(),currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
  const fs=applySeeds(store);if(!store.currentId)store.currentId=fs||(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
@@ -717,10 +751,17 @@ document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLS
  if(!any){setStatus('Sélectionnez au moins un élément à exporter.','err');return;}
  doSave(fname('xlsx'),new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Fichier Excel prêt.');});
 
+/* ============ onglets ============ */
+function setTab(t){if(!document.querySelector(`.panel[data-panel="${t}"]`))t='planning';store.settings.tab=t;
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===t));
+ document.querySelectorAll('#tabs .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));
+ try{window.scrollTo(0,0);}catch(e){}persist();}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;setTab(b.dataset.tab);});
+
 /* ============ service worker ============ */
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
-buildHead();buildProjects();syncRoundSeg();renderAll();
+buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 </script>
 </body>
 </html>
