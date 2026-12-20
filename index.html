@@ -402,7 +402,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   </details>
   </div>
 
-  <div class="foot">Réplique complète du classeur Excel : dates → calendrier → heures par service (plage par plage) → budget intermittent par département, identique à l'Excel. Modèle permanents/intermittents, patron de service éditable, module maquillage, postes détaillés (personnel extérieur, frais, transports, préparation) et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json avant toute grosse mise à jour.</div>
+  <div class="foot">Réplique complète du classeur Excel : dates → calendrier → heures par service (plage par plage) → budget intermittent par département, identique à l'Excel. Modèle permanents/intermittents, patron de service éditable, module maquillage, postes détaillés (personnel extérieur, frais, transports, préparation) et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json avant toute grosse mise à jour. <span id="build" style="color:var(--accent);font-weight:600"></span></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -909,6 +909,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v16';})();
 </script>
 </body>
 </html>
