@@ -229,9 +229,9 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <section>
     <div class="sec-h"><h2>Services — effectifs</h2>
       <span class="seg" id="matSeg">
-        <button type="button" data-mode="interm">Intermittents</button>
         <button type="button" data-mode="tot">Effectif total</button>
-        <button type="button" data-mode="perm">Permanents mobilisés</button>
+        <button type="button" data-mode="perm">Permanents</button>
+        <button type="button" data-mode="interm">Intermittents</button>
       </span>
     </div>
     <p class="note" id="mat-note">Intermittents à engager = effectif total nécessaire − permanents mobilisés. Les jours sont calculés d'après les dates.</p>
@@ -410,7 +410,7 @@ const SEEDS=[{key:'lucie-ref-2026-12',data:Object.assign({},LUCIE_SEED,{producti
 
 function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settings.seeded=[];let added=null;
  SEEDS.forEach(s=>{if(!store.settings.seeded.includes(s.key)){const p=newProject(s.data);store.projects.push(p);store.settings.seeded.push(s.key);if(!added&&/lucie/.test(s.key))added=p.id;}});return added;}
-function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'interm',exportSel:ex,tab:'planning'};}
+function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning'};}
 function loadStore(){let store=null;
  try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));
    if(!s.settings)s.settings=defSettings();if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;
