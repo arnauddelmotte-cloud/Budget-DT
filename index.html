@@ -157,7 +157,10 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .tl-main{display:flex;align-items:baseline;gap:8px;margin:1px 0 2px}
 .tl-label{font-weight:600;font-size:15px}
 .tl-days{font-size:12px;color:var(--muted)}
-.tl-people{font-size:13px;color:var(--ink)}.tl-people b{color:var(--primary);font-weight:600}
+.tl-depts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.dchip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.dchip b{color:var(--primary);font-weight:600}
+.tl-sum{font-size:11.5px;color:var(--muted);margin-top:4px}
 .tl-item.relache{opacity:.55}
 .topstick{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 header.bar{border-bottom:none}
@@ -241,7 +244,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <section>
     <div class="sec-h"><h2>Frise de production</h2><span class="hint">Quoi, quand, avec qui — en un coup d'œil</span></div>
     <div id="timeline"></div>
-    <p class="note">Effectif du jour par période : <b>total</b> · permanents · intermittents. La piste « Studio ∥ » s'affiche en parallèle quand des répétitions studio ont lieu pendant les services au plateau.</p>
+    <p class="note">Par période : les intermittents à engager <b>par service</b> (chips), puis le total et les permanents mobilisés. La piste « Studio ∥ » s'affiche en parallèle quand des répétitions studio ont lieu pendant les services au plateau.</p>
   </section>
   </div>
 
@@ -561,10 +564,14 @@ const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.',
 function frShort(n){const dt=new Date(n*864e5);return dt.getUTCDate()+' '+MOIS[dt.getUTCMonth()];}
 const TLCOL={dech:'#8a6d3b',mont:'#b2801f',msp:'#1f3a5f',ital:'#2f7d55',mso:'#2f7d55',gepiano:'#7a4fb0',prege:'#7a4fb0',gen:'#7a4fb0',repr:'#b5541f',present:'#2f8f9f',demont:'#8a6d3b',relache:'#9aa7b6',mspstudio:'#1f3a5f'};
 function headcount(type){const a=state.act[type];if(!a)return null;let tot=0,perm=0,int=0;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;tot+=t;perm+=Math.min(p,t);int+=Math.max(0,t-p);});return {tot,perm,int};}
-function tlItem(type,s,e,days,forceLabel){const hc=headcount(type);const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
+function tlItem(type,s,e,days,forceLabel){const a=state.act[type];const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
  const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));
- const people=(type==='relache')?'':(hc?`${hc.tot} pers · <b>${hc.perm}</b> perm · <b>${hc.int}</b> int`:'');
- return `<div class="tl-item${type==='relache'?' relache':''}" style="border-left-color:${col}"><div class="tl-date">${dr}</div><div class="tl-main"><span class="tl-label">${esc(lab)}</span><span class="tl-days">${days} j</span></div>${people?`<div class="tl-people">${people}</div>`:''}</div>`;}
+ let body='';
+ if(a&&type!=='relache'){let tot=0,perm=0;const parts=[];
+  DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0,ii=Math.max(0,t-p);tot+=t;perm+=Math.min(p,t);if(ii>0)parts.push(`<span class="dchip">${d.short} <b>${ii}</b></span>`);});
+  const chips=parts.length?`<div class="tl-depts">${parts.join('')}</div>`:`<div class="tl-sum">Couvert par les permanents — aucun intermittent</div>`;
+  body=chips+`<div class="tl-sum">${tot} au total · ${perm} permanents mobilisés</div>`;}
+ return `<div class="tl-item${type==='relache'?' relache':''}" style="border-left-color:${col}"><div class="tl-date">${dr}</div><div class="tl-main"><span class="tl-label">${esc(lab)}</span><span class="tl-days">${days} j</span></div>${body}</div>`;}
 function buildTimeline(){const el=document.getElementById('timeline');if(!el)return;
  if(!datesSet()){el.innerHTML='<p class="note">Renseignez la date de début (onglet Planning) pour générer la frise.</p>';return;}
  const cal=genCalendar(state.plan),per=[];
