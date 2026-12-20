@@ -208,6 +208,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <button class="tab" type="button" data-tab="maquillage" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 9.5 10 19H5v-5z"/><path d="M12.5 6.5 17.5 11.5"/></svg>Maquillage</button>
   <button class="tab" type="button" data-tab="studio" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5l-2 4M13 5l-2 4M18 5l-2 4"/></svg>Studio &amp; prépa</button>
   <button class="tab" type="button" data-tab="budget" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7.5a5 5 0 1 0 0 9"/><path d="M4 11h8M4 14h8"/></svg>Budget</button>
+  <button class="tab" type="button" data-tab="prod" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12H3z"/><path d="M3 7l2-3h14l2 3M12 11v4M9 13h6"/></svg>Nouvelle production</button>
   <button class="tab" type="button" data-tab="recap" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12.5h6M9 16h6"/></svg>Récap &amp; export</button>
 </div></nav>
 </div>
@@ -392,6 +393,34 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   </section>
   </div>
 
+  <div class="panel" data-panel="prod">
+  <section>
+    <div class="sec-h"><h2>Budget de production</h2><span class="hint">Décors, costumes, accessoires, son, lumière, vidéo, maquillage…</span></div>
+    <div class="grid2"><div class="post"><label for="prod-global">Budget global alloué</label><span class="ei"><input id="prod-global" inputmode="numeric" type="number" min="0" step="100"><span class="eu">€</span></span></div></div>
+    <p class="note" id="prod-reste-note"></p>
+  </section>
+  <section>
+    <div class="sec-h"><h2>Par catégorie</h2><span class="hint">Budget · Réalisé · Écart</span></div>
+    <div class="card dtab">
+      <table class="dt" id="t-prodcat">
+        <thead><tr><th>Catégorie</th><th>Budget (€)</th><th>Réalisé (€)</th><th>Écart (€)</th></tr></thead>
+        <tbody id="prodcat-body"></tbody>
+        <tfoot><tr><td>Total</td><td class="tot" id="pr-btot">—</td><td class="tot" id="pr-rtot">—</td><td class="tot" id="pr-etot">—</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+  <section>
+    <div class="sec-h"><h2>Dépenses / engagements</h2><span class="hint">Alimente le « réalisé » par catégorie</span></div>
+    <div class="card dtab">
+      <table class="dt" id="t-prodlines">
+        <thead><tr><th>Désignation</th><th>Catégorie</th><th>Montant (€)</th><th></th></tr></thead>
+        <tbody id="prodlines-body"></tbody>
+      </table>
+      <button class="minibtn addbtn" id="prodline-add" type="button">+ Ajouter une ligne</button>
+    </div>
+  </section>
+  </div>
+
   <div class="panel" data-panel="recap">
   <section>
     <div class="sec-h"><h2>Récapitulatif</h2>
@@ -399,6 +428,11 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
         <span class="seg" id="roundSeg"><button type="button" data-step="500">500 €</button><button type="button" data-step="1000">1000 €</button></span></span>
     </div>
     <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Budget</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
+  </section>
+
+  <section id="prodrecap-sec">
+    <div class="sec-h"><h2>Budget de production</h2><span class="hint">Décors, costumes, accessoires…</span></div>
+    <div class="recap"><table class="rc"><thead><tr><th>Catégorie</th><th style="text-align:right">Budget</th><th style="text-align:right">Réalisé</th><th style="text-align:right">Écart</th></tr></thead><tbody id="prodrecap-body"></tbody></table></div>
   </section>
 
   <section>
@@ -440,7 +474,9 @@ const EVTYPES=[{key:'repr',label:'Représentation'},{key:'gen',label:'Générale
 const PATRON_ACTS=['dech','mont','demont','svclum','msp','entretien'];
 const DEF_PATRON={dech:[1,0,1,0,0],mont:[1,0,1,1,0],svclum:[1,0,0,0,0],msp:[1,0,1,1,0],ital:[0,0,1,0,0],mso:[0,0,1,1,0],gepiano:[0,0,0,1,1],prege:[0,0,0,1,1],gen:[0,0,0,1,1],repr:[0,0,0,1,1],demont:[1,0,1,1,0],mspstudio:[1,0,1,0,0],present:[0,0,1,0,0],entretien:[1,0,1,0,0]};
 const MAQ_H=8,STORE='oonm-budget-dt-v2',OLD='oonm-budget-dt-v1';
-const EXPORTS=[['pagedegarde','Page de garde'],['recap','Récapitulatif'],['frise','Frise de production'],['services','Détail services'],['calendrier','Calendrier'],['effectifs','Effectifs (total/perm/interm)'],['patron','Patron de service'],['persext','Personnel extérieur'],['frais','Frais & transports'],['studio','MSP studio'],['prep','Préparation'],['maq','Maquillage'],['tarifs','Tarifs']];
+const PROD_CATS=[{k:'decors',l:'Décors'},{k:'costumes',l:'Costumes'},{k:'acc',l:'Accessoires'},{k:'son',l:'Son'},{k:'lum',l:'Lumière'},{k:'video',l:'Vidéo'},{k:'maq',l:'Maquillage'},{k:'coif',l:'Coiffure'},{k:'autres',l:'Autres'}];
+function defProd(){const budgets={};PROD_CATS.forEach(c=>budgets[c.k]=0);return {global:0,budgets,lines:[]};}
+const EXPORTS=[['pagedegarde','Page de garde'],['recap','Récapitulatif'],['frise','Frise de production'],['services','Détail services'],['calendrier','Calendrier'],['effectifs','Effectifs (total/perm/interm)'],['patron','Patron de service'],['persext','Personnel extérieur'],['frais','Frais & transports'],['studio','MSP studio'],['prep','Préparation'],['prod','Budget de production'],['maq','Maquillage'],['tarifs','Tarifs']];
 
 /* ============ données ============ */
 function defMaq(){return {fenCho:50,fenSol:120,taux:26.5,hpj:8,cats:[]};}
@@ -454,7 +490,7 @@ function blankData(){const rates={};DEPTS.forEach(d=>rates[d.key]=d.rate);
  const act={};ACTS.forEach(a=>{const tot={},perm={};DEPTS.forEach(d=>{tot[d.key]=0;perm[d.key]=0;});act[a.key]={tot,perm};});
  const patron={};Object.keys(DEF_PATRON).forEach(k=>patron[k]=DEF_PATRON[k].slice());
  return {production:'',plan:{debut:'',dech:0,montage:0,msp:0,demont:0,studioDate:'',studioNb:0,studioHj:8,events:[],overrides:{}},
-  permanents,rates,patron,act,regie:0,persext:defPersext(),transports:defTransports(),frais:defFrais(),prep:defPrep(),maq:defMaq()};}
+  permanents,rates,patron,act,regie:0,persext:defPersext(),transports:defTransports(),frais:defFrais(),prep:defPrep(),maq:defMaq(),prod:defProd()};}
 function cleanData(s){const b=blankData();if(!s)return b;b.production=s.production||'';
  const sp=s.plan||{};b.plan.debut=sp.debut||'';['dech','montage','msp','demont','studioNb'].forEach(k=>b.plan[k]=+sp[k]||0);b.plan.studioDate=sp.studioDate||'';b.plan.studioHj=+sp.studioHj||8;
  if(Array.isArray(sp.events))b.plan.events=sp.events.map(e=>({type:e.type||'repr',date:e.date||'',deb:(e.deb===''||e.deb==null)?'':+e.deb,fin:(e.fin===''||e.fin==null)?'':+e.fin}));
@@ -478,6 +514,7 @@ function cleanData(s){const b=blankData();if(!s)return b;b.production=s.producti
  if(Array.isArray(s.prep))b.prep=s.prep.map(l=>({service:l.service||'',jours:+l.jours||0,perm:+l.perm||0,interm:+l.interm||0,hj:+l.hj||0,tarif:+l.tarif||0}));
  if(s.maq){b.maq.fenCho=+s.maq.fenCho||50;b.maq.fenSol=+s.maq.fenSol||120;b.maq.taux=+s.maq.taux||0;b.maq.hpj=+s.maq.hpj||8;
   if(Array.isArray(s.maq.cats))b.maq.cats=s.maq.cats.map(c=>({label:c.label||'',group:c.group==='sol'?'sol':'cho',nb:+c.nb||0,duree:+c.duree||0}));}
+ if(s.prod){b.prod.global=+s.prod.global||0;PROD_CATS.forEach(c=>{if(typeof (s.prod.budgets||{})[c.k]==='number')b.prod.budgets[c.k]=s.prod.budgets[c.k];});if(Array.isArray(s.prod.lines))b.prod.lines=s.prod.lines.map(l=>({desig:l.desig||'',cat:PROD_CATS.some(c=>c.k===l.cat)?l.cat:'autres',montant:+l.montant||0}));}
  return b;}
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function newProject(data){return {id:uid(),updatedAt:Date.now(),data:cleanData(data||blankData())};}
@@ -716,6 +753,19 @@ function buildStudioTable(){const b=document.getElementById('studio-body');if(!b
  b.innerHTML=DEPTS.map(d=>{const eff=effOf('mspstudio',d.key),forf=d.forfaitJour,rt=state.rates[d.key]||0;const th=forf?'—':eff*hj*sn;const cost=forf?eff*sn*rt:eff*hj*sn*rt;
   return `<tr><td>${d.label}</td><td>${eff}</td><td>${forf?'forfait':hj}</td><td>${sn}</td><td>${forf?'—':num.format(th)}</td><td>${num.format(rt)}</td><td class="tot">${eur.format(cost)}</td></tr>`;}).join('');
  const el=document.getElementById('studio-total');if(el)el.textContent=eur.format(r.studio);}
+function prodRecap(){const p=state.prod||defProd(),lines=p.lines||[];const rows=PROD_CATS.map(c=>{const budget=+p.budgets[c.k]||0,realise=lines.filter(l=>l.cat===c.k).reduce((s,l)=>s+(+l.montant||0),0);return {k:c.k,l:c.l,budget,realise,ecart:budget-realise};});
+ const budgetTot=rows.reduce((s,x)=>s+x.budget,0),realiseTot=rows.reduce((s,x)=>s+x.realise,0);return {rows,budgetTot,realiseTot,ecartTot:budgetTot-realiseTot,global:+p.global||0};}
+function buildProd(){const p=state.prod;const g=document.getElementById('prod-global');if(g)g.value=p.global||'';
+ const cb=document.getElementById('prodcat-body');if(cb)cb.innerHTML=PROD_CATS.map(c=>`<tr><td>${c.l}</td><td><input class="lbl" style="text-align:right" inputmode="numeric" type="number" min="0" step="100" data-pb="${c.k}" value="${p.budgets[c.k]||0}"></td><td class="tot" id="pr-real-${c.k}">—</td><td class="tot" id="pr-ec-${c.k}">—</td></tr>`).join('');
+ const lb=document.getElementById('prodlines-body');if(lb)lb.innerHTML=(p.lines||[]).map((l,i)=>`<tr><td><input class="lbl" type="text" data-pl2="${i}" data-f="desig" value="${esc(l.desig)}"></td><td><select data-pl2="${i}" data-f="cat" style="min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink)">${PROD_CATS.map(c=>`<option value="${c.k}"${c.k===l.cat?' selected':''}>${c.l}</option>`).join('')}</select></td><td><input inputmode="numeric" type="number" data-pl2="${i}" data-f="montant" value="${l.montant||0}"></td><td><button class="table-rm" type="button" data-plrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
+function updateProd(){const r=prodRecap();
+ r.rows.forEach(x=>{const re=document.getElementById('pr-real-'+x.k),ec=document.getElementById('pr-ec-'+x.k);if(re)re.textContent=eur.format(x.realise);if(ec){ec.textContent=eur.format(x.ecart);ec.style.color=x.ecart<0?'var(--warn)':'';}});
+ const bt=document.getElementById('pr-btot'),rt=document.getElementById('pr-rtot'),et=document.getElementById('pr-etot');if(bt)bt.textContent=eur.format(r.budgetTot);if(rt)rt.textContent=eur.format(r.realiseTot);if(et)et.textContent=eur.format(r.ecartTot);
+ const note=document.getElementById('prod-reste-note');if(note){const reste=r.global-r.budgetTot;note.innerHTML=`Réparti : <b>${eur.format(r.budgetTot)}</b> sur ${eur.format(r.global)} · reste à répartir : <b style="color:${reste<0?'var(--warn)':'var(--good)'}">${eur.format(reste)}</b>`;}
+ const prb=document.getElementById('prodrecap-body'),sec=document.getElementById('prodrecap-sec');
+ if(prb){const vis=r.rows.filter(x=>x.budget||x.realise);if(sec)sec.style.display=(vis.length||r.global)?'':'none';
+  let rows=vis.map(x=>`<tr><td>${x.l}</td><td class="n">${eur.format(x.budget)}</td><td class="n">${eur.format(x.realise)}</td><td class="n ecart${x.ecart<0?' pos':''}">${eur.format(x.ecart)}</td></tr>`).join('');
+  rows+=`<tr class="grand"><td>Total budget production</td><td class="n">${eur.format(r.budgetTot)}</td><td class="n">${eur.format(r.realiseTot)}</td><td class="n">${eur.format(r.ecartTot)}</td></tr>`;prb.innerHTML=rows;}}
 function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
 function buildEvents(){document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>`<tr>
  <td class="tcol"><select data-ev="${i}" data-f="type">${EVTYPES.map(t=>`<option value="${t.key}"${t.key===e.type?' selected':''}>${t.label}</option>`).join('')}</select></td>
@@ -764,9 +814,9 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const smp=document.getElementById('sm-persext');if(smp)smp.textContent=eur.format(r.ad.persext);
  const smt=document.getElementById('sm-transports');if(smt)smt.textContent=eur.format(r.ad.transports);
  const smf=document.getElementById('sm-frais');if(smf)smf.textContent=eur.format(r.ad.frais);
- buildStudioTable();buildTimeline();
+ buildStudioTable();buildTimeline();updateProd();
  persist();}
-function renderAll(){buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildTimeline();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();updateCurrentOption();refresh();}
+function renderAll(){buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();updateCurrentOption();refresh();}
 
 /* ============ saisies ============ */
 document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.dept)return;const f=t.dataset.fld;const v=Math.max(0,parseFloat(t.value)||0);
@@ -774,6 +824,13 @@ document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;
 document.getElementById('matSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.matMode=b.dataset.mode;syncMatSeg();buildBody();refresh();});
 document.getElementById('friseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.friseMode=b.dataset.fm;syncFriseSeg();buildTimeline();persist();});
 document.getElementById('cal-list').addEventListener('change',e=>{const t=e.target;if(t.dataset.ovr==null)return;if(!state.plan.overrides)state.plan.overrides={};if(t.value)state.plan.overrides[t.dataset.ovr]=t.value;else delete state.plan.overrides[t.dataset.ovr];refresh();});
+// budget de production
+document.getElementById('prod-global').addEventListener('input',e=>{state.prod.global=Math.max(0,parseFloat(e.target.value)||0);refresh();});
+document.getElementById('t-prodcat').addEventListener('input',e=>{const t=e.target;if(t.dataset.pb==null)return;state.prod.budgets[t.dataset.pb]=Math.max(0,parseFloat(t.value)||0);refresh();});
+document.getElementById('t-prodlines').addEventListener('input',e=>{const t=e.target;if(t.dataset.pl2==null)return;const l=state.prod.lines[+t.dataset.pl2];if(!l)return;l[t.dataset.f]=(t.dataset.f==='montant')?Math.max(0,parseFloat(t.value)||0):t.value;refresh();});
+document.getElementById('t-prodlines').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='cat'){const l=state.prod.lines[+t.dataset.pl2];if(l){l.cat=t.value;refresh();}}});
+document.getElementById('t-prodlines').addEventListener('click',e=>{const b=e.target.closest('[data-plrm]');if(!b)return;state.prod.lines.splice(+b.dataset.plrm,1);buildProd();refresh();});
+document.getElementById('prodline-add').addEventListener('click',()=>{state.prod.lines.push({desig:'',cat:'decors',montant:0});buildProd();refresh();});
 document.getElementById('perm0').addEventListener('input',e=>{const t=e.target;if(!t.dataset.perm0)return;state.permanents[t.dataset.perm0]=Math.max(0,parseFloat(t.value)||0);persist();});
 document.getElementById('ptab').addEventListener('change',e=>{const t=e.target;if(t.dataset.pat==null)return;state.patron[t.dataset.pat][+t.dataset.pl]=t.checked?1:0;refresh();});
 document.getElementById('au-regie').addEventListener('input',e=>{state.regie=Math.max(0,parseFloat(e.target.value)||0);refresh();});
@@ -920,6 +977,12 @@ document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspd
  // préparation
  if(ex.prep&&(state.prep||[]).length){let y=title(newPage(),'Préparation');
   doc.autoTable({startY:y+10,head:[['Service','Jours','Perm.','Interm.','h/j','Tarif','Coût']],body:state.prep.map(l=>[l.service,l.jours,l.perm,l.interm,l.hj,eurP(l.tarif),eurP(prepLine(l))]),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink,halign:'right'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M},foot:[['Total','','','','','',eurP(r.ad.prep)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});}
+ // budget de production
+ if(ex.prod){const pr=prodRecap();let y=title(newPage(),'Budget de production');
+  const pb=pr.rows.filter(x=>x.budget||x.realise).map(x=>[x.l,eurP(x.budget),eurP(x.realise),eurP(x.ecart)]);
+  doc.autoTable({startY:y+10,head:[['Catégorie','Budget','Réalisé','Écart']],body:pb.length?pb:[['—','','','']],styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},margin:{left:M,right:M},foot:[['Total',eurP(pr.budgetTot),eurP(pr.realiseTot),eurP(pr.ecartTot)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
+  doc.setFontSize(9);doc.setTextColor(...muted);doc.text('Budget global alloué : '+eurP(pr.global)+'  ·  réparti : '+eurP(pr.budgetTot)+'  ·  reste : '+eurP(pr.global-pr.budgetTot),M,doc.lastAutoTable.finalY+14);
+  if((state.prod.lines||[]).length)doc.autoTable({startY:doc.lastAutoTable.finalY+22,head:[['Désignation','Catégorie','Montant']],body:state.prod.lines.map(l=>[l.desig||'—',(PROD_CATS.find(c=>c.k===l.cat)||{}).l||'',eurP(l.montant)]),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{2:{halign:'right'}},margin:{left:M,right:M}});}
  // maquillage
  if(ex.maq){let y=title(newPage(),'Maquillage — dimensionnement');const mr=computeMaq();
   doc.autoTable({startY:y+10,head:[['Catégorie','Groupe','Nb','Durée','Minutes']],body:(state.maq.cats||[]).map(c=>[c.label,c.group==='cho'?'Choristes':'Solistes/fig.',c.nb,c.duree,numP((+c.nb||0)*(+c.duree||0))]),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink,halign:'right'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'},1:{halign:'left'}},margin:{left:M,right:M}});
@@ -962,6 +1025,7 @@ document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLS
  if(ex.frais){const d=[['Transports','Montant (€)']];(state.transports||[]).forEach(l=>d.push([l.label,l.montant]));d.push(['SOUS-TOTAL TRANSPORTS',r.ad.transports]);d.push([]);d.push(['Frais techniques','Montant (€)']);(state.frais||[]).forEach(c=>{d.push([(c.cat||'').toUpperCase(),'']);(c.lines||[]).forEach(l=>d.push(['   '+l.label,l.montant]));});d.push(['TOTAL FRAIS TECHNIQUES',r.ad.frais]);add('Frais & transports',d,[{wch:44},{wch:12}],[1]);}
  if(ex.studio){const sn=state.plan.studioNb||0,hj=state.plan.studioHj||8;const d=[['MSP studio — nb jours',sn,'h/jour',hj],[],['Département','Effectif interm.','Heures/jour','Nb jours','Total heures','Tarif','Coût']];DEPTS.forEach(x=>{const eff=Math.max(0,(state.act.mspstudio.tot[x.key]||0)-(state.act.mspstudio.perm[x.key]||0)),forf=x.forfaitJour,rt=state.rates[x.key]||0,cost=forf?eff*sn*rt:eff*hj*sn*rt;d.push([x.label,eff,forf?'forfait':hj,sn,forf?'—':eff*hj*sn,rt,cost]);});d.push(['TOTAL MSP STUDIO','','','','','',r.studio]);add('MSP studio',d,[{wch:16},{wch:14},{wch:11},{wch:9},{wch:12},{wch:8},{wch:10}],[5,6]);}
  if(ex.prep){const d=[['Service','Nb jours','Permanents','Intermittents','Heures/jour','Tarif €/h','Coût €']];(state.prep||[]).forEach(l=>d.push([l.service,l.jours,l.perm,l.interm,l.hj,l.tarif,prepLine(l)]));d.push(['TOTAL','','','','','',r.ad.prep]);add('Préparation',d,[{wch:16},{wch:9},{wch:11},{wch:12},{wch:11},{wch:10},{wch:10}],[5,6]);}
+ if(ex.prod){const pr=prodRecap();const d=[['Budget global',pr.global],['Réparti',pr.budgetTot],['Reste à répartir',pr.global-pr.budgetTot],[],['Catégorie','Budget (€)','Réalisé (€)','Écart (€)']];pr.rows.forEach(x=>d.push([x.l,x.budget,x.realise,x.ecart]));d.push(['TOTAL',pr.budgetTot,pr.realiseTot,pr.ecartTot]);d.push([]);d.push(['Désignation','Catégorie','Montant (€)']);(state.prod.lines||[]).forEach(l=>d.push([l.desig,(PROD_CATS.find(c=>c.k===l.cat)||{}).l||'',l.montant]));add('Budget production',d,[{wch:30},{wch:14},{wch:14},{wch:12}],[1,2,3]);}
  if(ex.maq){const mr=computeMaq();const d=[['Catégorie','Groupe','Nb pers.','Durée/pers (min)','Minutes']];(state.maq.cats||[]).forEach(c=>d.push([c.label,c.group==='cho'?'Choristes':'Solistes/fig./dans.',c.nb,c.duree,(+c.nb||0)*(+c.duree||0)]));d.push([]);d.push(['Contrainte choristes',mr.cCho]);d.push(['Contrainte solistes',mr.cSol]);d.push(['Maquilleuses retenues',mr.ret]);d.push(['Coût / journée',mr.coutJour]);add('Maquillage',d,[{wch:20},{wch:20},{wch:10},{wch:16},{wch:10}]);}
  if(ex.tarifs){const d=[['Département','Tarif','Unité']];DEPTS.forEach(x=>d.push([x.label,state.rates[x.key],x.unit]));add('Tarifs',d,[{wch:30},{wch:10},{wch:8}],[1]);}
  if(!any){setStatus('Sélectionnez au moins un élément à exporter.','err');return;}
@@ -978,7 +1042,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v19';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v20';})();
 </script>
 </body>
 </html>
