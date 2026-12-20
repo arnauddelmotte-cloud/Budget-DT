@@ -432,7 +432,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   </section>
 
   <section id="prodrecap-sec">
-    <div class="sec-h"><h2>Budget de production</h2><span class="hint">Décors, costumes, accessoires…</span></div>
+    <div class="sec-h"><h2>Nouvelle Production</h2><span class="hint">Décors, costumes, accessoires…</span></div>
     <div class="recap"><table class="rc"><thead><tr><th>Catégorie</th><th style="text-align:right">Budget</th><th style="text-align:right">Réalisé</th><th style="text-align:right">Écart</th></tr></thead><tbody id="prodrecap-body"></tbody></table></div>
   </section>
 
@@ -589,17 +589,14 @@ function computeEngine(){
  const union=n=>{const s=new Set();(byd[n]||[]).forEach(e=>{if(e.type!=='relache'&&e.deb!==''&&e.deb!=null)plagesOf(+e.deb,+e.fin).forEach(i=>s.add(i));});return[...s];};
  function addEff(srcKey,plist,chargeKey){const hh=hoursOf(plist);if(!hh)return;DK.forEach(d=>{const add=effOf(srcKey,d)*hh;if(!add)return;dept[d].hours+=add;dept[d].cost+=add*rate(d);actC[chargeKey]+=add*rate(d);});}
  function addMaq(srcKey,hours,chargeKey){const add=effOf(srcKey,'maq')*hours;if(!add)return;dept.maq.hours+=add;dept.maq.cost+=add*rate('maq');actC[chargeKey]+=add*rate('maq');}
- let svclumDays=0;
- cal.days.forEach(day=>{const n=day.n,T=day.type;
-  if(isSimpleDay(T)){const c=compOf(dstr(n),T);const seen=new Set();for(let i=0;i<5;i++){const A=c[i];if(!A)continue;addEff(A,[i],A);addMaq(A,PW[i],A);seen.add(A);}seen.forEach(A=>{jm[A]++;});if(seen.has('svclum'))svclumDays++;}
-  else if(GENSET.has(T)){addEff('svclum',pat('svclum'),'svclum');const u=union(n);addEff(T,u,T);addMaq(T,8,T);jm[T]++;svclumDays++;}
-  else if(SHOWSET.has(T)){const u=union(n);addEff(T,u,T);addMaq(T,hoursOf(u),T);jm[T]++;}
-  else if(T==='present'){const u=union(n);addEff('present',u,'present');const evs=(byd[n]||[]).filter(e=>e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning){const mp=pat('msp').filter(i=>i>=2);addEff('msp',mp,'present');}addMaq('present',hoursOf(u),'present');jm.present++;}
+ cal.days.forEach(day=>{const n=day.n,T=day.type,c=compOf(dstr(n),T,n),seen=new Set();
+  for(let i=0;i<5;i++){const A=c[i];if(!A)continue;addEff(A,[i],A);if(!GENSET.has(A))addMaq(A,PW[i],A);seen.add(A);}
+  seen.forEach(A=>{if(GENSET.has(A))addMaq(A,8,A);jm[A]=(jm[A]||0)+1;});
   if(ENTTRIG.has(typeOf(n-1))){const hrs=ENTTRIG.has(T)?PW[0]:hoursOf(pat('entretien'));const add=effOf('entretien','hab')*hrs;if(add){dept.hab.hours+=add;dept.hab.cost+=add*rate('hab');actC.entretien+=add*rate('hab');}entCount++;}
  });
  const sn=plan.studioNb||0,shj=plan.studioHj||8;let studio=0;
  if(sn>0){['mach','elec','son','acc','hab'].forEach(d=>studio+=effOf('mspstudio',d)*shj*sn*rate(d));studio+=effOf('mspstudio','maq')*shj*sn*rate('maq');studio+=effOf('mspstudio','video')*sn*rate('video');actC.mspstudio=studio;jm.mspstudio=sn;}
- jm.svclum=svclumDays;jm.entretien=entCount;
+ jm.entretien=entCount;
  let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);
  const ad=autresDetail();
  return {cal,dept,actC,jm,interm,studio,autres:ad.total,ad,grand:interm+studio+ad.total};}
@@ -629,17 +626,24 @@ function headcount(type){const a=state.act[type];if(!a)return null;let tot=0,per
 const LUM_T=['msp','gepiano','prege','gen'],ENT_T=['gepiano','prege','gen','repr'];
 const PLAGES=[[8,12],[12,14],[14,18],[18,20],[20,23]];
 const SIMPLE_T=['dech','mont','demont','svclum','msp','gap','relache'];
-const SHORT={svclum:'Lumière',msp:'MSP',dech:'Déch.',mont:'Montage',demont:'Démont.'};
+const SHORT={svclum:'Lumière',msp:'MSP',dech:'Déch.',mont:'Montage',demont:'Démont.',gepiano:'Gén. piano',prege:'Prégé.',gen:'Générale',repr:'Repr.',mso:'MSO',ital:'Ital.',present:'Présent.'};
 const PSEL=[['svclum','Service lumière'],['msp','MSP'],['dech','Déchargement'],['mont','Montage'],['demont','Démontage'],['rien','Rien']];
 function patPl(k){const p=(state.patron&&state.patron[k])||DEF_PATRON[k]||[0,0,0,0,0];const r=[];for(let i=0;i<5;i++)if(p[i])r.push(i);return r;}
 function isSimpleDay(T){return SIMPLE_T.includes(T);}
-function autoComp(T){const c={};if(T==='dech'||T==='mont'||T==='demont')patPl(T).forEach(i=>c[i]=T);else if(T==='svclum')patPl('svclum').forEach(i=>c[i]='svclum');else if(T==='msp'){patPl('svclum').forEach(i=>c[i]='svclum');patPl('msp').filter(i=>i>=2).forEach(i=>c[i]='msp');}return c;}
-function compOf(iso,T){const c=autoComp(T);const ov=(state.plan.slotOv||{})[iso]||{};Object.keys(ov).forEach(k=>{const i=+k;if(ov[k]==='rien')delete c[i];else c[i]=ov[k];});return c;}
+function autoComp(T,n){const c={};
+ if(T==='dech'||T==='mont'||T==='demont')patPl(T).forEach(i=>c[i]=T);
+ else if(T==='svclum')patPl('svclum').forEach(i=>c[i]='svclum');
+ else if(T==='msp'){patPl('svclum').forEach(i=>c[i]='svclum');patPl('msp').filter(i=>i>=2).forEach(i=>c[i]='msp');}
+ else if(GENSET.has(T)){patPl('svclum').forEach(i=>c[i]='svclum');evUnionIdx(n).forEach(i=>c[i]=T);}
+ else if(SHOWSET.has(T))evUnionIdx(n).forEach(i=>c[i]=T);
+ else if(T==='present'){evUnionIdx(n).forEach(i=>c[i]='present');const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)patPl('msp').filter(i=>i>=2).forEach(i=>c[i]='msp');}
+ return c;}
+function compOf(iso,T,n){const c=autoComp(T,n);const ov=(state.plan.slotOv||{})[iso]||{};Object.keys(ov).forEach(k=>{const i=+k;if(ov[k]==='rien')delete c[i];else c[i]=ov[k];});return c;}
 function mergeRanges(idxs){const s=[...new Set(idxs)].sort((a,b)=>a-b),out=[];s.forEach(i=>{const[f,t]=PLAGES[i];const L=out[out.length-1];if(L&&L.t===f)L.t=t;else out.push({f,t});});return out;}
 function evUnionIdx(n){const set=new Set();(state.plan.events||[]).forEach(e=>{if(dnum(e.date)!==n)return;if(e.type==='relache'||e.deb===''||e.deb==null)return;plagesOf(+e.deb,+e.fin).forEach(i=>set.add(i));});return[...set];}
 function evSlots(n,label,src){return (state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).map(e=>({f:+e.deb,t:+e.fin,label,src}));}
 function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.push({f:r.f,t:r.t,label,src}));
- if(isSimpleDay(T)){const c=compOf(dstr(n),T);for(let i=0;i<5;i++){const A=c[i];if(!A)continue;const[f,t]=PLAGES[i];const L=out[out.length-1];if(L&&L.src===A&&L.t===f)L.t=t;else out.push({f,t,label:labelOf(A),src:A});}}
+ if(isSimpleDay(T)){const c=compOf(dstr(n),T,n);for(let i=0;i<5;i++){const A=c[i];if(!A)continue;const[f,t]=PLAGES[i];const L=out[out.length-1];if(L&&L.src===A&&L.t===f)L.t=t;else out.push({f,t,label:labelOf(A),src:A});}}
  else if(GENSET.has(T)){add(mergeRanges(patPl('svclum')),'Service lumière','svclum');evSlots(n,labelOf(T),T).forEach(sl=>out.push(sl));}
  else if(SHOWSET.has(T))evSlots(n,labelOf(T),T).forEach(sl=>out.push(sl));
  else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
@@ -799,11 +803,9 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  else{const tByN={};r.cal.days.forEach(x=>tByN[x.n]=x.type);const TRIG=new Set(ENT_T);
   cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0,iso=dstr(d.n);
    const ent=TRIG.has(tByN[d.n-1]);const entTag=ent?'<span class="calov ent">+ Entretien costumes</span>':'';
-   let right;
-   if(isSimpleDay(d.type)){const au=autoComp(d.type),ov=(state.plan.slotOv||{})[iso]||{};
-    right='<span class="plrow">'+[0,1,2,3,4].map(i=>{const cur=(ov[i]!=null)?ov[i]:'';const al=au[i]?SHORT[au[i]]:'—';
-      return `<span class="plcell"><span class="plt">${PLAGES[i][0]}-${PLAGES[i][1]}h</span><select class="plsel" data-plov="${iso}" data-pi="${i}"><option value=""${cur===''?' selected':''}>auto · ${al}</option>${PSEL.map(o=>`<option value="${o[0]}"${cur===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></span>`;}).join('')+'</span>';
-   }else{let slots=daySlots(d.type,d.n);slots.sort((a,b)=>a.f-b.f);right=`<span class="t">${slots.length?slotsText(slots):labelOf(d.type)}</span>`;}
+   const au=autoComp(d.type,d.n),ov=(state.plan.slotOv||{})[iso]||{};
+   const right='<span class="plrow">'+[0,1,2,3,4].map(i=>{const cur=(ov[i]!=null)?ov[i]:'';const al=au[i]?SHORT[au[i]]:'—';
+     return `<span class="plcell"><span class="plt">${PLAGES[i][0]}-${PLAGES[i][1]}h</span><select class="plsel" data-plov="${iso}" data-pi="${i}"><option value=""${cur===''?' selected':''}>${al}</option>${PSEL.map(o=>`<option value="${o[0]}"${cur===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></span>`;}).join('')+'</span>';
    return `<div class="calday${sun?' sun':''}"><span class="d">${frLong(d.n)}</span>${right}${entTag}</div>`;}).join('');}
  document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
  // récap
@@ -1048,7 +1050,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v21';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v22';})();
 </script>
 </body>
 </html>
