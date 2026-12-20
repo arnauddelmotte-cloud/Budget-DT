@@ -6,13 +6,12 @@
 <meta name="theme-color" content="#1f3a5f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Budget DT — Estimateur</title>
-<meta name="claude:search" content="Application de budget prévisionnel pour la direction technique d'un opéra, sur tablette, qui reprend le classeur Excel de base. On enregistre plusieurs projets ; on saisit les dates et les paramètres de planning (déchargement, montage, MSP, démontage, studio, représentations, générales…), l'appli génère le calendrier jour par jour, en déduit le nombre de jours par service et calcule le budget intermittent par département. Le récapitulatif affiche prévisionnel, budget arrondi (500/1000) et écart. Export PDF et Excel.">
+<title>Budget DT — Opéra Montpellier</title>
+<meta name="claude:search" content="Application de budget prévisionnel pour la direction technique d'un opéra, sur tablette, réplique complète du classeur Excel. On enregistre plusieurs projets ; on saisit les dates et le planning ; l'appli génère le calendrier, en déduit les jours par service et calcule les heures et le budget intermittent par département (plage par plage). Modèle permanents/intermittents (effectif total − permanents mobilisés), patron de service éditable, module de dimensionnement maquillage, personnel extérieur détaillé, frais techniques, préparation. Récap avec budget arrondi (500/1000) et écart. Export PDF et Excel à la carte.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Budget DT — appli tactile, modèle complet piloté par les dates. Palette navbleu + laiton sur neutre froid. */
 :root{--bg:#eef1f5;--surface:#fff;--surface-2:#f6f8fb;--ink:#1a2230;--muted:#5b6676;--line:#d8dee7;--primary:#1f3a5f;--accent:#b2801f;--accent-soft:#f3e7cf;--good:#2f7d55;--warn:#b5541f;--radius:12px;--fdisp:"Fraunces",Georgia,serif;--fbody:"IBM Plex Sans",system-ui,sans-serif;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--surface:#161d27;--surface-2:#1c2531;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3543;--primary:#7ba6d6;--accent:#e0a94a;--accent-soft:#3a3016;--good:#5cbf88;--warn:#e0864a;color-scheme:dark;}}
 :root[data-theme="dark"]{--bg:#0f141b;--surface:#161d27;--surface-2:#1c2531;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3543;--primary:#7ba6d6;--accent:#e0a94a;--accent-soft:#3a3016;--good:#5cbf88;--warn:#e0864a;color-scheme:dark;}
@@ -23,9 +22,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fbody);font-variant
 </head>
 <body>
 <style>
-.wrap{max-width:1040px;margin:0 auto;padding:0 16px 64px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 72px}
 header.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
-.bar-in{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between}
+.bar-in{max-width:1060px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between}
 .brand{display:flex;flex-direction:column;gap:2px;min-width:0}
 .brand .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
 .brand h1{font-family:var(--fdisp);font-weight:600;font-size:21px;margin:0;line-height:1.1}
@@ -39,11 +38,11 @@ header.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bot
 .minibtn{font:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .minibtn:active{transform:translateY(1px)}.minibtn.danger{color:var(--warn)}
 .minibtn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.field{display:flex;flex-direction:column;gap:4px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 8px}
+.field{display:flex;flex-direction:column;gap:4px}.field.prod{flex:1 1 240px}
 .field label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .field input{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:42px}
-.meta{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 8px}
-.field.prod{flex:1 1 240px}.field.prod input{font-weight:600}
+.field.prod input{font-weight:600}
 section{margin-top:26px}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .sec-h h2{font-family:var(--fdisp);font-weight:600;font-size:17px;margin:0}
@@ -58,28 +57,41 @@ table.ev{border-collapse:collapse;width:100%;min-width:560px}
 table.ev th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:4px 8px;font-weight:600}
 table.ev td{padding:3px 6px;border-bottom:1px solid var(--line)}
 table.ev select,table.ev input{font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);min-height:40px;width:100%}
-table.ev .tcol{min-width:180px}.table-rm{color:var(--warn);border:none;background:none;font-size:20px;cursor:pointer;padding:4px 8px;line-height:1}
+table.ev .tcol{min-width:170px}.table-rm{color:var(--warn);border:none;background:none;font-size:20px;cursor:pointer;padding:4px 8px;line-height:1}
+.num td input{text-align:right}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
-table.mx{border-collapse:collapse;width:100%;min-width:760px}
+table.mx{border-collapse:collapse;width:100%;min-width:720px}
 table.mx th,table.mx td{padding:0;text-align:center;border-bottom:1px solid var(--line)}
 table.mx thead th{position:sticky;top:0;background:var(--surface-2);font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;padding:9px 4px;white-space:nowrap}
 table.mx thead th .u{display:block;font-weight:400;font-size:10px;opacity:.8}
-th.act,td.act{text-align:left;position:sticky;left:0;background:var(--surface);z-index:2;padding:8px 10px;min-width:150px;box-shadow:1px 0 0 var(--line)}
+th.act,td.act{text-align:left;position:sticky;left:0;background:var(--surface);z-index:2;padding:8px 10px;min-width:148px;box-shadow:1px 0 0 var(--line)}
 thead th.act{background:var(--surface-2);z-index:3}
 td.act .nm{font-weight:500;font-size:13px}tr.z td.act .nm{color:var(--muted)}
-.cellin{width:52px;max-width:52px;font:inherit;font-size:15px;text-align:center;padding:8px 2px;border:none;background:transparent;color:var(--ink);min-height:40px;border-radius:6px}
+td.act .src{font-size:10px;color:var(--muted);letter-spacing:.02em}
+.cellin{width:50px;max-width:50px;font:inherit;font-size:15px;text-align:center;padding:8px 2px;border:none;background:transparent;color:var(--ink);min-height:40px;border-radius:6px}
 .cellin::-webkit-outer-spin-button,.cellin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.cellin[type=number]{-moz-appearance:textfield}
-.jrbadge{display:inline-block;min-width:26px;font-weight:600;font-size:14px;color:var(--primary)}
-.jrbadge.auto{color:var(--muted)}
-.jrin{width:44px;font:inherit;font-size:15px;text-align:center;padding:7px 2px;border:1px dashed var(--line);background:transparent;color:var(--ink);min-height:38px;border-radius:6px}
-td.cost{font-size:13px;font-weight:500;padding:0 10px;white-space:nowrap;min-width:92px}tr.z td.cost{color:var(--muted)}
+.cellro{display:inline-block;min-width:26px;font-size:15px;color:var(--ink)}tr.z .cellro{color:var(--muted)}
+.jrbadge{display:inline-block;min-width:24px;font-weight:600;font-size:14px;color:var(--primary)}
+td.cost{font-size:13px;font-weight:500;padding:0 10px;white-space:nowrap;min-width:90px}tr.z td.cost{color:var(--muted)}
 td:not(.act):not(.cost){border-left:1px solid var(--line)}
 tr:focus-within td.act{background:var(--accent-soft)}
 tfoot td{padding:10px;font-weight:600;border-top:2px solid var(--line);background:var(--surface-2)}tfoot td.cost{font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border:none;background:var(--surface-2);color:var(--muted);cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--primary);color:#fff}
+.round-ctl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.perm0{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.perm0 .pc{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.perm0 .pc label{font-size:13px}.perm0 .pc input{font:inherit;width:60px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-height:38px;font-size:15px}
+table.ptab{border-collapse:collapse;width:100%;min-width:480px}
+table.ptab th,table.ptab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}
+table.ptab th:first-child,table.ptab td:first-child{text-align:left}
+table.ptab thead th{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+table.ptab input[type=checkbox]{width:22px;height:22px;accent-color:var(--primary)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .post{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .post label{font-size:13px}.post .ei{display:flex;align-items:center;gap:4px}
-.post input{font:inherit;font-size:16px;width:110px;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);min-height:42px}
+.post input{font:inherit;font-size:16px;width:120px;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);min-height:42px}
 .post .eu{color:var(--muted);font-size:13px}
 .recap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:auto}
 table.rc{border-collapse:collapse;width:100%;min-width:520px}
@@ -89,29 +101,45 @@ table.rc td.n{text-align:right}
 table.rc tr.sum td{font-weight:600;background:var(--surface-2)}
 table.rc tr.grand td{font-weight:700;font-size:15px;color:var(--primary);background:var(--accent-soft);border-bottom:none}
 .muted-row td{color:var(--muted)}td.ecart.pos{color:var(--warn)}
-.round-ctl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border:none;background:var(--surface-2);color:var(--muted);cursor:pointer;min-height:36px}
-.seg button[aria-pressed="true"]{background:var(--primary);color:#fff}
 details.block{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
-details.block>summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.block>summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
 details.block>summary::-webkit-details-marker{display:none}
+details.block>summary .sm-tot{color:var(--accent);font-weight:600;font-size:13px;margin-left:auto;margin-right:8px}
 details.block>summary::after{content:"＋";color:var(--muted)}details.block[open]>summary::after{content:"－"}
+.blockpad{padding:0 16px 16px}
 .cal{padding:0 16px 14px}
 .calday{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .calday .d{min-width:140px;color:var(--muted)}.calday.dim{color:var(--muted)}.calday.sun{background:var(--surface-2)}
 .calday .t{font-weight:500}
-.tarif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:0 16px 16px}
+.tarif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:0 16px 16px}
 .tarif{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .tarif label{font-size:13px}.tarif .ei{display:flex;align-items:center;gap:3px}
 .tarif input{font:inherit;width:72px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-height:38px;font-size:15px}
 .tarif .eu{font-size:12px;color:var(--muted)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.dtab{overflow-x:auto}table.dt{border-collapse:collapse;width:100%;min-width:620px}
+table.dt th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);text-align:right;padding:6px 8px;font-weight:600;white-space:nowrap}
+table.dt th:first-child{text-align:left}
+table.dt td{padding:3px 6px;border-bottom:1px solid var(--line)}
+table.dt input{font:inherit;font-size:14px;padding:6px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink);min-height:38px;text-align:right;width:92px}
+table.dt input.lbl{text-align:left;width:100%;min-width:150px}
+table.dt td.tot{font-weight:600;text-align:right;white-space:nowrap}
+table.dt tfoot td{border-top:2px solid var(--line);font-weight:700;padding-top:8px}
+.maqsyn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.maqcell{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.maqcell .k{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.maqcell .v{font-family:var(--fdisp);font-weight:600;font-size:22px;color:var(--primary)}
+.maqcell.hi{background:var(--accent-soft);border-color:var(--accent)}.maqcell.hi .v{color:var(--accent)}
+.expsel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);cursor:pointer;user-select:none}
+.chk input{width:18px;height:18px;accent-color:var(--primary)}
+.chk.on{border-color:var(--primary);background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
 button.btn{font:inherit;font-weight:600;font-size:15px;padding:12px 18px;border-radius:10px;border:1px solid var(--primary);background:var(--primary);color:#fff;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;gap:8px}
-button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--line)}button.btn:active{transform:translateY(1px)}button.btn[hidden]{display:none}
+button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--line)}button.btn:active{transform:translateY(1px)}
 .status{font-size:13px;color:var(--muted);min-height:18px;margin-top:10px}.status.ok{color:var(--good)}.status.err{color:#c0533b}
 .foot{margin-top:30px;font-size:12px;color:var(--muted);line-height:1.6}
 .addbtn{margin-top:10px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
 </style>
 
 <header class="bar">
@@ -165,19 +193,98 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
   </section>
 
   <section>
-    <div class="sec-h"><h2>Services — personnel intermittent</h2><span class="hint">Effectif par département ; les jours sont calculés</span></div>
+    <div class="sec-h"><h2>Effectif permanent de l'établissement</h2><span class="hint">Référence / plafond (OONM)</span></div>
+    <div class="card"><div class="perm0" id="perm0"></div></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Services — effectifs</h2>
+      <span class="seg" id="matSeg">
+        <button type="button" data-mode="interm">Intermittents</button>
+        <button type="button" data-mode="tot">Effectif total</button>
+        <button type="button" data-mode="perm">Permanents mobilisés</button>
+      </span>
+    </div>
+    <p class="note" id="mat-note">Intermittents à engager = effectif total nécessaire − permanents mobilisés. Les jours sont calculés d'après les dates.</p>
     <div class="scroll">
       <table class="mx" id="matrix">
         <thead><tr id="head-row"></tr></thead>
         <tbody id="mx-body"></tbody>
-        <tfoot><tr><td class="act">Total intermittent</td><td colspan="8" style="text-align:right;padding-right:10px;color:var(--muted);font-weight:400;font-size:12px">jours × heures/jour × effectif × tarif</td><td class="cost" id="interm-total">—</td></tr></tfoot>
+        <tfoot><tr><td class="act">Total intermittent</td><td colspan="8" style="text-align:right;padding-right:10px;color:var(--muted);font-weight:400;font-size:12px">heures × tarif (plage par plage)</td><td class="cost" id="interm-total">—</td></tr></tfoot>
       </table>
     </div>
   </section>
 
   <section>
-    <div class="sec-h"><h2>Autres postes</h2><span class="hint">Montants forfaitaires (€)</span></div>
-    <div class="grid2" id="autres"></div>
+    <div class="sec-h"><h2>Patron de service</h2><span class="hint">Plages travaillées — règlement</span></div>
+    <div class="card">
+      <div class="dtab">
+        <table class="ptab" id="ptab">
+          <thead><tr><th>Activité</th><th>8-12<br>(4h)</th><th>12-14<br>(2h)</th><th>14-18<br>(4h)</th><th>18-20<br>(2h)</th><th>20-23<br>(3h)</th></tr></thead>
+          <tbody id="ptab-body"></tbody>
+        </table>
+      </div>
+      <p class="note">Ces plages pilotent les phases hors spectacle (déchargement, montage, démontage, service lumière, MSP, entretien). Pour les italiennes, MSO, générales et représentations, les plages sont déduites des horaires saisis dans les événements.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Maquillage — dimensionnement</h2><span class="hint">Nombre de maquilleuses selon les fenêtres</span></div>
+    <div class="card">
+      <div class="params">
+        <div class="pf"><label for="mq-fenCho">Fenêtre choristes (min)</label><input id="mq-fenCho" inputmode="numeric" type="number" min="1" data-maq="fenCho"></div>
+        <div class="pf"><label for="mq-fenSol">Fenêtre solistes/fig./danseurs (min)</label><input id="mq-fenSol" inputmode="numeric" type="number" min="1" data-maq="fenSol"></div>
+        <div class="pf"><label for="mq-taux">Taux horaire (€)</label><input id="mq-taux" inputmode="decimal" type="number" min="0" step="0.5" data-maq="taux"></div>
+        <div class="pf"><label for="mq-hpj">Heures payées / jour</label><input id="mq-hpj" inputmode="numeric" type="number" min="0" data-maq="hpj"></div>
+      </div>
+      <div class="dtab" style="margin-top:12px">
+        <table class="dt" id="maq-cats">
+          <thead><tr><th>Catégorie</th><th>Groupe</th><th>Nb pers.</th><th>Durée/pers. (min)</th><th>Minutes</th><th></th></tr></thead>
+          <tbody id="maq-cats-body"></tbody>
+        </table>
+      </div>
+      <button class="minibtn addbtn" id="maq-add" type="button">+ Ajouter une catégorie</button>
+      <div class="maqsyn" id="maq-syn"></div>
+      <button class="minibtn addbtn" id="maq-apply" type="button">Appliquer aux générales &amp; représentations</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Autres postes</h2><span class="hint">Détail → récapitulatif</span></div>
+    <div class="grid2">
+      <div class="post"><label for="au-regie">Régie technique</label><span class="ei"><input id="au-regie" inputmode="numeric" type="number" min="0" step="100" data-regie value=""><span class="eu">€</span></span></div>
+    </div>
+    <details class="block" id="blk-persext"><summary>Personnel technique extérieur <span class="sm-tot" id="sm-persext"></span></summary>
+      <div class="blockpad dtab">
+        <table class="dt" id="t-persext">
+          <thead><tr><th>Poste</th><th>Sal. jour</th><th>Nb j.</th><th>Transport</th><th>Déf. jour</th><th>Nb j. déf.</th><th>Tarif nuit</th><th>Nuitées</th><th>Total</th><th></th></tr></thead>
+          <tbody id="persext-body"></tbody>
+        </table>
+        <button class="minibtn addbtn" id="persext-add" type="button">+ Ajouter un poste</button>
+      </div>
+    </details>
+    <details class="block" id="blk-transports"><summary>Transports / Logistique <span class="sm-tot" id="sm-transports"></span></summary>
+      <div class="blockpad dtab">
+        <table class="dt" id="t-transports"><thead><tr><th>Ligne</th><th>Montant (€)</th><th></th></tr></thead><tbody id="transports-body"></tbody></table>
+        <button class="minibtn addbtn" id="transports-add" type="button">+ Ajouter une ligne</button>
+      </div>
+    </details>
+    <details class="block" id="blk-frais"><summary>Frais techniques <span class="sm-tot" id="sm-frais"></span></summary>
+      <div class="blockpad dtab">
+        <table class="dt" id="t-frais"><thead><tr><th>Ligne</th><th>Montant (€)</th><th></th></tr></thead><tbody id="frais-body"></tbody></table>
+        <button class="minibtn addbtn" id="frais-add" type="button">+ Ajouter une ligne</button>
+      </div>
+    </details>
+    <details class="block" id="blk-prep"><summary>Préparation (maquillage / accessoires / habillage) <span class="sm-tot" id="sm-prep"></span></summary>
+      <div class="blockpad dtab">
+        <table class="dt" id="t-prep">
+          <thead><tr><th>Service</th><th>Nb jours</th><th>Permanents</th><th>Intermittents</th><th>Heures/jour</th><th>Tarif €/h</th><th>Coût</th><th></th></tr></thead>
+          <tbody id="prep-body"></tbody>
+        </table>
+        <button class="minibtn addbtn" id="prep-add" type="button">+ Ajouter un service</button>
+        <p class="note">Le coût ne compte que les intermittents : intermittents × heures/jour × nb jours × tarif.</p>
+      </div>
+    </details>
   </section>
 
   <section>
@@ -185,10 +292,12 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
       <span class="round-ctl">Budget arrondi au supérieur
         <span class="seg" id="roundSeg"><button type="button" data-step="500">500 €</button><button type="button" data-step="1000">1000 €</button></span></span>
     </div>
-    <div class="recap"><table class="rc"><thead><tr><th>Département</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Budget</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
+    <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Budget</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
   </section>
 
   <section>
+    <div class="sec-h"><h2>Export</h2><span class="hint">Choisissez les éléments à inclure</span></div>
+    <div class="expsel" id="expsel"></div>
     <div class="actions">
       <button class="btn" id="btn-pdf" type="button">Exporter en PDF</button>
       <button class="btn ghost" id="btn-xlsx" type="button">Exporter en Excel</button>
@@ -196,12 +305,12 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </section>
 
-  <details class="block"><summary>Tarifs horaires &amp; durées de service</summary>
+  <details class="block"><summary>Tarifs horaires</summary>
     <div class="tarif-grid" id="tarif-grid"></div>
-    <div style="padding:0 16px 16px;font-size:12px;color:var(--muted)">Maq/Coiff = 8 h forfait/jour de présence. Vidéo = forfait/jour. Services « lumière » et « entretien costumes » : jours à saisir manuellement pour l'instant (automatisation à l'étape suivante).</div>
+    <div style="padding:0 16px 16px;font-size:12px;color:var(--muted)">Maq/Coiff = forfait 8 h / jour de présence. Vidéo = forfait / jour (chiffrage MSP studio et §vidéo).</div>
   </details>
 
-  <div class="foot">Étape 1 du modèle complet : moteur de dates → calendrier → jours par service (identiques à l'Excel). À venir : Mise −1 h, services lumière des matins, entretien du lendemain, module maquillage, postes détaillés, et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json de temps en temps.</div>
+  <div class="foot">Réplique complète du classeur Excel : dates → calendrier → heures par service (plage par plage) → budget intermittent par département, identique à l'Excel. Modèle permanents/intermittents, patron de service éditable, module maquillage, postes détaillés (personnel extérieur, frais, transports, préparation) et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json avant toute grosse mise à jour.</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -209,64 +318,76 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
-const DEPTS=[{key:'mach',label:'Machinerie',short:'Mach',rate:23,unit:'€/h'},{key:'elec',label:'Électriciens',short:'Élec',rate:23,unit:'€/h'},{key:'son',label:'Son',short:'Son',rate:23,unit:'€/h'},{key:'video',label:'Vidéo',short:'Vidéo',rate:320,unit:'€/j',forfaitJour:true},{key:'acc',label:'Accessoires',short:'Acc',rate:23,unit:'€/h'},{key:'hab',label:'Habillage',short:'Hab',rate:23,unit:'€/h'},{key:'maq',label:'Maq/Coiff',short:'Maq',rate:27,unit:'€/h',forfait8:true}];
-/* activités : src = comment le nb de jours est obtenu (cal=calendrier, studio=param studio, manual=saisie) */
-const ACTS=[
- {key:'dech',label:'Déchargement',h:8,src:'cal'},{key:'mont',label:'Montage',h:10,src:'cal'},
- {key:'svclum',label:'Service lumière',h:4,src:'manual'},{key:'msp',label:'MSP',h:10,src:'cal'},
- {key:'ital',label:'Italienne',h:4,src:'cal'},{key:'mso',label:'MSO',h:6,src:'cal'},
- {key:'gepiano',label:'Générale piano',h:5,src:'cal'},{key:'prege',label:'Prégénérale',h:5,src:'cal'},
- {key:'gen',label:'Générale',h:5,src:'cal'},{key:'repr',label:'Représentation',h:5,src:'cal'},
- {key:'demont',label:'Démontage / Chargement',h:10,src:'cal'},{key:'mspstudio',label:'MSP studio',h:8,src:'studio'},
- {key:'present',label:'Présentation des tableaux',h:4,src:'cal'},{key:'entretien',label:'Entretien costumes',h:8,src:'manual'}];
-const AUTRES=[{key:'regie',label:'Régie technique'},{key:'persext',label:'Personnel extérieur'},{key:'frais',label:'Frais techniques'},{key:'transports',label:'Transports / Logistique'}];
-/* types d'événements datés -> clé d'activité */
-const EVTYPES=[{key:'repr',label:'Représentation'},{key:'gen',label:'Générale'},{key:'prege',label:'Prégénérale'},{key:'gepiano',label:'Générale piano'},{key:'mso',label:'MSO'},{key:'ital',label:'Italienne'},{key:'present',label:'Présentation des tableaux'},{key:'relache',label:'Relâche'}];
-const MAQ_H=8,STORE='oonm-budget-dt-v2',OLD='oonm-budget-dt-v1';
 
-/* ---------- données ---------- */
-function blankData(){const rates={};DEPTS.forEach(d=>rates[d.key]=d.rate);const act={};ACTS.forEach(a=>{const eff={};DEPTS.forEach(d=>eff[d.key]=0);act[a.key]={jours:0,eff};});const autres={};AUTRES.forEach(p=>autres[p.key]=0);
- return {production:'',plan:{debut:'',dech:0,montage:0,msp:0,demont:0,studioDate:'',studioNb:0,events:[]},rates,act,autres};}
+/* ============ constantes ============ */
+const DEPTS=[{key:'mach',label:'Machinerie',short:'Mach',rate:23,unit:'€/h'},{key:'elec',label:'Électriciens',short:'Élec',rate:23,unit:'€/h'},{key:'son',label:'Son',short:'Son',rate:23,unit:'€/h'},{key:'video',label:'Vidéo',short:'Vidéo',rate:320,unit:'€/j',forfaitJour:true},{key:'acc',label:'Accessoires',short:'Acc',rate:23,unit:'€/h'},{key:'hab',label:'Habillage',short:'Hab',rate:23,unit:'€/h'},{key:'maq',label:'Maq/Coiff',short:'Maq',rate:27,unit:'€/h',forfait8:true}];
+const ACTS=[
+ {key:'dech',label:'Déchargement',src:'planning'},{key:'mont',label:'Montage',src:'planning'},
+ {key:'svclum',label:'Service lumière',src:'auto'},{key:'msp',label:'MSP',src:'planning'},
+ {key:'ital',label:'Italienne',src:'événements'},{key:'mso',label:'MSO',src:'événements'},
+ {key:'gepiano',label:'Générale piano',src:'événements'},{key:'prege',label:'Prégénérale',src:'événements'},
+ {key:'gen',label:'Générale',src:'événements'},{key:'repr',label:'Représentation',src:'événements'},
+ {key:'demont',label:'Démontage / Chargement',src:'planning'},{key:'mspstudio',label:'MSP studio',src:'studio'},
+ {key:'present',label:'Présentation des tableaux',src:'événements'},{key:'entretien',label:'Entretien costumes',src:'auto'}];
+const EVTYPES=[{key:'repr',label:'Représentation'},{key:'gen',label:'Générale'},{key:'prege',label:'Prégénérale'},{key:'gepiano',label:'Générale piano'},{key:'mso',label:'MSO'},{key:'ital',label:'Italienne'},{key:'present',label:'Présentation des tableaux'},{key:'relache',label:'Relâche'}];
+const PATRON_ACTS=['dech','mont','demont','svclum','msp','entretien'];
+const DEF_PATRON={dech:[1,0,1,0,0],mont:[1,0,1,1,0],svclum:[1,0,0,0,0],msp:[1,0,1,1,0],ital:[0,0,1,0,0],mso:[0,0,1,1,0],gepiano:[0,0,0,1,1],prege:[0,0,0,1,1],gen:[0,0,0,1,1],repr:[0,0,0,1,1],demont:[1,0,1,1,0],mspstudio:[1,0,1,0,0],present:[0,0,1,0,0],entretien:[1,0,1,0,0]};
+const MAQ_H=8,STORE='oonm-budget-dt-v2',OLD='oonm-budget-dt-v1';
+const EXPORTS=[['pagedegarde','Page de garde'],['recap','Récapitulatif'],['services','Détail services'],['calendrier','Calendrier'],['effectifs','Effectifs (total/perm/interm)'],['patron','Patron de service'],['persext','Personnel extérieur'],['frais','Frais & transports'],['prep','Préparation'],['maq','Maquillage'],['tarifs','Tarifs']];
+
+/* ============ données ============ */
+function defMaq(){return {fenCho:50,fenSol:120,taux:26.5,hpj:8,cats:[]};}
+function blankData(){const rates={};DEPTS.forEach(d=>rates[d.key]=d.rate);
+ const permanents={};DEPTS.forEach(d=>permanents[d.key]=0);
+ const act={};ACTS.forEach(a=>{const tot={},perm={};DEPTS.forEach(d=>{tot[d.key]=0;perm[d.key]=0;});act[a.key]={tot,perm};});
+ const patron={};Object.keys(DEF_PATRON).forEach(k=>patron[k]=DEF_PATRON[k].slice());
+ return {production:'',plan:{debut:'',dech:0,montage:0,msp:0,demont:0,studioDate:'',studioNb:0,events:[]},
+  permanents,rates,patron,act,regie:0,persext:[],transports:[],frais:[],prep:[],maq:defMaq()};}
 function cleanData(s){const b=blankData();if(!s)return b;b.production=s.production||'';
  const sp=s.plan||{};b.plan.debut=sp.debut||'';['dech','montage','msp','demont','studioNb'].forEach(k=>b.plan[k]=+sp[k]||0);b.plan.studioDate=sp.studioDate||'';
  if(Array.isArray(sp.events))b.plan.events=sp.events.map(e=>({type:e.type||'repr',date:e.date||'',deb:(e.deb===''||e.deb==null)?'':+e.deb,fin:(e.fin===''||e.fin==null)?'':+e.fin}));
  DEPTS.forEach(d=>{if(typeof(s.rates||{})[d.key]==='number')b.rates[d.key]=s.rates[d.key];});
- ACTS.forEach(a=>{const sa=(s.act||{})[a.key];if(sa){b.act[a.key].jours=+sa.jours||0;DEPTS.forEach(d=>{b.act[a.key].eff[d.key]=+((sa.eff||{})[d.key])||0;});}});
- AUTRES.forEach(p=>{if(typeof(s.autres||{})[p.key]==='number')b.autres[p.key]=s.autres[p.key];});return b;}
+ DEPTS.forEach(d=>{if(typeof(s.permanents||{})[d.key]==='number')b.permanents[d.key]=s.permanents[d.key];});
+ if(s.patron)Object.keys(DEF_PATRON).forEach(k=>{if(Array.isArray(s.patron[k]))b.patron[k]=DEF_PATRON[k].map((v,i)=>s.patron[k][i]?1:0);});
+ // activités : nouveau modèle tot/perm, ou ancien eff -> tot=eff, perm=0
+ ACTS.forEach(a=>{const sa=(s.act||{})[a.key];if(!sa)return;
+  if(sa.tot||sa.perm){DEPTS.forEach(d=>{b.act[a.key].tot[d.key]=+((sa.tot||{})[d.key])||0;b.act[a.key].perm[d.key]=+((sa.perm||{})[d.key])||0;});}
+  else if(sa.eff){DEPTS.forEach(d=>{b.act[a.key].tot[d.key]=+((sa.eff||{})[d.key])||0;b.act[a.key].perm[d.key]=0;});}});
+ // autres : nouveau détaillé, ou ancien forfait
+ b.regie=+s.regie||+((s.autres||{}).regie)||0;
+ if(Array.isArray(s.persext))b.persext=s.persext.map(l=>({poste:l.poste||'',salJ:+l.salJ||0,nbJ:+l.nbJ||0,transport:+l.transport||0,defJ:+l.defJ||0,nbJDef:+l.nbJDef||0,tarifNuit:+l.tarifNuit||0,nbNuit:+l.nbNuit||0}));
+ else if((s.autres||{}).persext>0)b.persext=[{poste:'Report (forfait)',salJ:0,nbJ:0,transport:+s.autres.persext,defJ:0,nbJDef:0,tarifNuit:0,nbNuit:0}];
+ if(Array.isArray(s.transports))b.transports=s.transports.map(l=>({label:l.label||'',montant:+l.montant||0}));
+ else if((s.autres||{}).transports>0)b.transports=[{label:'Report (forfait)',montant:+s.autres.transports}];
+ if(Array.isArray(s.frais))b.frais=s.frais.map(l=>({label:l.label||'',montant:+l.montant||0}));
+ else if((s.autres||{}).frais>0)b.frais=[{label:'Report (forfait)',montant:+s.autres.frais}];
+ if(Array.isArray(s.prep))b.prep=s.prep.map(l=>({service:l.service||'',jours:+l.jours||0,perm:+l.perm||0,interm:+l.interm||0,hj:+l.hj||0,tarif:+l.tarif||0}));
+ if(s.maq){b.maq.fenCho=+s.maq.fenCho||50;b.maq.fenSol=+s.maq.fenSol||120;b.maq.taux=+s.maq.taux||0;b.maq.hpj=+s.maq.hpj||8;
+  if(Array.isArray(s.maq.cats))b.maq.cats=s.maq.cats.map(c=>({label:c.label||'',group:c.group==='sol'?'sol':'cho',nb:+c.nb||0,duree:+c.duree||0}));}
+ return b;}
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function newProject(data){return {id:uid(),updatedAt:Date.now(),data:cleanData(data||blankData())};}
 
-/* ---------- seeds ---------- */
-const SEEDS=[
- {key:'lucie-comedie-v3',data:{production:'Lucie de Lammermoor',
-  plan:{debut:'2028-09-04',dech:1,montage:4,msp:12,demont:3,studioDate:'2028-09-04',studioNb:6,events:[
-   {type:'present',date:'2028-09-09',deb:8,fin:12},
-   {type:'ital',date:'2028-09-22',deb:14,fin:17},{type:'ital',date:'2028-09-22',deb:20,fin:24},
-   {type:'mso',date:'2028-09-23',deb:13,fin:17},{type:'mso',date:'2028-09-23',deb:19,fin:23},
-   {type:'mso',date:'2028-09-25',deb:13,fin:17},{type:'mso',date:'2028-09-25',deb:19,fin:23},
-   {type:'gepiano',date:'2028-09-21',deb:13,fin:18},{type:'prege',date:'2028-09-26',deb:13,fin:18},{type:'gen',date:'2028-09-27',deb:13,fin:18},
-   {type:'repr',date:'2028-09-29',deb:18,fin:23},{type:'repr',date:'2028-10-01',deb:13,fin:18},{type:'repr',date:'2028-10-03',deb:18,fin:23},{type:'repr',date:'2028-10-05',deb:18,fin:23},
-   {type:'relache',date:'2028-09-10'},{type:'relache',date:'2028-09-17'},{type:'relache',date:'2028-09-24'}]},
-  act:{dech:{jours:0,eff:{mach:7,elec:3,son:0,video:0,acc:2,hab:3,maq:2}},mont:{jours:0,eff:{mach:7,elec:3,son:1,video:0,acc:2,hab:3,maq:0}},
-   svclum:{jours:0,eff:{mach:2,elec:2,son:0,video:0,acc:2,hab:3,maq:0}},msp:{jours:0,eff:{mach:4,elec:0,son:0,video:0,acc:2,hab:3,maq:0}},
-   ital:{jours:0,eff:{mach:0,elec:0,son:1,video:0,acc:0,hab:0,maq:0}},mso:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:3,maq:0}},
-   gepiano:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},prege:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},
-   gen:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},repr:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},
-   demont:{jours:0,eff:{mach:6,elec:3,son:1,video:0,acc:2,hab:3,maq:2}},mspstudio:{jours:0,eff:{mach:0,elec:0,son:0,video:0,acc:2,hab:0,maq:0}},
-   present:{jours:0,eff:{mach:4,elec:3,son:0,video:0,acc:2,hab:3,maq:0}},entretien:{jours:0,eff:{mach:0,elec:0,son:0,video:0,acc:0,hab:2,maq:0}}},
-  autres:{regie:2000,persext:39860,frais:54000,transports:30000}}},
- {key:'modele-vierge',data:{production:'Modèle vierge'}}];
+/* ============ seed Lucie (réplique de l'Excel) ============ */
+const LUCIE_SEED={"production":"Lucie de Lammermoor","plan":{"debut":"2028-09-04","dech":1,"montage":4,"msp":12,"demont":3,"studioDate":"2028-09-04","studioNb":6,"events":[{"type":"present","date":"2028-09-09","deb":8,"fin":12},{"type":"ital","date":"2028-09-22","deb":14,"fin":17},{"type":"ital","date":"2028-09-22","deb":20,"fin":24},{"type":"mso","date":"2028-09-23","deb":13,"fin":17},{"type":"mso","date":"2028-09-23","deb":19,"fin":23},{"type":"mso","date":"2028-09-25","deb":13,"fin":17},{"type":"mso","date":"2028-09-25","deb":19,"fin":23},{"type":"gepiano","date":"2028-09-21","deb":13,"fin":18},{"type":"prege","date":"2028-09-26","deb":13,"fin":18},{"type":"gen","date":"2028-09-27","deb":13,"fin":18},{"type":"repr","date":"2028-09-29","deb":18,"fin":23},{"type":"repr","date":"2028-10-01","deb":13,"fin":18},{"type":"repr","date":"2028-10-03","deb":18,"fin":23},{"type":"repr","date":"2028-10-05","deb":18,"fin":23},{"type":"relache","date":"2028-09-10"},{"type":"relache","date":"2028-09-17"},{"type":"relache","date":"2028-09-24"}]},"permanents":{"mach":10,"elec":6,"son":2,"video":0,"acc":1,"hab":2,"maq":1},"patron":{"dech":[1,0,1,0,0],"mont":[1,0,1,1,0],"svclum":[1,0,0,0,0],"msp":[1,0,1,1,0],"ital":[0,0,1,0,0],"mso":[0,0,1,1,0],"gepiano":[0,0,0,1,1],"prege":[0,0,0,1,1],"gen":[0,0,0,1,1],"repr":[0,0,0,1,1],"demont":[1,0,1,1,0],"mspstudio":[1,0,1,0,0],"present":[0,0,1,0,0],"entretien":[1,0,1,0,0]},"act":{"dech":{"tot":{"mach":14,"elec":7,"son":0,"video":1,"acc":3,"hab":4,"maq":2},"perm":{"mach":7,"elec":4,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"mont":{"tot":{"mach":14,"elec":7,"son":2,"video":1,"acc":3,"hab":4,"maq":0},"perm":{"mach":7,"elec":4,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"svclum":{"tot":{"mach":6,"elec":3,"son":0,"video":0,"acc":3,"hab":4,"maq":0},"perm":{"mach":4,"elec":1,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"msp":{"tot":{"mach":8,"elec":3,"son":2,"video":1,"acc":3,"hab":4,"maq":0},"perm":{"mach":4,"elec":3,"son":2,"video":0,"acc":1,"hab":1,"maq":0}},"ital":{"tot":{"mach":1,"elec":0,"son":2,"video":0,"acc":0,"hab":0,"maq":0},"perm":{"mach":1,"elec":0,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"mso":{"tot":{"mach":12,"elec":5,"son":2,"video":1,"acc":3,"hab":4,"maq":0},"perm":{"mach":6,"elec":3,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"gepiano":{"tot":{"mach":12,"elec":5,"son":2,"video":1,"acc":3,"hab":5,"maq":12},"perm":{"mach":6,"elec":3,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"prege":{"tot":{"mach":12,"elec":5,"son":2,"video":1,"acc":3,"hab":5,"maq":12},"perm":{"mach":6,"elec":3,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"gen":{"tot":{"mach":12,"elec":5,"son":2,"video":1,"acc":3,"hab":5,"maq":12},"perm":{"mach":6,"elec":3,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"repr":{"tot":{"mach":12,"elec":5,"son":2,"video":1,"acc":3,"hab":5,"maq":12},"perm":{"mach":6,"elec":3,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"demont":{"tot":{"mach":14,"elec":7,"son":2,"video":1,"acc":3,"hab":4,"maq":2},"perm":{"mach":8,"elec":4,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"mspstudio":{"tot":{"mach":0,"elec":0,"son":0,"video":0,"acc":3,"hab":0,"maq":0},"perm":{"mach":0,"elec":0,"son":0,"video":0,"acc":1,"hab":0,"maq":1}},"present":{"tot":{"mach":12,"elec":4,"son":0,"video":0,"acc":3,"hab":4,"maq":0},"perm":{"mach":8,"elec":1,"son":1,"video":0,"acc":1,"hab":1,"maq":0}},"entretien":{"tot":{"mach":0,"elec":0,"son":0,"video":0,"acc":0,"hab":2,"maq":0},"perm":{"mach":0,"elec":0,"son":1,"video":0,"acc":0,"hab":0,"maq":0}}},"regie":2000,"persext":[{"poste":"Rég Tech de prod","salJ":450,"nbJ":7,"transport":1000,"defJ":40,"nbJDef":7,"tarifNuit":110,"nbNuit":8},{"poste":"Machiniste","salJ":450,"nbJ":24,"transport":1000,"defJ":40,"nbJDef":24,"tarifNuit":110,"nbNuit":25},{"poste":"Lumière","salJ":450,"nbJ":17,"transport":0,"defJ":40,"nbJDef":17,"tarifNuit":110,"nbNuit":18},{"poste":"Son","salJ":450,"nbJ":0,"transport":0,"defJ":40,"nbJDef":0,"tarifNuit":110,"nbNuit":0},{"poste":"Vidéo","salJ":450,"nbJ":0,"transport":0,"defJ":40,"nbJDef":0,"tarifNuit":110,"nbNuit":0},{"poste":"Accessoires","salJ":450,"nbJ":3,"transport":1000,"defJ":40,"nbJDef":3,"tarifNuit":110,"nbNuit":4},{"poste":"Habillage","salJ":450,"nbJ":3,"transport":1000,"defJ":40,"nbJDef":3,"tarifNuit":110,"nbNuit":4},{"poste":"Maq Coiff","salJ":450,"nbJ":3,"transport":1000,"defJ":40,"nbJDef":3,"tarifNuit":110,"nbNuit":4}],"transports":[{"label":"Aller","montant":15000},{"label":"Retour","montant":15000}],"frais":[{"label":"Décor — modifications / retouches","montant":1000},{"label":"Machinerie — achat (spansets, élingues, gaz)","montant":2000},{"label":"Lumière — location de projecteurs","montant":40000},{"label":"Costumes — location de chaussures","montant":2000},{"label":"Costumes — confection (solistes)","montant":2000},{"label":"Costumes — pressing","montant":2500},{"label":"Maquillage — location perruques / postiches","montant":1500},{"label":"Maquillage — achat matériel","montant":1500},{"label":"Accessoires — achats","montant":1500}],"prep":[{"service":"Maquillage","jours":5,"perm":1,"interm":1,"hj":8,"tarif":27},{"service":"Accessoires","jours":0,"perm":0,"interm":0,"hj":8,"tarif":23},{"service":"Habillage","jours":0,"perm":0,"interm":0,"hj":8,"tarif":23}],"maq":{"fenCho":50,"fenSol":120,"taux":26.5,"hpj":8,"cats":[{"label":"Choristes hommes","group":"cho","nb":15,"duree":20},{"label":"Choristes dames","group":"cho","nb":15,"duree":20},{"label":"Solistes","group":"sol","nb":4,"duree":45},{"label":"Figurants","group":"sol","nb":1,"duree":15},{"label":"Danseurs","group":"sol","nb":0,"duree":15}]}};
+const SEEDS=[{key:'lucie-comedie-v4',data:LUCIE_SEED},{key:'modele-vierge',data:{production:'Modèle vierge'}}];
+
 function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settings.seeded=[];let added=null;
- SEEDS.forEach(s=>{if(!store.settings.seeded.includes(s.key)){const p=newProject(s.data);store.projects.push(p);store.settings.seeded.push(s.key);if(!added)added=p.id;}});return added;}
+ SEEDS.forEach(s=>{if(!store.settings.seeded.includes(s.key)){const p=newProject(s.data);store.projects.push(p);store.settings.seeded.push(s.key);if(!added&&s.key==='lucie-comedie-v4')added=p.id;}});return added;}
+function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'interm',exportSel:ex};}
 function loadStore(){let store=null;
- try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));if(!s.settings)s.settings={roundStep:1000};if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;store=s;}}catch(e){}
- if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:{roundStep:1000,seeded:[]},currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
+ try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));
+   if(!s.settings)s.settings=defSettings();if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;
+   if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.exportSel){s.settings.exportSel={};EXPORTS.forEach(e=>s.settings.exportSel[e[0]]=true);}
+   store=s;}}catch(e){}
+ if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:defSettings(),currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
  const fs=applySeeds(store);if(!store.currentId)store.currentId=fs||(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
-let store=loadStore(),state=current().data;
+let store=loadStore();
 function current(){return store.projects.find(p=>p.id===store.currentId)||store.projects[0];}
+let state=current().data;
 function persist(){current().updatedAt=Date.now();try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}}
 
-/* ---------- moteur de calendrier ---------- */
+/* ============ calendrier ============ */
 const dnum=iso=>{if(!iso)return null;const a=iso.split('-').map(Number);if(a.length!==3||!a[0])return null;return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5);};
 const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
 function genCalendar(plan){
@@ -275,78 +396,133 @@ function genCalendar(plan){
  const evNums=Object.keys(byDate).map(Number);
  const reprNums=(plan.events||[]).filter(e=>e.type==='repr').map(e=>dnum(e.date)).filter(n=>n!=null);
  const dechEnd=d0+(plan.dech||0)-1, montEnd=dechEnd+(plan.montage||0), mspEnd=montEnd+(plan.msp||0);
- // montStart=dechEnd+1 ; mspStart=montEnd+1
  const lastRepr=reprNums.length?Math.max(...reprNums):mspEnd;
  const demEnd=(plan.demont||0)>0?lastRepr+(plan.demont||0):lastRepr;
  const calEnd=Math.max(demEnd,mspEnd,evNums.length?Math.max(...evNums):d0);
  const days=[],counts={};const bump=t=>{counts[t]=(counts[t]||0)+1;};
- for(let n=d0;n<=calEnd;n++){
-  let type='';
+ for(let n=d0;n<=calEnd;n++){let type='';
   if(byDate[n]){const evs=byDate[n];const show=evs.find(e=>e.type!=='relache');type=show?show.type:'relache';}
-  else if(n<=dechEnd)type='dech';
-  else if(n<=montEnd)type='mont';
-  else if(n<=mspEnd)type='msp';
-  else if((plan.demont||0)>0&&n>lastRepr&&n<=demEnd)type='demont';
-  else type='gap';
-  days.push({n,type});if(type!=='gap'&&type!=='relache')bump(type);else if(type==='relache')bump('relache');
- }
- return {days,counts};
-}
+  else if(n<=dechEnd)type='dech';else if(n<=montEnd)type='mont';else if(n<=mspEnd)type='msp';
+  else if((plan.demont||0)>0&&n>lastRepr&&n<=demEnd)type='demont';else type='gap';
+  days.push({n,type});if(type!=='gap')bump(type);}
+ return {days,counts};}
 function datesSet(){return dnum(state.plan.debut)!=null;}
-/* ---------- moteur plages (modèle complet, piloté par les dates) ---------- */
+
+/* ============ moteur de calcul ============ */
 const PW=[4,2,4,2,3],PS2=[8,12,14,18,20],PE2=[12,14,18,20,23];
-const GENSET=new Set(['gepiano','prege','gen']),SHOWSET=new Set(['ital','mso','repr','gepiano','prege','gen']),ENTTRIG=new Set(['gepiano','prege','gen','repr']);
-const PATRONP={dech:[1,0,1,0,0],mont:[1,0,1,1,0],demont:[1,0,1,1,0]};
+const GENSET=new Set(['gepiano','prege','gen']),SHOWSET=new Set(['ital','mso','repr']),ENTTRIG=new Set(['gepiano','prege','gen','repr']);
 function plagesOf(a,b){if(b>23)b=23;const r=[];for(let i=0;i<5;i++)if(a<PE2[i]&&b>PS2[i])r.push(i);return r;}
+const effOf=(k,d)=>{const a=state.act[k];if(!a)return 0;return Math.max(0,(a.tot[d]||0)-(a.perm[d]||0));};
+const peLine=l=>(+l.salJ||0)*(+l.nbJ||0)+(+l.transport||0)+(+l.defJ||0)*(+l.nbJDef||0)+(+l.tarifNuit||0)*(+l.nbNuit||0);
+const prepLine=l=>(+l.interm||0)*(+l.hj||0)*(+l.jours||0)*(+l.tarif||0);
+function autresDetail(){
+ const persext=(state.persext||[]).reduce((s,l)=>s+peLine(l),0);
+ const transports=(state.transports||[]).reduce((s,l)=>s+(+l.montant||0),0);
+ const frais=(state.frais||[]).reduce((s,l)=>s+(+l.montant||0),0);
+ const prep=(state.prep||[]).reduce((s,l)=>s+prepLine(l),0);
+ const regie=+state.regie||0;
+ return {regie,persext,frais,transports,prep,total:regie+persext+frais+transports+prep};}
 function computeEngine(){
  const plan=state.plan,cal=genCalendar(plan);
  const byd={};(plan.events||[]).forEach(e=>{const n=dnum(e.date);if(n==null)return;(byd[n]=byd[n]||[]).push(e);});
  const DK=['mach','elec','son','acc','hab'];
  const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});
- const actC={};ACTS.forEach(a=>actC[a.key]=0);
- const jm={};ACTS.forEach(a=>jm[a.key]=0);let entCount=0;
- const rate=k=>state.rates[k]||0, eff=(k,d)=>(state.act[k]?state.act[k].eff[d]:0)||0;
+ const actC={},jm={};ACTS.forEach(a=>{actC[a.key]=0;jm[a.key]=0;});let entCount=0;
+ const rate=k=>state.rates[k]||0;
+ const pat=k=>{const p=(state.patron&&state.patron[k])||DEF_PATRON[k]||[0,0,0,0,0];const r=[];for(let i=0;i<5;i++)if(p[i])r.push(i);return r;};
+ const hoursOf=pl=>pl.reduce((s,i)=>s+PW[i],0);
  const typeOf=n=>{const d=cal.days.find(x=>x.n===n);return d?d.type:'gap';};
  const union=n=>{const s=new Set();(byd[n]||[]).forEach(e=>{if(e.type!=='relache'&&e.deb!==''&&e.deb!=null)plagesOf(+e.deb,+e.fin).forEach(i=>s.add(i));});return[...s];};
- function addEff(srcKey,plist,chargeKey){const hh=plist.reduce((s,i)=>s+PW[i],0);DK.forEach(d=>{const add=eff(srcKey,d)*hh;if(!add)return;dept[d].hours+=add;dept[d].cost+=add*rate(d);actC[chargeKey]+=add*rate(d);});}
- function addMaq(srcKey,hours,chargeKey){const add=eff(srcKey,'maq')*hours;if(!add)return;dept.maq.hours+=add;dept.maq.cost+=add*rate('maq');actC[chargeKey]+=add*rate('maq');}
+ function addEff(srcKey,plist,chargeKey){const hh=hoursOf(plist);if(!hh)return;DK.forEach(d=>{const add=effOf(srcKey,d)*hh;if(!add)return;dept[d].hours+=add;dept[d].cost+=add*rate(d);actC[chargeKey]+=add*rate(d);});}
+ function addMaq(srcKey,hours,chargeKey){const add=effOf(srcKey,'maq')*hours;if(!add)return;dept.maq.hours+=add;dept.maq.cost+=add*rate('maq');actC[chargeKey]+=add*rate('maq');}
  cal.days.forEach(day=>{const n=day.n,T=day.type;
-  if(PATRONP[T]){const pl=[];PATRONP[T].forEach((v,i)=>{if(v)pl.push(i);});addEff(T,pl,T);addMaq(T,pl.reduce((s,i)=>s+PW[i],0),T);jm[T]++;}
-  else if(T==='msp'){addEff('svclum',[0],'svclum');addEff('msp',[2,3],'msp');addMaq('msp',PW[2]+PW[3],'msp');jm.msp++;}
-  else if(GENSET.has(T)){addEff('svclum',[0],'svclum');const u=union(n);addEff(T,u,T);addMaq(T,8,T);jm[T]++;}
-  else if(SHOWSET.has(T)){const u=union(n);addEff(T,u,T);addMaq(T,u.reduce((s,i)=>s+PW[i],0),T);jm[T]++;}
-  else if(T==='present'){const u=union(n);addEff('present',u,'present');const evs=(byd[n]||[]).filter(e=>e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)addEff('msp',[2,3],'present');addMaq('present',u.reduce((s,i)=>s+PW[i],0),'present');jm.present++;}
-  if(ENTTRIG.has(typeOf(n-1))){const hrs=ENTTRIG.has(T)?PW[0]:(PW[0]+PW[2]);const add=eff('entretien','hab')*hrs;if(add){dept.hab.hours+=add;dept.hab.cost+=add*rate('hab');actC.entretien+=add*rate('hab');}entCount++;}
+  if(T==='dech'||T==='mont'||T==='demont'){const pl=pat(T);addEff(T,pl,T);addMaq(T,hoursOf(pl),T);jm[T]++;}
+  else if(T==='msp'){const sv=pat('svclum'),mp=pat('msp').filter(i=>i>=2);addEff('svclum',sv,'svclum');addEff('msp',mp,'msp');addMaq('msp',hoursOf(mp),'msp');jm.msp++;}
+  else if(GENSET.has(T)){addEff('svclum',pat('svclum'),'svclum');const u=union(n);addEff(T,u,T);addMaq(T,8,T);jm[T]++;}
+  else if(SHOWSET.has(T)){const u=union(n);addEff(T,u,T);addMaq(T,hoursOf(u),T);jm[T]++;}
+  else if(T==='present'){const u=union(n);addEff('present',u,'present');const evs=(byd[n]||[]).filter(e=>e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning){const mp=pat('msp').filter(i=>i>=2);addEff('msp',mp,'present');}addMaq('present',hoursOf(u),'present');jm.present++;}
+  if(ENTTRIG.has(typeOf(n-1))){const hrs=ENTTRIG.has(T)?PW[0]:hoursOf(pat('entretien'));const add=effOf('entretien','hab')*hrs;if(add){dept.hab.hours+=add;dept.hab.cost+=add*rate('hab');actC.entretien+=add*rate('hab');}entCount++;}
  });
  const sn=plan.studioNb||0;let studio=0;
- if(sn>0){['mach','elec','son','acc','hab'].forEach(d=>studio+=eff('mspstudio',d)*8*sn*rate(d));studio+=eff('mspstudio','maq')*8*sn*rate('maq');studio+=eff('mspstudio','video')*sn*rate('video');actC.mspstudio=studio;jm.mspstudio=sn;}
+ if(sn>0){['mach','elec','son','acc','hab'].forEach(d=>studio+=effOf('mspstudio',d)*8*sn*rate(d));studio+=effOf('mspstudio','maq')*8*sn*rate('maq');studio+=effOf('mspstudio','video')*sn*rate('video');actC.mspstudio=studio;jm.mspstudio=sn;}
  jm.svclum=(cal.counts.msp||0)+(cal.counts.gepiano||0)+(cal.counts.prege||0)+(cal.counts.gen||0);jm.entretien=entCount;
- let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);let autres=0;AUTRES.forEach(p=>autres+=state.autres[p.key]||0);
- return {cal,dept,actC,jm,interm,studio,autres,grand:interm+studio+autres};}
-function computeSimple(){const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});const actC={},jm={};
- ACTS.forEach(a=>{const j=state.act[a.key].jours||0;jm[a.key]=j;let c=0;DEPTS.forEach(d=>{const e=state.act[a.key].eff[d.key]||0,rt=state.rates[d.key]||0;if(!j||!e)return;let h;if(d.forfaitJour){dept[d.key].cost+=e*j*rt;c+=e*j*rt;return;}else if(d.forfait8)h=e*MAQ_H*j;else h=e*a.h*j;dept[d.key].hours+=h;dept[d.key].cost+=h*rt;c+=h*rt;});actC[a.key]=c;});
- let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);let autres=0;AUTRES.forEach(p=>autres+=state.autres[p.key]||0);
- return {cal:{days:[],counts:{}},dept,actC,jm,interm,studio:0,autres,grand:interm+autres};}
+ let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);
+ const ad=autresDetail();
+ return {cal,dept,actC,jm,interm,studio,autres:ad.total,ad,grand:interm+studio+ad.total};}
+function computeSimple(){const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});const actC={},jm={};ACTS.forEach(a=>{actC[a.key]=0;jm[a.key]=0;});const ad=autresDetail();return {cal:{days:[],counts:{}},dept,actC,jm,interm:0,studio:0,autres:ad.total,ad,grand:ad.total};}
 function computeAll(){return datesSet()?computeEngine():computeSimple();}
+function computeMaq(){const m=state.maq||defMaq();let cho=0,sol=0;(m.cats||[]).forEach(c=>{const min=(+c.nb||0)*(+c.duree||0);if(c.group==='cho')cho+=min;else sol+=min;});
+ const cCho=m.fenCho>0?Math.ceil(cho/m.fenCho):0,cSol=m.fenSol>0?Math.ceil(sol/m.fenSol):0;return {cho,sol,cCho,cSol,ret:Math.max(cCho,cSol),coutJour:(+m.taux||0)*(+m.hpj||0)};}
 const ceilTo=(x,s)=>{if(!(x>0))return 0;return s>0?Math.ceil((x-1e-6)/s)*s:x;};
 
-/* ---------- format ---------- */
+/* ============ format ============ */
 const eur=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const num=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
 const JOURS_FR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 function frLong(n){const dt=new Date(n*864e5);return JOURS_FR[dt.getUTCDay()]+' '+String(dt.getUTCDate()).padStart(2,'0')+'/'+String(dt.getUTCMonth()+1).padStart(2,'0')+'/'+dt.getUTCFullYear();}
 const frDate=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`;};
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const labelOf=k=>{const a=ACTS.find(x=>x.key===k);if(a)return a.label;if(k==='relache')return'Relâche';if(k==='gap')return'—';return k;};
 
-/* ---------- rendu statique ---------- */
-function buildHead(){let h='<th class="act">Service</th><th>h/j</th><th>Jours</th>';DEPTS.forEach(d=>h+=`<th>${d.short}<span class="u">${d.forfaitJour?'/j':d.forfait8?'8h':'h/j'}</span></th>`);h+='<th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
-function buildBody(){document.getElementById('mx-body').innerHTML=ACTS.map(a=>{const st=state.act[a.key];
- const editable=!datesSet();
- let jcell=editable?`<input class="jrin" inputmode="numeric" type="number" min="0" step="1" data-jours="${a.key}" value="${st.jours||''}" aria-label="Jours ${a.label}">`:`<span class="jrbadge auto" id="jrs-${a.key}">0</span>`;
- let c=`<td class="act"><div class="nm">${a.label}</div></td><td style="color:var(--muted);font-size:12px">${a.h}</td><td>${jcell}</td>`;
- DEPTS.forEach(d=>c+=`<td><input class="cellin" inputmode="numeric" type="number" min="0" step="1" data-act="${a.key}" data-dept="${d.key}" value="${st.eff[d.key]||''}" aria-label="${d.label} ${a.label}"></td>`);
- c+=`<td class="cost" id="rowcost-${a.key}">—</td>`;return `<tr data-row="${a.key}">${c}</tr>`;}).join('');}
-function buildAutres(){document.getElementById('autres').innerHTML=AUTRES.map(p=>`<div class="post"><label for="au-${p.key}">${p.label}</label><span class="ei"><input id="au-${p.key}" inputmode="numeric" type="number" min="0" step="100" data-autre="${p.key}" value="${state.autres[p.key]||''}"><span class="eu">€</span></span></div>`).join('');}
+/* ============ rendu ============ */
+function buildHead(){let h='<th class="act">Service</th>';DEPTS.forEach(d=>h+=`<th>${d.short}</th>`);h+='<th>Jours</th><th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
+function buildBody(){const mode=store.settings.matMode;document.getElementById('mx-body').innerHTML=ACTS.map(a=>{const st=state.act[a.key];
+ let c=`<td class="act"><div class="nm">${a.label}</div><div class="src">${a.src}</div></td>`;
+ DEPTS.forEach(d=>{let cell;
+  if(mode==='interm')cell=`<span class="cellro" id="ic-${a.key}-${d.key}">${effOf(a.key,d.key)||'·'}</span>`;
+  else{const v=(mode==='tot'?st.tot[d.key]:st.perm[d.key])||'';cell=`<input class="cellin" inputmode="numeric" type="number" min="0" step="1" data-act="${a.key}" data-dept="${d.key}" data-fld="${mode}" value="${v}" aria-label="${d.label} ${a.label}">`;}
+  c+=`<td>${cell}</td>`;});
+ c+=`<td><span class="jrbadge" id="jrs-${a.key}">0</span></td><td class="cost" id="rowcost-${a.key}">—</td>`;
+ return `<tr data-row="${a.key}">${c}</tr>`;}).join('');}
+function buildPerm0(){document.getElementById('perm0').innerHTML=DEPTS.map(d=>`<div class="pc"><label for="pm-${d.key}">${d.short}</label><input id="pm-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-perm0="${d.key}" value="${state.permanents[d.key]||''}"></div>`).join('');}
+function buildPatron(){document.getElementById('ptab-body').innerHTML=PATRON_ACTS.map(k=>{const p=state.patron[k]||DEF_PATRON[k];const a=ACTS.find(x=>x.key===k);
+ let tds='';for(let i=0;i<5;i++)tds+=`<td><input type="checkbox" data-pat="${k}" data-pl="${i}"${p[i]?' checked':''} aria-label="${a.label} plage ${i+1}"></td>`;
+ return `<tr><td>${a.label}</td>${tds}</tr>`;}).join('');}
+function buildMaq(){const m=state.maq||defMaq();['fenCho','fenSol','taux','hpj'].forEach(k=>{const el=document.getElementById('mq-'+k);if(el)el.value=m[k];});
+ document.getElementById('maq-cats-body').innerHTML=(m.cats||[]).map((c,i)=>`<tr>
+  <td><input class="lbl" type="text" data-mc="${i}" data-f="label" value="${esc(c.label)}"></td>
+  <td><select data-mc="${i}" data-f="group" style="min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink)"><option value="cho"${c.group==='cho'?' selected':''}>Choristes</option><option value="sol"${c.group==='sol'?' selected':''}>Solistes/fig./dans.</option></select></td>
+  <td><input inputmode="numeric" type="number" min="0" data-mc="${i}" data-f="nb" value="${c.nb||0}"></td>
+  <td><input inputmode="numeric" type="number" min="0" data-mc="${i}" data-f="duree" value="${c.duree||0}"></td>
+  <td class="tot">${num.format((+c.nb||0)*(+c.duree||0))}</td>
+  <td><button class="table-rm" type="button" data-mcrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');
+ const r=computeMaq();
+ document.getElementById('maq-syn').innerHTML=
+  `<div class="maqcell"><div class="k">Min. choristes</div><div class="v">${num.format(r.cho)}</div></div>`+
+  `<div class="maqcell"><div class="k">Contrainte choristes</div><div class="v">${r.cCho}</div></div>`+
+  `<div class="maqcell"><div class="k">Min. solistes/fig.</div><div class="v">${num.format(r.sol)}</div></div>`+
+  `<div class="maqcell"><div class="k">Contrainte solistes</div><div class="v">${r.cSol}</div></div>`+
+  `<div class="maqcell hi"><div class="k">Maquilleuses retenues</div><div class="v">${r.ret}</div></div>`+
+  `<div class="maqcell"><div class="k">Coût / journée</div><div class="v">${eur.format(r.coutJour)}</div></div>`;}
+function buildAutres(){document.getElementById('au-regie').value=state.regie||'';
+ document.getElementById('persext-body').innerHTML=(state.persext||[]).map((l,i)=>`<tr>
+  <td><input class="lbl" type="text" data-pe="${i}" data-f="poste" value="${esc(l.poste)}"></td>
+  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="salJ" value="${l.salJ||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="nbJ" value="${l.nbJ||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="transport" value="${l.transport||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="defJ" value="${l.defJ||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="nbJDef" value="${l.nbJDef||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="tarifNuit" value="${l.tarifNuit||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="nbNuit" value="${l.nbNuit||0}"></td>
+  <td class="tot">${eur.format(peLine(l))}</td>
+  <td><button class="table-rm" type="button" data-perm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');
+ document.getElementById('transports-body').innerHTML=(state.transports||[]).map((l,i)=>`<tr>
+  <td><input class="lbl" type="text" data-tr="${i}" data-f="label" value="${esc(l.label)}"></td>
+  <td><input inputmode="numeric" type="number" data-tr="${i}" data-f="montant" value="${l.montant||0}"></td>
+  <td><button class="table-rm" type="button" data-trrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');
+ document.getElementById('frais-body').innerHTML=(state.frais||[]).map((l,i)=>`<tr>
+  <td><input class="lbl" type="text" data-fr="${i}" data-f="label" value="${esc(l.label)}"></td>
+  <td><input inputmode="numeric" type="number" data-fr="${i}" data-f="montant" value="${l.montant||0}"></td>
+  <td><button class="table-rm" type="button" data-frrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');
+ document.getElementById('prep-body').innerHTML=(state.prep||[]).map((l,i)=>`<tr>
+  <td><input class="lbl" type="text" data-pr="${i}" data-f="service" value="${esc(l.service)}"></td>
+  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="jours" value="${l.jours||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="perm" value="${l.perm||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="interm" value="${l.interm||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="hj" value="${l.hj||0}"></td>
+  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="tarif" value="${l.tarif||0}"></td>
+  <td class="tot">${eur.format(prepLine(l))}</td>
+  <td><button class="table-rm" type="button" data-prrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
 function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
 function buildEvents(){document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>`<tr>
  <td class="tcol"><select data-ev="${i}" data-f="type">${EVTYPES.map(t=>`<option value="${t.key}"${t.key===e.type?' selected':''}>${t.label}</option>`).join('')}</select></td>
@@ -354,52 +530,88 @@ function buildEvents(){document.getElementById('ev-body').innerHTML=(state.plan.
  <td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="—"></td>
  <td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="—"></td>
  <td><button class="table-rm" type="button" data-rm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
-function syncPlan(){document.querySelectorAll('[data-plan]').forEach(el=>{el.value=state.plan[el.dataset.plan]||(el.type==='date'?'':0)||(el.type==='date'?'':'');if(el.type!=='date'&&!state.plan[el.dataset.plan])el.value=state.plan[el.dataset.plan]||'';});
- document.getElementById('prod').value=state.production;}
-function buildProjects(){const sel=document.getElementById('projSelect');sel.innerHTML=store.projects.map(p=>`<option value="${p.id}">${(p.data.production||'Sans titre').replace(/</g,'&lt;')}</option>`).join('');sel.value=store.currentId;document.getElementById('projDel').disabled=store.projects.length<=1;}
+function buildExportSel(){const ex=store.settings.exportSel;document.getElementById('expsel').innerHTML=EXPORTS.map(e=>`<label class="chk${ex[e[0]]?' on':''}"><input type="checkbox" data-exp="${e[0]}"${ex[e[0]]?' checked':''}>${e[1]}</label>`).join('');}
+function syncPlan(){document.querySelectorAll('[data-plan]').forEach(el=>{const k=el.dataset.plan;const v=state.plan[k];el.value=(el.type==='date')?(v||''):(v||v===0?v:'');if(el.type!=='date'&&!v)el.value='';});document.getElementById('prod').value=state.production;}
+function buildProjects(){const sel=document.getElementById('projSelect');sel.innerHTML=store.projects.map(p=>`<option value="${p.id}">${esc(p.data.production||'Sans titre')}</option>`).join('');sel.value=store.currentId;document.getElementById('projDel').disabled=store.projects.length<=1;}
 function updateCurrentOption(){const o=document.querySelector(`#projSelect option[value="${store.currentId}"]`);if(o)o.textContent=state.production||'Sans titre';}
 function syncRoundSeg(){document.querySelectorAll('#roundSeg button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.step===store.settings.roundStep)?'true':'false'));}
+function syncMatSeg(){document.querySelectorAll('#matSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode===store.settings.matMode)?'true':'false'));
+ document.getElementById('mat-note').textContent=store.settings.matMode==='interm'?'Intermittents à engager = effectif total nécessaire − permanents mobilisés (calculé). Les jours sont déduits des dates.':store.settings.matMode==='tot'?'Saisissez l\'effectif TOTAL nécessaire par service (bleu dans l\'Excel).':'Saisissez les permanents MOBILISÉS par service.';}
 
-/* ---------- rafraîchir ---------- */
-function refresh(){const r=computeAll(),step=store.settings.roundStep;
+/* ============ rafraîchir ============ */
+function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store.settings.matMode;
  ACTS.forEach(a=>{const j=r.jm[a.key]||0,c=r.actC[a.key]||0;const rc=document.getElementById('rowcost-'+a.key);if(rc)rc.textContent=c?eur.format(c):'—';
   const badge=document.getElementById('jrs-'+a.key);if(badge)badge.textContent=j;
-  document.querySelector(`tr[data-row="${a.key}"]`).classList.toggle('z',!(j>0||c>0));});
+  if(mode==='interm')DEPTS.forEach(d=>{const el=document.getElementById(`ic-${a.key}-${d.key}`);if(el)el.textContent=effOf(a.key,d.key)||'·';});
+  const tr=document.querySelector(`tr[data-row="${a.key}"]`);if(tr)tr.classList.toggle('z',!(j>0||c>0));});
  document.getElementById('interm-total').textContent=eur.format(r.interm);
  document.getElementById('grandTotal').textContent=eur.format(r.grand);
- // calendrier
  const cl=document.getElementById('cal-list');
  if(!r.cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
  else cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;return `<div class="calday${d.type==='gap'?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${labelOf(d.type)}</span></div>`;}).join('');
  document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
- // récap budget
+ // récap
  let budInterm=0,rows='';
  DEPTS.forEach(d=>{const dd=r.dept[d.key],bud=ceilTo(dd.cost,step),ec=bud-dd.cost;budInterm+=bud;const z=dd.cost===0;const hc=d.forfaitJour?'<span style="color:var(--muted)">forfait</span>':num.format(dd.hours);
   rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${eur.format(bud)}</td><td class="n ecart${ec>0?' pos':''}">${ec?'+'+eur.format(ec):'—'}</td></tr>`;});
  rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${eur.format(budInterm)}</td><td class="n ecart${budInterm-r.interm>0?' pos':''}">+${eur.format(budInterm-r.interm)}</td></tr>`;
- if(r.studio>0)rows+=`<tr><td>MSP studio</td><td class="n"></td><td class="n">${eur.format(r.studio)}</td><td class="n">${eur.format(r.studio)}</td><td class="n">—</td></tr>`;
- AUTRES.forEach(p=>{const v=state.autres[p.key]||0;rows+=`<tr class="${v?'':'muted-row'}"><td>${p.label}</td><td class="n"></td><td class="n">${eur.format(v)}</td><td class="n">${eur.format(v)}</td><td class="n">—</td></tr>`;});
- const gBud=budInterm+r.studio+r.autres;
- rows+=`<tr class="grand"><td>Total général</td><td class="n"></td><td class="n">${eur.format(r.grand)}</td><td class="n">${eur.format(gBud)}</td><td class="n">+${eur.format(gBud-r.grand)}</td></tr>`;
+ const extra=[['MSP studio',r.studio],['Régie technique',r.ad.regie],['Personnel extérieur',r.ad.persext],['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]];
+ let autresSum=0;extra.forEach(([lab,v])=>{autresSum+=v;rows+=`<tr class="${v?'':'muted-row'}"><td>${lab}</td><td class="n"></td><td class="n">${eur.format(v)}</td><td class="n">${eur.format(v)}</td><td class="n">—</td></tr>`;});
+ const gBud=budInterm+autresSum;
+ rows+=`<tr class="grand"><td>Total général production</td><td class="n"></td><td class="n">${eur.format(r.grand)}</td><td class="n">${eur.format(gBud)}</td><td class="n">+${eur.format(gBud-r.grand)}</td></tr>`;
  document.getElementById('recap-body').innerHTML=rows;document.getElementById('grandBudget').textContent=eur.format(gBud);
+ // sous-totaux des blocs
+ document.getElementById('sm-persext').textContent=eur.format(r.ad.persext);
+ document.getElementById('sm-transports').textContent=eur.format(r.ad.transports);
+ document.getElementById('sm-frais').textContent=eur.format(r.ad.frais);
+ document.getElementById('sm-prep').textContent=eur.format(r.ad.prep);
  persist();}
-function renderAll(){buildBody();buildAutres();buildTarifs();buildEvents();syncPlan();updateCurrentOption();refresh();}
+function refreshTotals(){buildAutres();buildMaq();refresh();}
+function renderAll(){buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();updateCurrentOption();refresh();}
 
-/* ---------- saisies ---------- */
-document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(t.dataset.dept){state.act[t.dataset.act].eff[t.dataset.dept]=Math.max(0,parseFloat(t.value)||0);refresh();}else if(t.dataset.jours){state.act[t.dataset.jours].jours=Math.max(0,parseFloat(t.value)||0);refresh();}});
-document.getElementById('autres').addEventListener('input',e=>{const t=e.target;if(!t.dataset.autre)return;state.autres[t.dataset.autre]=Math.max(0,parseFloat(t.value)||0);refresh();});
+/* ============ saisies ============ */
+document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.dept)return;const f=t.dataset.fld;const v=Math.max(0,parseFloat(t.value)||0);
+ if(f==='tot')state.act[t.dataset.act].tot[t.dataset.dept]=v;else if(f==='perm')state.act[t.dataset.act].perm[t.dataset.dept]=v;refresh();});
+document.getElementById('matSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.matMode=b.dataset.mode;syncMatSeg();buildBody();refresh();});
+document.getElementById('perm0').addEventListener('input',e=>{const t=e.target;if(!t.dataset.perm0)return;state.permanents[t.dataset.perm0]=Math.max(0,parseFloat(t.value)||0);persist();});
+document.getElementById('ptab').addEventListener('change',e=>{const t=e.target;if(t.dataset.pat==null)return;state.patron[t.dataset.pat][+t.dataset.pl]=t.checked?1:0;refresh();});
+document.getElementById('au-regie').addEventListener('input',e=>{state.regie=Math.max(0,parseFloat(e.target.value)||0);refresh();});
 document.getElementById('tarif-grid').addEventListener('input',e=>{const t=e.target;if(!t.dataset.rate)return;state.rates[t.dataset.rate]=Math.max(0,parseFloat(t.value)||0);refresh();});
-document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);if(k==='debut')buildBody();refresh();});
+document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
 const prod=document.getElementById('prod');prod.addEventListener('input',()=>{state.production=prod.value;updateCurrentOption();persist();});
+// maquillage
+document.getElementById('maq-cats').addEventListener('input',e=>{const t=e.target;if(t.dataset.mc==null)return;const i=+t.dataset.mc,f=t.dataset.f,c=state.maq.cats[i];if(!c)return;c[f]=(f==='label'||f==='group')?t.value:Math.max(0,parseFloat(t.value)||0);buildMaq();refresh();});
+document.getElementById('maq-cats').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='group'){const i=+t.dataset.mc;state.maq.cats[i].group=t.value;buildMaq();}});
+document.getElementById('maq-cats').addEventListener('click',e=>{const b=e.target.closest('[data-mcrm]');if(!b)return;state.maq.cats.splice(+b.dataset.mcrm,1);buildMaq();refresh();});
+document.getElementById('maq-add').addEventListener('click',()=>{state.maq.cats.push({label:'Nouvelle catégorie',group:'sol',nb:0,duree:15});buildMaq();});
+['fenCho','fenSol','taux','hpj'].forEach(k=>document.getElementById('mq-'+k).addEventListener('input',e=>{state.maq[k]=Math.max(0,parseFloat(e.target.value)||0);buildMaq();persist();}));
+document.getElementById('maq-apply').addEventListener('click',()=>{const ret=computeMaq().ret;['gepiano','prege','gen','repr'].forEach(k=>state.act[k].tot.maq=ret);if(store.settings.matMode==='tot')buildBody();refresh();setStatus('Maquilleuses retenues ('+ret+') appliquées aux générales et représentations.','ok');});
+// personnel extérieur
+document.getElementById('t-persext').addEventListener('input',e=>{const t=e.target;if(t.dataset.pe==null)return;const i=+t.dataset.pe,f=t.dataset.f,l=state.persext[i];if(!l)return;l[f]=(f==='poste')?t.value:Math.max(0,parseFloat(t.value)||0);const row=t.closest('tr');if(row)row.querySelector('.tot').textContent=eur.format(peLine(l));refresh();});
+document.getElementById('t-persext').addEventListener('click',e=>{const b=e.target.closest('[data-perm]');if(!b)return;state.persext.splice(+b.dataset.perm,1);buildAutres();refresh();});
+document.getElementById('persext-add').addEventListener('click',()=>{state.persext.push({poste:'Nouveau poste',salJ:450,nbJ:0,transport:0,defJ:40,nbJDef:0,tarifNuit:110,nbNuit:0});buildAutres();refresh();});
+// transports
+document.getElementById('t-transports').addEventListener('input',e=>{const t=e.target;if(t.dataset.tr==null)return;const i=+t.dataset.tr,f=t.dataset.f,l=state.transports[i];if(!l)return;l[f]=(f==='label')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
+document.getElementById('t-transports').addEventListener('click',e=>{const b=e.target.closest('[data-trrm]');if(!b)return;state.transports.splice(+b.dataset.trrm,1);buildAutres();refresh();});
+document.getElementById('transports-add').addEventListener('click',()=>{state.transports.push({label:'Nouvelle ligne',montant:0});buildAutres();refresh();});
+// frais
+document.getElementById('t-frais').addEventListener('input',e=>{const t=e.target;if(t.dataset.fr==null)return;const i=+t.dataset.fr,f=t.dataset.f,l=state.frais[i];if(!l)return;l[f]=(f==='label')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
+document.getElementById('t-frais').addEventListener('click',e=>{const b=e.target.closest('[data-frrm]');if(!b)return;state.frais.splice(+b.dataset.frrm,1);buildAutres();refresh();});
+document.getElementById('frais-add').addEventListener('click',()=>{state.frais.push({label:'Nouvelle ligne',montant:0});buildAutres();refresh();});
+// préparation
+document.getElementById('t-prep').addEventListener('input',e=>{const t=e.target;if(t.dataset.pr==null)return;const i=+t.dataset.pr,f=t.dataset.f,l=state.prep[i];if(!l)return;l[f]=(f==='service')?t.value:Math.max(0,parseFloat(t.value)||0);const row=t.closest('tr');if(row)row.querySelector('.tot').textContent=eur.format(prepLine(l));refresh();});
+document.getElementById('t-prep').addEventListener('click',e=>{const b=e.target.closest('[data-prrm]');if(!b)return;state.prep.splice(+b.dataset.prrm,1);buildAutres();refresh();});
+document.getElementById('prep-add').addEventListener('click',()=>{state.prep.push({service:'Nouveau service',jours:0,perm:0,interm:0,hj:8,tarif:23});buildAutres();refresh();});
 // événements
-document.getElementById('ev-body').addEventListener('input',e=>{const t=e.target;if(t.dataset.ev==null)return;const i=+t.dataset.ev,f=t.dataset.f;const ev=state.plan.events[i];if(!ev)return;if(f==='deb'||f==='fin')ev[f]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);else ev[f]=t.value;refresh();});
-document.getElementById('ev-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='type'){const i=+t.dataset.ev;state.plan.events[i].type=t.value;refresh();}});
+document.getElementById('ev-body').addEventListener('input',e=>{const t=e.target;if(t.dataset.ev==null)return;const i=+t.dataset.ev,f=t.dataset.f,ev=state.plan.events[i];if(!ev)return;if(f==='deb'||f==='fin')ev[f]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);else ev[f]=t.value;refresh();});
+document.getElementById('ev-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='type'){state.plan.events[+t.dataset.ev].type=t.value;refresh();}});
 document.getElementById('ev-body').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;state.plan.events.splice(+b.dataset.rm,1);buildEvents();refresh();});
 document.getElementById('ev-add').addEventListener('click',()=>{state.plan.events.push({type:'repr',date:'',deb:'',fin:''});buildEvents();refresh();});
-
+// arrondi + export sel
 document.getElementById('roundSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.roundStep=+b.dataset.step;syncRoundSeg();refresh();});
+document.getElementById('expsel').addEventListener('change',e=>{const t=e.target;if(t.dataset.exp==null)return;store.settings.exportSel[t.dataset.exp]=t.checked;t.closest('.chk').classList.toggle('on',t.checked);persist();});
 
-/* ---------- projets ---------- */
+/* ============ projets ============ */
 const sel=document.getElementById('projSelect');
 sel.addEventListener('change',()=>{store.currentId=sel.value;state=current().data;renderAll();persist();setStatus('Projet ouvert : '+(state.production||'Sans titre'),'ok');});
 document.getElementById('projNew').addEventListener('click',()=>{const p=newProject();store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();prod.focus();setStatus('Nouveau projet créé.','ok');});
@@ -407,13 +619,12 @@ document.getElementById('projDup').addEventListener('click',()=>{const d=cleanDa
 const bDel=document.getElementById('projDel');let delArm=false,delT=null;
 bDel.addEventListener('click',()=>{if(store.projects.length<=1)return;if(!delArm){delArm=true;bDel.textContent='Confirmer ?';delT=setTimeout(()=>{delArm=false;bDel.textContent='Supprimer';},4000);return;}clearTimeout(delT);delArm=false;bDel.textContent='Supprimer';store.projects=store.projects.filter(p=>p.id!==store.currentId);store.currentId=store.projects[0].id;state=current().data;buildProjects();renderAll();persist();setStatus('Projet supprimé.','ok');});
 
-/* ---------- statut ---------- */
+/* ============ statut ============ */
 const statusEl=document.getElementById('status');let stT=null;
-function setStatus(m,c){statusEl.textContent=m;statusEl.className='status'+(c?' '+c:'');if(stT)clearTimeout(stT);if(c==='ok')stT=setTimeout(()=>{statusEl.textContent='';statusEl.className='status';},4000);}
+function setStatus(m,c){statusEl.textContent=m;statusEl.className='status'+(c?' '+c:'');if(stT)clearTimeout(stT);if(c==='ok')stT=setTimeout(()=>{statusEl.textContent='';statusEl.className='status';},5000);}
 
-/* ---------- téléchargement ---------- */
-let downloads=null;
-if(window.claude&&claude.use){claude.use('downloads').then(d=>{downloads=d;}).catch(()=>{});}
+/* ============ sauvegarde / import ============ */
+let downloads=null;if(window.claude&&claude.use){claude.use('downloads').then(d=>{downloads=d;}).catch(()=>{});}
 function fname(ext){const p=(state.production||'Production').replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_+|_+$/g,'').slice(0,40)||'Production';const d=new Date(),z=n=>String(n).padStart(2,'0');return `Budget_DT_${p}_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}.${ext}`;}
 function datesLabel(){const rs=(state.plan.events||[]).filter(e=>e.type==='repr'&&e.date).map(e=>e.date).sort();if(!rs.length)return'—';return rs.length>1?`du ${frDate(rs[0])} au ${frDate(rs[rs.length-1])}`:frDate(rs[0]);}
 async function doSave(filename,data,ok){try{setStatus('Préparation du fichier…');if(downloads){await downloads.save({filename,data});setStatus(ok,'ok');return;}const blob=(data instanceof Blob)?data:new Blob([data]);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);setStatus(ok,'ok');}catch(err){const c=err&&err.code;setStatus(c==='declined'?'Export annulé.':'Export impossible ('+(c||'erreur')+').',c==='declined'?'':'err');}}
@@ -421,48 +632,94 @@ document.getElementById('projExport').addEventListener('click',()=>{doSave(fname
 document.getElementById('projImport').addEventListener('click',()=>document.getElementById('fileInput').click());
 document.getElementById('fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{let o=JSON.parse(rd.result);let data=o.data?o.data:o;const p=newProject(cleanData(data));store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet importé : '+(state.production||'Sans titre'),'ok');}catch(err){setStatus('Fichier illisible.','err');}e.target.value='';};rd.readAsText(f);});
 
-/* ---------- export PDF ---------- */
+/* ============ export PDF ============ */
 document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspdf){setStatus('Librairie PDF non chargée (connexion requise).','err');return;}
- const r=computeAll(),jm=r.jm,step=store.settings.roundStep,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'});
- const W=doc.internal.pageSize.getWidth(),M=48;let y=64;const navy=[31,58,95],ink=[26,34,48],muted=[110,120,135],brass=[150,100,20];
- doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...brass);doc.text('OPÉRA ORCHESTRE NATIONAL MONTPELLIER',M,y);y+=26;
- doc.setFontSize(22);doc.setTextColor(...navy);doc.text((state.production||'Production').toUpperCase(),M,y);y+=24;
- doc.setFont('helvetica','normal');doc.setFontSize(13);doc.setTextColor(...ink);doc.text('Budget prévisionnel — Direction technique',M,y);y+=18;
- doc.setFontSize(10);doc.setTextColor(...muted);doc.text('Représentations : '+datesLabel(),M,y);const ed='Édité le '+frDate(new Date().toISOString().slice(0,10));doc.text(ed,W-M-doc.getTextWidth(ed),y);y+=6;
- let budI=0;const body=DEPTS.map(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;return [d.label,d.forfaitJour?'forfait':num.format(dd.hours),eur.format(dd.cost),eur.format(b)];});
- doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Budget']],body,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255],halign:'left'},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},margin:{left:M,right:M},foot:[['Total intermittent','',eur.format(r.interm),eur.format(budI)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
- const autresBody=[];if(r.studio>0)autresBody.push(['MSP studio',eur.format(r.studio)]);AUTRES.forEach(p=>autresBody.push([p.label,eur.format(state.autres[p.key]||0)]));
- doc.autoTable({startY:doc.lastAutoTable.finalY+16,head:[['Autres postes','Montant']],body:autresBody,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M}});
- let y3=doc.lastAutoTable.finalY+18,gBud=budI+r.studio+r.autres;doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
- doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL GÉNÉRAL — prévisionnel',M+12,y3+18);const gt=eur.format(r.grand);doc.text(gt,W-M-12-doc.getTextWidth(gt),y3+18);
- doc.setFontSize(13);doc.text('TOTAL GÉNÉRAL — budget',M+12,y3+37);const gb=eur.format(gBud);doc.text(gb,W-M-12-doc.getTextWidth(gb),y3+37);
- doc.addPage();let yd=56;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...navy);doc.text('Détail par service',M,yd);
- const dbody=ACTS.filter(a=>(jm[a.key]||0)>0||(r.actC[a.key]||0)>0).map(a=>[a.label,a.h,jm[a.key]||0,...DEPTS.map(d=>state.act[a.key].eff[d.key]||''),eur.format(r.actC[a.key]||0)]);
- if(!dbody.length)dbody.push([{content:'Aucun service',colSpan:3+DEPTS.length+1,styles:{halign:'center',textColor:muted}}]);
- doc.autoTable({startY:yd+8,head:[['Service','h/j','Jours',...DEPTS.map(d=>d.short),'Coût']],body:dbody,styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,halign:'center'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M}});
+ const r=computeAll(),jm=r.jm,step=store.settings.roundStep,ex=store.settings.exportSel,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'});
+ const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=48;const navy=[31,58,95],ink=[26,34,48],muted=[110,120,135],brass=[150,100,20];
+ let first=true;function newPage(){if(!first)doc.addPage();first=false;return 56;}
+ // page de garde
+ if(ex.pagedegarde){first=false;let y=150;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...brass);const t1='OPÉRA ORCHESTRE NATIONAL MONTPELLIER';doc.text(t1,(W-doc.getTextWidth(t1))/2,y);y+=60;
+  doc.setFont('helvetica','bold');doc.setFontSize(30);doc.setTextColor(...navy);const t2=(state.production||'Production').toUpperCase();doc.text(t2,(W-doc.getTextWidth(t2))/2,y);y+=50;
+  doc.setDrawColor(...brass);doc.setLineWidth(1.5);doc.line(W/2-60,y,W/2+60,y);y+=44;
+  doc.setFont('helvetica','normal');doc.setFontSize(15);doc.setTextColor(...ink);const t3='Budget prévisionnel — Direction technique';doc.text(t3,(W-doc.getTextWidth(t3))/2,y);y+=80;
+  doc.setFontSize(11);doc.setTextColor(...muted);const t4='REPRÉSENTATIONS';doc.text(t4,(W-doc.getTextWidth(t4))/2,y);y+=20;doc.setFontSize(13);doc.setTextColor(...ink);const t5=datesLabel();doc.text(t5,(W-doc.getTextWidth(t5))/2,y);
+  const t6='Édité le '+frDate(new Date().toISOString().slice(0,10));doc.setFontSize(10);doc.setTextColor(...muted);doc.text(t6,(W-doc.getTextWidth(t6))/2,H-70);}
+ function title(y,txt){doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...navy);doc.text(txt,M,y);return y+8;}
+ // récap
+ if(ex.recap){let y=title(newPage(),'Récapitulatif budgétaire');let budI=0;const body=DEPTS.map(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;return [d.label,d.forfaitJour?'forfait':num.format(dd.hours),eur.format(dd.cost),eur.format(b)];});
+  doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Budget']],body,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},margin:{left:M,right:M},foot:[['Total intermittent','',eur.format(r.interm),eur.format(budI)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
+  const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie],['Personnel extérieur',r.ad.persext],['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]];
+  doc.autoTable({startY:doc.lastAutoTable.finalY+14,head:[['Autres postes','Montant']],body:ab.map(x=>[x[0],eur.format(x[1])]),styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M}});
+  let y3=doc.lastAutoTable.finalY+18,gBud=budI+ab.reduce((s,x)=>s+x[1],0);doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL GÉNÉRAL — prévisionnel',M+12,y3+18);const gt=eur.format(r.grand);doc.text(gt,W-M-12-doc.getTextWidth(gt),y3+18);
+  doc.setFontSize(13);doc.text('TOTAL GÉNÉRAL — budget',M+12,y3+37);const gb=eur.format(gBud);doc.text(gb,W-M-12-doc.getTextWidth(gb),y3+37);}
+ // effectifs
+ if(ex.effectifs){let y=title(newPage(),'Effectifs par service');
+  const eb=ACTS.filter(a=>DEPTS.some(d=>(state.act[a.key].tot[d.key]||0)>0)).map(a=>[a.label,...DEPTS.map(d=>{const tt=state.act[a.key].tot[d.key]||0,pp=state.act[a.key].perm[d.key]||0,ii=Math.max(0,tt-pp);return tt||pp?`${ii} (${tt}−${pp})`:'';})]);
+  doc.autoTable({startY:y+10,head:[['Service',...DEPTS.map(d=>d.short)]],body:eb,styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,halign:'center'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M}});
+  doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Format : intermittents (total−permanents). Permanents en poste : '+DEPTS.map(d=>d.short+' '+(state.permanents[d.key]||0)).join(' · '),M,doc.lastAutoTable.finalY+14);}
+ // services détail
+ if(ex.services){let y=title(newPage(),'Détail par service (coût intermittent)');
+  const db=ACTS.filter(a=>(jm[a.key]||0)>0||(r.actC[a.key]||0)>0).map(a=>[a.label,jm[a.key]||0,eur.format(r.actC[a.key]||0)]);
+  doc.autoTable({startY:y+10,head:[['Service','Jours','Coût']],body:db,styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'}},margin:{left:M,right:M}});}
+ // patron
+ if(ex.patron){let y=title(newPage(),'Patron de service');
+  const pb=PATRON_ACTS.map(k=>{const p=state.patron[k]||DEF_PATRON[k];return [ACTS.find(x=>x.key===k).label,...p.map(v=>v?'✓':'')];});
+  doc.autoTable({startY:y+10,head:[['Activité','8-12','12-14','14-18','18-20','20-23']],body:pb,styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink,halign:'center'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M}});}
+ // calendrier
+ if(ex.calendrier&&r.cal.days.length){let y=title(newPage(),'Calendrier');
+  doc.autoTable({startY:y+10,head:[['Date','Jour','Service']],body:r.cal.days.map(d=>{const dt=new Date(d.n*864e5);return [frDate(dstr(d.n)),JOURS_FR[dt.getUTCDay()],labelOf(d.type)];}),styles:{font:'helvetica',fontSize:9,cellPadding:3,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},margin:{left:M,right:M}});}
+ // personnel extérieur
+ if(ex.persext&&(state.persext||[]).length){let y=title(newPage(),'Personnel technique extérieur');
+  doc.autoTable({startY:y+10,head:[['Poste','Sal.j','Nb j','Transp.','Déf.j','Nb','Nuit','Nuitées','Total']],body:state.persext.map(l=>[l.poste,l.salJ,l.nbJ,l.transport,l.defJ,l.nbJDef,l.tarifNuit,l.nbNuit,eur.format(peLine(l))]),styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,halign:'right'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M},foot:[['Total','','','','','','','',eur.format(r.ad.persext)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});}
+ // frais & transports
+ if(ex.frais){let y=title(newPage(),'Frais techniques & transports');
+  doc.autoTable({startY:y+10,head:[['Transports','Montant']],body:(state.transports||[]).map(l=>[l.label,eur.format(l.montant)]),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M},foot:[['Sous-total transports',eur.format(r.ad.transports)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
+  doc.autoTable({startY:doc.lastAutoTable.finalY+12,head:[['Frais techniques','Montant']],body:(state.frais||[]).map(l=>[l.label,eur.format(l.montant)]),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M},foot:[['Sous-total frais',eur.format(r.ad.frais)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});}
+ // préparation
+ if(ex.prep&&(state.prep||[]).length){let y=title(newPage(),'Préparation');
+  doc.autoTable({startY:y+10,head:[['Service','Jours','Perm.','Interm.','h/j','Tarif','Coût']],body:state.prep.map(l=>[l.service,l.jours,l.perm,l.interm,l.hj,eur.format(l.tarif),eur.format(prepLine(l))]),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink,halign:'right'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M},foot:[['Total','','','','','',eur.format(r.ad.prep)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});}
+ // maquillage
+ if(ex.maq){let y=title(newPage(),'Maquillage — dimensionnement');const mr=computeMaq();
+  doc.autoTable({startY:y+10,head:[['Catégorie','Groupe','Nb','Durée','Minutes']],body:(state.maq.cats||[]).map(c=>[c.label,c.group==='cho'?'Choristes':'Solistes/fig.',c.nb,c.duree,num.format((+c.nb||0)*(+c.duree||0))]),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink,halign:'right'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'},1:{halign:'left'}},margin:{left:M,right:M}});
+  doc.setFontSize(10);doc.setTextColor(...ink);doc.text(`Contrainte choristes : ${mr.cCho}  ·  contrainte solistes : ${mr.cSol}  ·  maquilleuses retenues : ${mr.ret}`,M,doc.lastAutoTable.finalY+16);}
+ // tarifs
+ if(ex.tarifs){let y=title(newPage(),'Tarifs horaires');
+  doc.autoTable({startY:y+10,head:[['Département','Tarif','Unité']],body:DEPTS.map(d=>[d.label,state.rates[d.key],d.unit]),styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M}});}
+ if(first){setStatus('Sélectionnez au moins un élément à exporter.','err');return;}
  doSave(fname('pdf'),new Blob([doc.output('arraybuffer')],{type:'application/pdf'}),'PDF prêt.');});
 
-/* ---------- export Excel ---------- */
+/* ============ export Excel ============ */
 document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLSX){setStatus('Librairie Excel non chargée (connexion requise).','err');return;}
- const r=computeAll(),jm=r.jm,step=store.settings.roundStep,wb=XLSX.utils.book_new();let budI=0;
- const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Édité le',frDate(new Date().toISOString().slice(0,10))],['Arrondi budget',step+' € (supérieur)'],[],['Département','Heures','Prévi (€)','Budget (€)','Écart (€)']];
- DEPTS.forEach(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;rc.push([d.label,d.forfaitJour?'forfait':Math.round(dd.hours),Math.round(dd.cost),b,b-Math.round(dd.cost)]);});
- rc.push(['Total intermittent','',Math.round(r.interm),budI,budI-Math.round(r.interm)]);rc.push([]);
- if(r.studio>0)rc.push(['MSP studio','',Math.round(r.studio),Math.round(r.studio),0]);
- AUTRES.forEach(p=>rc.push([p.label,'',Math.round(state.autres[p.key]||0),Math.round(state.autres[p.key]||0),0]));
- rc.push(['TOTAL GÉNÉRAL',' ',Math.round(r.grand),budI+Math.round(r.studio)+Math.round(r.autres),(budI+Math.round(r.studio)+Math.round(r.autres))-Math.round(r.grand)]);
- const ws1=XLSX.utils.aoa_to_sheet(rc);ws1['!cols']=[{wch:30},{wch:10},{wch:12},{wch:12},{wch:11}];XLSX.utils.book_append_sheet(wb,ws1,'Récapitulatif');
- const det=[['Service','h/j','Jours',...DEPTS.map(d=>d.short+' ('+(d.forfaitJour?'€/j':d.forfait8?'8h':'h/j')+')'),'Coût (€)']];
- ACTS.forEach(a=>det.push([a.label,a.h,jm[a.key]||0,...DEPTS.map(d=>state.act[a.key].eff[d.key]||0),Math.round(r.actC[a.key]||0)]));
- const ws2=XLSX.utils.aoa_to_sheet(det);ws2['!cols']=[{wch:26},{wch:6},{wch:7},...DEPTS.map(()=>({wch:8})),{wch:12}];XLSX.utils.book_append_sheet(wb,ws2,'Détail services');
- const cal=genCalendar(state.plan).days;const cd=[['Date','Jour','Service']];cal.forEach(d=>{const dt=new Date(d.n*864e5);cd.push([dstr(d.n).split('-').reverse().join('/'),JOURS_FR[dt.getUTCDay()],labelOf(d.type)]);});
- const ws3=XLSX.utils.aoa_to_sheet(cd);ws3['!cols']=[{wch:12},{wch:10},{wch:24}];XLSX.utils.book_append_sheet(wb,ws3,'Calendrier');
- const tf=[['Département','Tarif','Unité']];DEPTS.forEach(d=>tf.push([d.label,state.rates[d.key],d.unit]));const ws4=XLSX.utils.aoa_to_sheet(tf);ws4['!cols']=[{wch:30},{wch:10},{wch:8}];XLSX.utils.book_append_sheet(wb,ws4,'Tarifs');
+ const r=computeAll(),jm=r.jm,step=store.settings.roundStep,ex=store.settings.exportSel,wb=XLSX.utils.book_new();let any=false;
+ const add=(name,aoa,cols)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);if(cols)ws['!cols']=cols;XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));any=true;};
+ const ed=frDate(new Date().toISOString().slice(0,10));
+ if(ex.pagedegarde)add('Page de garde',[['Opéra Orchestre National Montpellier'],[state.production||''],['Budget prévisionnel — Direction technique'],[],['Représentations',datesLabel()],['Édité le',ed]],[{wch:34},{wch:24}]);
+ if(ex.recap){let budI=0;const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Arrondi',step+' € (supérieur)'],[],['Poste','Heures','Prévi (€)','Budget (€)','Écart (€)']];
+  DEPTS.forEach(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;rc.push([d.label,d.forfaitJour?'forfait':Math.round(dd.hours),Math.round(dd.cost),b,b-Math.round(dd.cost)]);});
+  rc.push(['Total intermittent','',Math.round(r.interm),budI,budI-Math.round(r.interm)]);rc.push([]);
+  const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie],['Personnel extérieur',r.ad.persext],['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]];
+  ab.forEach(x=>rc.push([x[0],'',Math.round(x[1]),Math.round(x[1]),0]));
+  const gBud=budI+ab.reduce((s,x)=>s+Math.round(x[1]),0);rc.push(['TOTAL GÉNÉRAL PRODUCTION','',Math.round(r.grand),gBud,gBud-Math.round(r.grand)]);
+  add('Récapitulatif',rc,[{wch:30},{wch:10},{wch:12},{wch:12},{wch:11}]);}
+ if(ex.effectifs){const d=[['Service',...DEPTS.map(x=>x.short+' tot'),...DEPTS.map(x=>x.short+' perm'),...DEPTS.map(x=>x.short+' int')]];
+  ACTS.forEach(a=>d.push([a.label,...DEPTS.map(x=>state.act[a.key].tot[x.key]||0),...DEPTS.map(x=>state.act[a.key].perm[x.key]||0),...DEPTS.map(x=>Math.max(0,(state.act[a.key].tot[x.key]||0)-(state.act[a.key].perm[x.key]||0)))]));
+  d.push([]);d.push(['Permanents en poste',...DEPTS.map(x=>state.permanents[x.key]||0)]);
+  add('Effectifs',d,[{wch:24},...Array(21).fill({wch:7})]);}
+ if(ex.services){const d=[['Service','Jours','Coût (€)']];ACTS.forEach(a=>d.push([a.label,jm[a.key]||0,Math.round(r.actC[a.key]||0)]));add('Détail services',d,[{wch:26},{wch:8},{wch:12}]);}
+ if(ex.patron){const d=[['Activité','8-12','12-14','14-18','18-20','20-23']];PATRON_ACTS.forEach(k=>{const p=state.patron[k]||DEF_PATRON[k];d.push([ACTS.find(x=>x.key===k).label,...p]);});add('Patron',d,[{wch:24},...Array(5).fill({wch:7})]);}
+ if(ex.calendrier&&r.cal.days.length){const d=[['Date','Jour','Service']];r.cal.days.forEach(x=>{const dt=new Date(x.n*864e5);d.push([frDate(dstr(x.n)),JOURS_FR[dt.getUTCDay()],labelOf(x.type)]);});add('Calendrier',d,[{wch:12},{wch:10},{wch:24}]);}
+ if(ex.persext){const d=[['Poste','Sal. jour','Nb j','Transport','Déf. jour','Nb j déf','Tarif nuit','Nuitées','Total']];(state.persext||[]).forEach(l=>d.push([l.poste,l.salJ,l.nbJ,l.transport,l.defJ,l.nbJDef,l.tarifNuit,l.nbNuit,peLine(l)]));d.push(['TOTAL','','','','','','','',r.ad.persext]);add('Personnel extérieur',d,[{wch:20},...Array(8).fill({wch:10})]);}
+ if(ex.frais){const d=[['Transports','Montant (€)']];(state.transports||[]).forEach(l=>d.push([l.label,l.montant]));d.push(['Sous-total',r.ad.transports]);d.push([]);d.push(['Frais techniques','Montant (€)']);(state.frais||[]).forEach(l=>d.push([l.label,l.montant]));d.push(['Sous-total',r.ad.frais]);add('Frais & transports',d,[{wch:40},{wch:12}]);}
+ if(ex.prep){const d=[['Service','Nb jours','Permanents','Intermittents','Heures/jour','Tarif €/h','Coût €']];(state.prep||[]).forEach(l=>d.push([l.service,l.jours,l.perm,l.interm,l.hj,l.tarif,prepLine(l)]));d.push(['TOTAL','','','','','',r.ad.prep]);add('Préparation',d,[{wch:16},{wch:9},{wch:11},{wch:12},{wch:11},{wch:10},{wch:10}]);}
+ if(ex.maq){const mr=computeMaq();const d=[['Catégorie','Groupe','Nb pers.','Durée/pers (min)','Minutes']];(state.maq.cats||[]).forEach(c=>d.push([c.label,c.group==='cho'?'Choristes':'Solistes/fig./dans.',c.nb,c.duree,(+c.nb||0)*(+c.duree||0)]));d.push([]);d.push(['Contrainte choristes',mr.cCho]);d.push(['Contrainte solistes',mr.cSol]);d.push(['Maquilleuses retenues',mr.ret]);d.push(['Coût / journée',mr.coutJour]);add('Maquillage',d,[{wch:20},{wch:20},{wch:10},{wch:16},{wch:10}]);}
+ if(ex.tarifs){const d=[['Département','Tarif','Unité']];DEPTS.forEach(x=>d.push([x.label,state.rates[x.key],x.unit]));add('Tarifs',d,[{wch:30},{wch:10},{wch:8}]);}
+ if(!any){setStatus('Sélectionnez au moins un élément à exporter.','err');return;}
  doSave(fname('xlsx'),new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Fichier Excel prêt.');});
 
-/* ---------- service worker ---------- */
+/* ============ service worker ============ */
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
-/* ---------- init ---------- */
+/* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();
 </script>
 </body>
