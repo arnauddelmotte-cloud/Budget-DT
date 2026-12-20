@@ -977,7 +977,7 @@ document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspd
  // services détail
  if(ex.services){let y=title(newPage(),'Détail par service (coût intermittent)');
   const db=ACTS.filter(a=>(jm[a.key]||0)>0||(r.actC[a.key]||0)>0).map(a=>[a.label,jm[a.key]||0,eurP(r.actC[a.key]||0)]);
-  doc.autoTable({startY:y+10,head:[['Service','Jours','Coût']],body:db,styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'}},margin:{left:M,right:M}});}
+  doc.autoTable({startY:y+10,head:[['Service','Jours','Coût']],body:db,styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{cellWidth:'auto'},1:{cellWidth:80},2:{cellWidth:120}},margin:{left:M,right:M},didParseCell:function(data){if(data.column.index>=1)data.cell.styles.halign='right';}});}
  // patron
  if(ex.patron){let y=title(newPage(),'Patron de service');
   const pb=PATRON_ACTS.map(k=>{const p=state.patron[k]||DEF_PATRON[k];return [ACTS.find(x=>x.key===k).label,...p.map(v=>v?'X':'')];});
@@ -1065,7 +1065,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v29';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v30';})();
 </script>
 </body>
 </html>
