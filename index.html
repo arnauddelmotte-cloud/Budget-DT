@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#201f1c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Budget DT — Opéra Montpellier</title>
@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f5;--surface:#fff;--surface-2:#f6f8fb;--ink:#1a2230;--muted:#5b6676;--line:#d8dee7;--primary:#1f3a5f;--accent:#b2801f;--accent-soft:#f3e7cf;--good:#2f7d55;--warn:#b5541f;--radius:12px;--fdisp:"Fraunces",Georgia,serif;--fbody:"IBM Plex Sans",system-ui,sans-serif;}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--surface:#161d27;--surface-2:#1c2531;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3543;--primary:#7ba6d6;--accent:#e0a94a;--accent-soft:#3a3016;--good:#5cbf88;--warn:#e0864a;color-scheme:dark;}}
-:root[data-theme="dark"]{--bg:#0f141b;--surface:#161d27;--surface-2:#1c2531;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3543;--primary:#7ba6d6;--accent:#e0a94a;--accent-soft:#3a3016;--good:#5cbf88;--warn:#e0864a;color-scheme:dark;}
+:root{--bg:#ebe5da;--surface:#f6f1e8;--surface-2:#efe8dc;--ink:#27262a;--muted:#6f6a63;--line:#ddd4c6;--primary:#403f44;--accent:#bf8a2c;--accent-soft:#f0e3c8;--good:#4a7a54;--warn:#b1472f;--on-primary:#ffffff;--radius:12px;--fdisp:"Fraunces",Georgia,serif;--fbody:"IBM Plex Sans",system-ui,sans-serif;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#201f1c;--surface:#2a2824;--surface-2:#322f29;--ink:#e9e3da;--muted:#9c948a;--line:#38342d;--primary:#dfa63f;--accent:#d8a03e;--accent-soft:#3a3016;--good:#5fb67d;--warn:#dd7a4d;--on-primary:#201e19;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#201f1c;--surface:#2a2824;--surface-2:#322f29;--ink:#e9e3da;--muted:#9c948a;--line:#38342d;--primary:#dfa63f;--accent:#d8a03e;--accent-soft:#3a3016;--good:#5fb67d;--warn:#dd7a4d;--on-primary:#201e19;color-scheme:dark;}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--fbody);font-variant-numeric:tabular-nums;line-height:1.45;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -184,10 +184,10 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 header.bar{border-bottom:none}
 nav.tabs{background:transparent}
 .tabs-in{max-width:1060px;margin:0 auto;padding:4px 10px 10px;display:flex;flex-wrap:wrap;gap:6px}
-.tab{flex:0 1 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;min-height:42px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.tab{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:13px;font-weight:600;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;min-height:44px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
 .tab svg{width:17px;height:17px;flex:0 0 auto}
-.tab:hover{color:var(--ink);border-color:var(--primary)}
-.tab[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 3px 10px rgba(31,58,95,.28)}
+.tab:hover{color:var(--ink);border-color:var(--accent)}
+.tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .panel{display:none}
 .panel.on{display:block;animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -912,7 +912,7 @@ document.getElementById('fileInput').addEventListener('change',e=>{const f=e.tar
 /* ============ export PDF ============ */
 document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspdf){setStatus('Librairie PDF non chargée (connexion requise).','err');return;}
  const r=computeAll(),jm=r.jm,step=store.settings.roundStep,ex=store.settings.exportSel,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'});
- const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=48;const navy=[31,58,95],ink=[26,34,48],muted=[110,120,135],brass=[150,100,20];
+ const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=48;const navy=[58,56,50],ink=[38,37,33],muted=[120,114,104],brass=[180,130,40];
  let first=true;function newPage(){if(!first)doc.addPage();first=false;return 56;}
  // page de garde
  if(ex.pagedegarde){first=false;let y=150;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...brass);const t1='OPÉRA ORCHESTRE NATIONAL MONTPELLIER';doc.text(t1,(W-doc.getTextWidth(t1))/2,y);y+=60;
@@ -1052,7 +1052,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v23';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v24';})();
 </script>
 </body>
 </html>
