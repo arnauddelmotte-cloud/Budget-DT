@@ -293,17 +293,41 @@ function genCalendar(plan){
  return {days,counts};
 }
 function datesSet(){return dnum(state.plan.debut)!=null;}
-function joursMap(){const cal=genCalendar(state.plan),c=cal.counts,jm={},ds=datesSet();
- ACTS.forEach(a=>{if(!ds)jm[a.key]=state.act[a.key].jours||0;else if(a.src==='cal')jm[a.key]=c[a.key]||0;else if(a.src==='studio')jm[a.key]=state.plan.studioNb||0;else jm[a.key]=state.act[a.key].jours||0;});
- return {jm,cal};}
-
-/* ---------- calcul ---------- */
-function compute(jm){const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});
- ACTS.forEach(a=>{const j=jm[a.key]||0;DEPTS.forEach(d=>{const e=state.act[a.key].eff[d.key]||0,rate=state.rates[d.key]||0;if(!j||!e)return;
-  if(d.forfaitJour)dept[d.key].cost+=e*j*rate;else if(d.forfait8){const h=e*MAQ_H*j;dept[d.key].hours+=h;dept[d.key].cost+=h*rate;}else{const h=e*a.h*j;dept[d.key].hours+=h;dept[d.key].cost+=h*rate;}});});
+/* ---------- moteur plages (modèle complet, piloté par les dates) ---------- */
+const PW=[4,2,4,2,3],PS2=[8,12,14,18,20],PE2=[12,14,18,20,23];
+const GENSET=new Set(['gepiano','prege','gen']),SHOWSET=new Set(['ital','mso','repr','gepiano','prege','gen']),ENTTRIG=new Set(['gepiano','prege','gen','repr']);
+const PATRONP={dech:[1,0,1,0,0],mont:[1,0,1,1,0],demont:[1,0,1,1,0]};
+function plagesOf(a,b){if(b>23)b=23;const r=[];for(let i=0;i<5;i++)if(a<PE2[i]&&b>PS2[i])r.push(i);return r;}
+function computeEngine(){
+ const plan=state.plan,cal=genCalendar(plan);
+ const byd={};(plan.events||[]).forEach(e=>{const n=dnum(e.date);if(n==null)return;(byd[n]=byd[n]||[]).push(e);});
+ const DK=['mach','elec','son','acc','hab'];
+ const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});
+ const actC={};ACTS.forEach(a=>actC[a.key]=0);
+ const jm={};ACTS.forEach(a=>jm[a.key]=0);let entCount=0;
+ const rate=k=>state.rates[k]||0, eff=(k,d)=>(state.act[k]?state.act[k].eff[d]:0)||0;
+ const typeOf=n=>{const d=cal.days.find(x=>x.n===n);return d?d.type:'gap';};
+ const union=n=>{const s=new Set();(byd[n]||[]).forEach(e=>{if(e.type!=='relache'&&e.deb!==''&&e.deb!=null)plagesOf(+e.deb,+e.fin).forEach(i=>s.add(i));});return[...s];};
+ function addEff(srcKey,plist,chargeKey){const hh=plist.reduce((s,i)=>s+PW[i],0);DK.forEach(d=>{const add=eff(srcKey,d)*hh;if(!add)return;dept[d].hours+=add;dept[d].cost+=add*rate(d);actC[chargeKey]+=add*rate(d);});}
+ function addMaq(srcKey,hours,chargeKey){const add=eff(srcKey,'maq')*hours;if(!add)return;dept.maq.hours+=add;dept.maq.cost+=add*rate('maq');actC[chargeKey]+=add*rate('maq');}
+ cal.days.forEach(day=>{const n=day.n,T=day.type;
+  if(PATRONP[T]){const pl=[];PATRONP[T].forEach((v,i)=>{if(v)pl.push(i);});addEff(T,pl,T);addMaq(T,pl.reduce((s,i)=>s+PW[i],0),T);jm[T]++;}
+  else if(T==='msp'){addEff('svclum',[0],'svclum');addEff('msp',[2,3],'msp');addMaq('msp',PW[2]+PW[3],'msp');jm.msp++;}
+  else if(GENSET.has(T)){addEff('svclum',[0],'svclum');const u=union(n);addEff(T,u,T);addMaq(T,8,T);jm[T]++;}
+  else if(SHOWSET.has(T)){const u=union(n);addEff(T,u,T);addMaq(T,u.reduce((s,i)=>s+PW[i],0),T);jm[T]++;}
+  else if(T==='present'){const u=union(n);addEff('present',u,'present');const evs=(byd[n]||[]).filter(e=>e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)addEff('msp',[2,3],'present');addMaq('present',u.reduce((s,i)=>s+PW[i],0),'present');jm.present++;}
+  if(ENTTRIG.has(typeOf(n-1))){const hrs=ENTTRIG.has(T)?PW[0]:(PW[0]+PW[2]);const add=eff('entretien','hab')*hrs;if(add){dept.hab.hours+=add;dept.hab.cost+=add*rate('hab');actC.entretien+=add*rate('hab');}entCount++;}
+ });
+ const sn=plan.studioNb||0;let studio=0;
+ if(sn>0){['mach','elec','son','acc','hab'].forEach(d=>studio+=eff('mspstudio',d)*8*sn*rate(d));studio+=eff('mspstudio','maq')*8*sn*rate('maq');studio+=eff('mspstudio','video')*sn*rate('video');actC.mspstudio=studio;jm.mspstudio=sn;}
+ jm.svclum=(cal.counts.msp||0)+(cal.counts.gepiano||0)+(cal.counts.prege||0)+(cal.counts.gen||0);jm.entretien=entCount;
  let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);let autres=0;AUTRES.forEach(p=>autres+=state.autres[p.key]||0);
- return {dept,interm,autres,grand:interm+autres};}
-function actCost(a,j){let c=0;DEPTS.forEach(d=>{const e=state.act[a.key].eff[d.key]||0,rate=state.rates[d.key]||0;if(!j||!e)return;if(d.forfaitJour)c+=e*j*rate;else if(d.forfait8)c+=e*MAQ_H*j*rate;else c+=e*a.h*j*rate;});return c;}
+ return {cal,dept,actC,jm,interm,studio,autres,grand:interm+studio+autres};}
+function computeSimple(){const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});const actC={},jm={};
+ ACTS.forEach(a=>{const j=state.act[a.key].jours||0;jm[a.key]=j;let c=0;DEPTS.forEach(d=>{const e=state.act[a.key].eff[d.key]||0,rt=state.rates[d.key]||0;if(!j||!e)return;let h;if(d.forfaitJour){dept[d.key].cost+=e*j*rt;c+=e*j*rt;return;}else if(d.forfait8)h=e*MAQ_H*j;else h=e*a.h*j;dept[d.key].hours+=h;dept[d.key].cost+=h*rt;c+=h*rt;});actC[a.key]=c;});
+ let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);let autres=0;AUTRES.forEach(p=>autres+=state.autres[p.key]||0);
+ return {cal:{days:[],counts:{}},dept,actC,jm,interm,studio:0,autres,grand:interm+autres};}
+function computeAll(){return datesSet()?computeEngine():computeSimple();}
 const ceilTo=(x,s)=>{if(!(x>0))return 0;return s>0?Math.ceil((x-1e-6)/s)*s:x;};
 
 /* ---------- format ---------- */
@@ -317,7 +341,7 @@ const labelOf=k=>{const a=ACTS.find(x=>x.key===k);if(a)return a.label;if(k==='re
 /* ---------- rendu statique ---------- */
 function buildHead(){let h='<th class="act">Service</th><th>h/j</th><th>Jours</th>';DEPTS.forEach(d=>h+=`<th>${d.short}<span class="u">${d.forfaitJour?'/j':d.forfait8?'8h':'h/j'}</span></th>`);h+='<th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
 function buildBody(){document.getElementById('mx-body').innerHTML=ACTS.map(a=>{const st=state.act[a.key];
- const editable=!datesSet()||a.src==='manual';
+ const editable=!datesSet();
  let jcell=editable?`<input class="jrin" inputmode="numeric" type="number" min="0" step="1" data-jours="${a.key}" value="${st.jours||''}" aria-label="Jours ${a.label}">`:`<span class="jrbadge auto" id="jrs-${a.key}">0</span>`;
  let c=`<td class="act"><div class="nm">${a.label}</div></td><td style="color:var(--muted);font-size:12px">${a.h}</td><td>${jcell}</td>`;
  DEPTS.forEach(d=>c+=`<td><input class="cellin" inputmode="numeric" type="number" min="0" step="1" data-act="${a.key}" data-dept="${d.key}" value="${st.eff[d.key]||''}" aria-label="${d.label} ${a.label}"></td>`);
@@ -337,24 +361,25 @@ function updateCurrentOption(){const o=document.querySelector(`#projSelect optio
 function syncRoundSeg(){document.querySelectorAll('#roundSeg button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.step===store.settings.roundStep)?'true':'false'));}
 
 /* ---------- rafraîchir ---------- */
-function refresh(){const {jm,cal}=joursMap(),r=compute(jm),step=store.settings.roundStep;
- ACTS.forEach(a=>{const j=jm[a.key]||0,c=actCost(a,j);document.getElementById('rowcost-'+a.key).textContent=c?eur.format(c):'—';
+function refresh(){const r=computeAll(),step=store.settings.roundStep;
+ ACTS.forEach(a=>{const j=r.jm[a.key]||0,c=r.actC[a.key]||0;const rc=document.getElementById('rowcost-'+a.key);if(rc)rc.textContent=c?eur.format(c):'—';
   const badge=document.getElementById('jrs-'+a.key);if(badge)badge.textContent=j;
-  document.querySelector(`tr[data-row="${a.key}"]`).classList.toggle('z',!(j>0));});
+  document.querySelector(`tr[data-row="${a.key}"]`).classList.toggle('z',!(j>0||c>0));});
  document.getElementById('interm-total').textContent=eur.format(r.interm);
  document.getElementById('grandTotal').textContent=eur.format(r.grand);
  // calendrier
  const cl=document.getElementById('cal-list');
- if(!cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
- else cl.innerHTML=cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;return `<div class="calday${d.type==='gap'?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${labelOf(d.type)}</span></div>`;}).join('');
- document.getElementById('cal-count').textContent=cal.days.length?'· '+cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
+ if(!r.cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
+ else cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;return `<div class="calday${d.type==='gap'?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${labelOf(d.type)}</span></div>`;}).join('');
+ document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
  // récap budget
  let budInterm=0,rows='';
  DEPTS.forEach(d=>{const dd=r.dept[d.key],bud=ceilTo(dd.cost,step),ec=bud-dd.cost;budInterm+=bud;const z=dd.cost===0;const hc=d.forfaitJour?'<span style="color:var(--muted)">forfait</span>':num.format(dd.hours);
   rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${eur.format(bud)}</td><td class="n ecart${ec>0?' pos':''}">${ec?'+'+eur.format(ec):'—'}</td></tr>`;});
  rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${eur.format(budInterm)}</td><td class="n ecart${budInterm-r.interm>0?' pos':''}">+${eur.format(budInterm-r.interm)}</td></tr>`;
+ if(r.studio>0)rows+=`<tr><td>MSP studio</td><td class="n"></td><td class="n">${eur.format(r.studio)}</td><td class="n">${eur.format(r.studio)}</td><td class="n">—</td></tr>`;
  AUTRES.forEach(p=>{const v=state.autres[p.key]||0;rows+=`<tr class="${v?'':'muted-row'}"><td>${p.label}</td><td class="n"></td><td class="n">${eur.format(v)}</td><td class="n">${eur.format(v)}</td><td class="n">—</td></tr>`;});
- const gBud=budInterm+r.autres;
+ const gBud=budInterm+r.studio+r.autres;
  rows+=`<tr class="grand"><td>Total général</td><td class="n"></td><td class="n">${eur.format(r.grand)}</td><td class="n">${eur.format(gBud)}</td><td class="n">+${eur.format(gBud-r.grand)}</td></tr>`;
  document.getElementById('recap-body').innerHTML=rows;document.getElementById('grandBudget').textContent=eur.format(gBud);
  persist();}
@@ -398,7 +423,7 @@ document.getElementById('fileInput').addEventListener('change',e=>{const f=e.tar
 
 /* ---------- export PDF ---------- */
 document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspdf){setStatus('Librairie PDF non chargée (connexion requise).','err');return;}
- const {jm}=joursMap(),r=compute(jm),step=store.settings.roundStep,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'});
+ const r=computeAll(),jm=r.jm,step=store.settings.roundStep,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'});
  const W=doc.internal.pageSize.getWidth(),M=48;let y=64;const navy=[31,58,95],ink=[26,34,48],muted=[110,120,135],brass=[150,100,20];
  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...brass);doc.text('OPÉRA ORCHESTRE NATIONAL MONTPELLIER',M,y);y+=26;
  doc.setFontSize(22);doc.setTextColor(...navy);doc.text((state.production||'Production').toUpperCase(),M,y);y+=24;
@@ -406,27 +431,29 @@ document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspd
  doc.setFontSize(10);doc.setTextColor(...muted);doc.text('Représentations : '+datesLabel(),M,y);const ed='Édité le '+frDate(new Date().toISOString().slice(0,10));doc.text(ed,W-M-doc.getTextWidth(ed),y);y+=6;
  let budI=0;const body=DEPTS.map(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;return [d.label,d.forfaitJour?'forfait':num.format(dd.hours),eur.format(dd.cost),eur.format(b)];});
  doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Budget']],body,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255],halign:'left'},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},margin:{left:M,right:M},foot:[['Total intermittent','',eur.format(r.interm),eur.format(budI)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
- doc.autoTable({startY:doc.lastAutoTable.finalY+16,head:[['Autres postes','Montant']],body:AUTRES.map(p=>[p.label,eur.format(state.autres[p.key]||0)]),styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M}});
- let y3=doc.lastAutoTable.finalY+18,gBud=budI+r.autres;doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
+ const autresBody=[];if(r.studio>0)autresBody.push(['MSP studio',eur.format(r.studio)]);AUTRES.forEach(p=>autresBody.push([p.label,eur.format(state.autres[p.key]||0)]));
+ doc.autoTable({startY:doc.lastAutoTable.finalY+16,head:[['Autres postes','Montant']],body:autresBody,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M}});
+ let y3=doc.lastAutoTable.finalY+18,gBud=budI+r.studio+r.autres;doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL GÉNÉRAL — prévisionnel',M+12,y3+18);const gt=eur.format(r.grand);doc.text(gt,W-M-12-doc.getTextWidth(gt),y3+18);
  doc.setFontSize(13);doc.text('TOTAL GÉNÉRAL — budget',M+12,y3+37);const gb=eur.format(gBud);doc.text(gb,W-M-12-doc.getTextWidth(gb),y3+37);
  doc.addPage();let yd=56;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...navy);doc.text('Détail par service',M,yd);
- const dbody=ACTS.filter(a=>(jm[a.key]||0)>0).map(a=>[a.label,a.h,jm[a.key],...DEPTS.map(d=>state.act[a.key].eff[d.key]||''),eur.format(actCost(a,jm[a.key]))]);
+ const dbody=ACTS.filter(a=>(jm[a.key]||0)>0||(r.actC[a.key]||0)>0).map(a=>[a.label,a.h,jm[a.key]||0,...DEPTS.map(d=>state.act[a.key].eff[d.key]||''),eur.format(r.actC[a.key]||0)]);
  if(!dbody.length)dbody.push([{content:'Aucun service',colSpan:3+DEPTS.length+1,styles:{halign:'center',textColor:muted}}]);
  doc.autoTable({startY:yd+8,head:[['Service','h/j','Jours',...DEPTS.map(d=>d.short),'Coût']],body:dbody,styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,halign:'center'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M}});
  doSave(fname('pdf'),new Blob([doc.output('arraybuffer')],{type:'application/pdf'}),'PDF prêt.');});
 
 /* ---------- export Excel ---------- */
 document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLSX){setStatus('Librairie Excel non chargée (connexion requise).','err');return;}
- const {jm}=joursMap(),r=compute(jm),step=store.settings.roundStep,wb=XLSX.utils.book_new();let budI=0;
+ const r=computeAll(),jm=r.jm,step=store.settings.roundStep,wb=XLSX.utils.book_new();let budI=0;
  const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Édité le',frDate(new Date().toISOString().slice(0,10))],['Arrondi budget',step+' € (supérieur)'],[],['Département','Heures','Prévi (€)','Budget (€)','Écart (€)']];
  DEPTS.forEach(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;rc.push([d.label,d.forfaitJour?'forfait':Math.round(dd.hours),Math.round(dd.cost),b,b-Math.round(dd.cost)]);});
  rc.push(['Total intermittent','',Math.round(r.interm),budI,budI-Math.round(r.interm)]);rc.push([]);
+ if(r.studio>0)rc.push(['MSP studio','',Math.round(r.studio),Math.round(r.studio),0]);
  AUTRES.forEach(p=>rc.push([p.label,'',Math.round(state.autres[p.key]||0),Math.round(state.autres[p.key]||0),0]));
- rc.push(['TOTAL GÉNÉRAL',' ',Math.round(r.grand),budI+Math.round(r.autres),(budI+Math.round(r.autres))-Math.round(r.grand)]);
+ rc.push(['TOTAL GÉNÉRAL',' ',Math.round(r.grand),budI+Math.round(r.studio)+Math.round(r.autres),(budI+Math.round(r.studio)+Math.round(r.autres))-Math.round(r.grand)]);
  const ws1=XLSX.utils.aoa_to_sheet(rc);ws1['!cols']=[{wch:30},{wch:10},{wch:12},{wch:12},{wch:11}];XLSX.utils.book_append_sheet(wb,ws1,'Récapitulatif');
  const det=[['Service','h/j','Jours',...DEPTS.map(d=>d.short+' ('+(d.forfaitJour?'€/j':d.forfait8?'8h':'h/j')+')'),'Coût (€)']];
- ACTS.forEach(a=>det.push([a.label,a.h,jm[a.key]||0,...DEPTS.map(d=>state.act[a.key].eff[d.key]||0),Math.round(actCost(a,jm[a.key]||0))]));
+ ACTS.forEach(a=>det.push([a.label,a.h,jm[a.key]||0,...DEPTS.map(d=>state.act[a.key].eff[d.key]||0),Math.round(r.actC[a.key]||0)]));
  const ws2=XLSX.utils.aoa_to_sheet(det);ws2['!cols']=[{wch:26},{wch:6},{wch:7},...DEPTS.map(()=>({wch:8})),{wch:12}];XLSX.utils.book_append_sheet(wb,ws2,'Détail services');
  const cal=genCalendar(state.plan).days;const cd=[['Date','Jour','Service']];cal.forEach(d=>{const dt=new Date(d.n*864e5);cd.push([dstr(d.n).split('-').reverse().join('/'),JOURS_FR[dt.getUTCDay()],labelOf(d.type)]);});
  const ws3=XLSX.utils.aoa_to_sheet(cd);ws3['!cols']=[{wch:12},{wch:10},{wch:24}];XLSX.utils.book_append_sheet(wb,ws3,'Calendrier');
