@@ -70,7 +70,9 @@ td.act .nm{font-weight:500;font-size:13px}tr.z td.act .nm{color:var(--muted)}
 td.act .src{font-size:10px;color:var(--muted);letter-spacing:.02em}
 .cellin{width:50px;max-width:50px;font:inherit;font-size:15px;text-align:center;padding:8px 2px;border:none;background:transparent;color:var(--ink);min-height:40px;border-radius:6px}
 .cellin::-webkit-outer-spin-button,.cellin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.cellin[type=number]{-moz-appearance:textfield}
-.cellro{display:inline-block;min-width:26px;font-size:15px;color:var(--ink)}tr.z .cellro{color:var(--muted)}
+.cellro{display:inline-block;min-width:26px;color:var(--ink);line-height:1.15}tr.z .cellro{color:var(--muted)}
+.cellro b{font-size:15px;font-weight:600}
+.deriv{display:block;font-size:10px;color:var(--muted);font-weight:400}
 .jrbadge{display:inline-block;min-width:24px;font-weight:600;font-size:14px;color:var(--primary)}
 td.cost{font-size:13px;font-weight:500;padding:0 10px;white-space:nowrap;min-width:90px}tr.z td.cost{color:var(--muted)}
 td:not(.act):not(.cost){border-left:1px solid var(--line)}
@@ -415,7 +417,7 @@ function loadStore(){let store=null;
    if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.tab)s.settings.tab='planning';if(!s.settings.exportSel){s.settings.exportSel={};EXPORTS.forEach(e=>s.settings.exportSel[e[0]]=true);}
    store=s;}}catch(e){}
  if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:defSettings(),currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
- const fs=applySeeds(store);if(!store.currentId)store.currentId=fs||(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
+ const fs=applySeeds(store);if(fs)store.currentId=fs;else if(!store.currentId)store.currentId=(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
 let store=loadStore();
 function current(){return store.projects.find(p=>p.id===store.currentId)||store.projects[0];}
 let state=current().data;
@@ -497,13 +499,14 @@ function frLong(n){const dt=new Date(n*864e5);return JOURS_FR[dt.getUTCDay()]+' 
 const frDate=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`;};
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const labelOf=k=>{const a=ACTS.find(x=>x.key===k);if(a)return a.label;if(k==='relache')return'Relâche';if(k==='gap')return'—';return k;};
+const cellDeriv=(ii,tt,pp)=>`<b>${ii||'·'}</b>`+((tt||pp)?`<span class="deriv">${tt}−${pp}</span>`:'');
 
 /* ============ rendu ============ */
 function buildHead(){let h='<th class="act">Service</th>';DEPTS.forEach(d=>h+=`<th>${d.short}</th>`);h+='<th>Jours</th><th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
 function buildBody(){const mode=store.settings.matMode;document.getElementById('mx-body').innerHTML=ACTS.map(a=>{const st=state.act[a.key];
  let c=`<td class="act"><div class="nm">${a.label}</div><div class="src">${a.src}</div></td>`;
  DEPTS.forEach(d=>{let cell;
-  if(mode==='interm')cell=`<span class="cellro" id="ic-${a.key}-${d.key}">${effOf(a.key,d.key)||'·'}</span>`;
+  if(mode==='interm'){const tt=st.tot[d.key]||0,pp=st.perm[d.key]||0;cell=`<span class="cellro" id="ic-${a.key}-${d.key}">${cellDeriv(Math.max(0,tt-pp),tt,pp)}</span>`;}
   else{const v=(mode==='tot'?st.tot[d.key]:st.perm[d.key])||'';cell=`<input class="cellin" inputmode="numeric" type="number" min="0" step="1" data-act="${a.key}" data-dept="${d.key}" data-fld="${mode}" value="${v}" aria-label="${d.label} ${a.label}">`;}
   c+=`<td>${cell}</td>`;});
  c+=`<td><span class="jrbadge" id="jrs-${a.key}">0</span></td><td class="cost" id="rowcost-${a.key}">—</td>`;
@@ -570,13 +573,13 @@ function buildProjects(){const sel=document.getElementById('projSelect');sel.inn
 function updateCurrentOption(){const o=document.querySelector(`#projSelect option[value="${store.currentId}"]`);if(o)o.textContent=state.production||'Sans titre';}
 function syncRoundSeg(){document.querySelectorAll('#roundSeg button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.step===store.settings.roundStep)?'true':'false'));}
 function syncMatSeg(){document.querySelectorAll('#matSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode===store.settings.matMode)?'true':'false'));
- document.getElementById('mat-note').textContent=store.settings.matMode==='interm'?'Intermittents à engager = effectif total nécessaire − permanents mobilisés (calculé). Les jours sont déduits des dates.':store.settings.matMode==='tot'?'Saisissez l\'effectif TOTAL nécessaire par service (bleu dans l\'Excel).':'Saisissez les permanents MOBILISÉS par service.';}
+ document.getElementById('mat-note').textContent=store.settings.matMode==='interm'?'Chaque case : intermittents à engager, et en dessous le détail « total − permanents ». Basculez sur « Effectif total » ou « Permanents mobilisés » pour les modifier.':store.settings.matMode==='tot'?'Saisissez l\'effectif TOTAL nécessaire par service (cases bleues de l\'Excel).':'Saisissez les permanents MOBILISÉS par service.';}
 
 /* ============ rafraîchir ============ */
 function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store.settings.matMode;
  ACTS.forEach(a=>{const j=r.jm[a.key]||0,c=r.actC[a.key]||0;const rc=document.getElementById('rowcost-'+a.key);if(rc)rc.textContent=c?eur.format(c):'—';
   const badge=document.getElementById('jrs-'+a.key);if(badge)badge.textContent=j;
-  if(mode==='interm')DEPTS.forEach(d=>{const el=document.getElementById(`ic-${a.key}-${d.key}`);if(el)el.textContent=effOf(a.key,d.key)||'·';});
+  if(mode==='interm')DEPTS.forEach(d=>{const el=document.getElementById(`ic-${a.key}-${d.key}`);if(el){const tt=state.act[a.key].tot[d.key]||0,pp=state.act[a.key].perm[d.key]||0;el.innerHTML=cellDeriv(Math.max(0,tt-pp),tt,pp);}});
   const tr=document.querySelector(`tr[data-row="${a.key}"]`);if(tr)tr.classList.toggle('z',!(j>0||c>0));});
  document.getElementById('interm-total').textContent=eur.format(r.interm);
  document.getElementById('grandTotal').textContent=eur.format(r.grand);
