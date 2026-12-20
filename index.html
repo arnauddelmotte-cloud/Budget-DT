@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Budget DT — Estimateur</title>
+<meta name="claude:search" content="Application de budget prévisionnel pour la direction technique d'un opéra, sur tablette, qui reprend le classeur Excel de base. On enregistre plusieurs projets ; on saisit les dates et les paramètres de planning (déchargement, montage, MSP, démontage, studio, représentations, générales…), l'appli génère le calendrier jour par jour, en déduit le nombre de jours par service et calcule le budget intermittent par département. Le récapitulatif affiche prévisionnel, budget arrondi (500/1000) et écart. Export PDF et Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Budget DT — appli tactile, modèle complet piloté par les dates. Palette navbleu + laiton sur neutre froid. */
+:root{--bg:#eef1f5;--surface:#fff;--surface-2:#f6f8fb;--ink:#1a2230;--muted:#5b6676;--line:#d8dee7;--primary:#1f3a5f;--accent:#b2801f;--accent-soft:#f3e7cf;--good:#2f7d55;--warn:#b5541f;--radius:12px;--fdisp:"Fraunces",Georgia,serif;--fbody:"IBM Plex Sans",system-ui,sans-serif;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--surface:#161d27;--surface-2:#1c2531;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3543;--primary:#7ba6d6;--accent:#e0a94a;--accent-soft:#3a3016;--good:#5cbf88;--warn:#e0864a;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0f141b;--surface:#161d27;--surface-2:#1c2531;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3543;--primary:#7ba6d6;--accent:#e0a94a;--accent-soft:#3a3016;--good:#5cbf88;--warn:#e0864a;color-scheme:dark;}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--fbody);font-variant-numeric:tabular-nums;line-height:1.45;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 64px}
+header.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.brand h1{font-family:var(--fdisp);font-weight:600;font-size:21px;margin:0;line-height:1.1}
+.total-chip{text-align:right}.total-chip .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.total-chip .val{font-family:var(--fdisp);font-weight:600;font-size:28px;color:var(--primary);line-height:1}
+.total-chip .sub{font-size:12px;color:var(--muted);margin-top:3px}.total-chip .sub b{color:var(--accent);font-weight:600}
+.projbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.projbar .pl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.projbar select{font:inherit;font-size:15px;font-weight:600;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:42px;max-width:min(52vw,320px)}
+.projbar .sp{flex:1}
+.minibtn{font:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.minibtn:active{transform:translateY(1px)}.minibtn.danger{color:var(--warn)}
+.minibtn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field input{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:42px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 8px}
+.field.prod{flex:1 1 240px}.field.prod input{font-weight:600}
+section{margin-top:26px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sec-h h2{font-family:var(--fdisp);font-weight:600;font-size:17px;margin:0}
+.sec-h .hint{font-size:12px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pf{display:flex;flex-direction:column;gap:4px}
+.pf label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.pf input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:42px}
+.evwrap{overflow-x:auto;margin-top:12px}
+table.ev{border-collapse:collapse;width:100%;min-width:560px}
+table.ev th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:4px 8px;font-weight:600}
+table.ev td{padding:3px 6px;border-bottom:1px solid var(--line)}
+table.ev select,table.ev input{font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);min-height:40px;width:100%}
+table.ev .tcol{min-width:180px}.table-rm{color:var(--warn);border:none;background:none;font-size:20px;cursor:pointer;padding:4px 8px;line-height:1}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table.mx{border-collapse:collapse;width:100%;min-width:760px}
+table.mx th,table.mx td{padding:0;text-align:center;border-bottom:1px solid var(--line)}
+table.mx thead th{position:sticky;top:0;background:var(--surface-2);font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;padding:9px 4px;white-space:nowrap}
+table.mx thead th .u{display:block;font-weight:400;font-size:10px;opacity:.8}
+th.act,td.act{text-align:left;position:sticky;left:0;background:var(--surface);z-index:2;padding:8px 10px;min-width:150px;box-shadow:1px 0 0 var(--line)}
+thead th.act{background:var(--surface-2);z-index:3}
+td.act .nm{font-weight:500;font-size:13px}tr.z td.act .nm{color:var(--muted)}
+.cellin{width:52px;max-width:52px;font:inherit;font-size:15px;text-align:center;padding:8px 2px;border:none;background:transparent;color:var(--ink);min-height:40px;border-radius:6px}
+.cellin::-webkit-outer-spin-button,.cellin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.cellin[type=number]{-moz-appearance:textfield}
+.jrbadge{display:inline-block;min-width:26px;font-weight:600;font-size:14px;color:var(--primary)}
+.jrbadge.auto{color:var(--muted)}
+.jrin{width:44px;font:inherit;font-size:15px;text-align:center;padding:7px 2px;border:1px dashed var(--line);background:transparent;color:var(--ink);min-height:38px;border-radius:6px}
+td.cost{font-size:13px;font-weight:500;padding:0 10px;white-space:nowrap;min-width:92px}tr.z td.cost{color:var(--muted)}
+td:not(.act):not(.cost){border-left:1px solid var(--line)}
+tr:focus-within td.act{background:var(--accent-soft)}
+tfoot td{padding:10px;font-weight:600;border-top:2px solid var(--line);background:var(--surface-2)}tfoot td.cost{font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.post{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.post label{font-size:13px}.post .ei{display:flex;align-items:center;gap:4px}
+.post input{font:inherit;font-size:16px;width:110px;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);min-height:42px}
+.post .eu{color:var(--muted);font-size:13px}
+.recap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:auto}
+table.rc{border-collapse:collapse;width:100%;min-width:520px}
+table.rc th,table.rc td{padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}
+table.rc th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+table.rc td.n{text-align:right}
+table.rc tr.sum td{font-weight:600;background:var(--surface-2)}
+table.rc tr.grand td{font-weight:700;font-size:15px;color:var(--primary);background:var(--accent-soft);border-bottom:none}
+.muted-row td{color:var(--muted)}td.ecart.pos{color:var(--warn)}
+.round-ctl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border:none;background:var(--surface-2);color:var(--muted);cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--primary);color:#fff}
+details.block{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+details.block>summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.block>summary::-webkit-details-marker{display:none}
+details.block>summary::after{content:"＋";color:var(--muted)}details.block[open]>summary::after{content:"－"}
+.cal{padding:0 16px 14px}
+.calday{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.calday .d{min-width:140px;color:var(--muted)}.calday.dim{color:var(--muted)}.calday.sun{background:var(--surface-2)}
+.calday .t{font-weight:500}
+.tarif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:0 16px 16px}
+.tarif{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tarif label{font-size:13px}.tarif .ei{display:flex;align-items:center;gap:3px}
+.tarif input{font:inherit;width:72px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-height:38px;font-size:15px}
+.tarif .eu{font-size:12px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+button.btn{font:inherit;font-weight:600;font-size:15px;padding:12px 18px;border-radius:10px;border:1px solid var(--primary);background:var(--primary);color:#fff;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;gap:8px}
+button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--line)}button.btn:active{transform:translateY(1px)}button.btn[hidden]{display:none}
+.status{font-size:13px;color:var(--muted);min-height:18px;margin-top:10px}.status.ok{color:var(--good)}.status.err{color:#c0533b}
+.foot{margin-top:30px;font-size:12px;color:var(--muted);line-height:1.6}
+.addbtn{margin-top:10px}
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand"><span class="k">Opéra Orchestre National Montpellier</span><h1>Budget prévisionnel — Direction technique</h1></div>
+    <div class="total-chip"><div class="lbl">Total général — prévisionnel</div><div class="val" id="grandTotal">—</div><div class="sub">Budget : <b id="grandBudget">—</b></div></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="projbar">
+    <span class="pl">Projet</span>
+    <select id="projSelect" aria-label="Projet en cours"></select>
+    <button class="minibtn" id="projNew" type="button">+ Nouveau</button>
+    <button class="minibtn" id="projDup" type="button">Dupliquer</button>
+    <button class="minibtn danger" id="projDel" type="button">Supprimer</button>
+    <span class="sp"></span>
+    <button class="minibtn" id="projExport" type="button">Sauvegarde .json</button>
+    <button class="minibtn" id="projImport" type="button">Importer</button>
+    <input id="fileInput" type="file" accept="application/json,.json" hidden>
+  </div>
+
+  <div class="meta">
+    <div class="field prod"><label for="prod">Titre de l'ouvrage (= nom du projet)</label><input id="prod" type="text" placeholder="ex. Lucie de Lammermoor" autocomplete="off"></div>
+  </div>
+
+  <section>
+    <div class="sec-h"><h2>Dates &amp; planning</h2><span class="hint">Le calendrier et les jours par service se calculent d'ici</span></div>
+    <div class="card">
+      <div class="params">
+        <div class="pf"><label for="p-debut">Date de début</label><input id="p-debut" type="date" data-plan="debut"></div>
+        <div class="pf"><label for="p-dech">Jours déchargement</label><input id="p-dech" inputmode="numeric" type="number" min="0" data-plan="dech"></div>
+        <div class="pf"><label for="p-montage">Jours montage</label><input id="p-montage" inputmode="numeric" type="number" min="0" data-plan="montage"></div>
+        <div class="pf"><label for="p-msp">Jours MSP</label><input id="p-msp" inputmode="numeric" type="number" min="0" data-plan="msp"></div>
+        <div class="pf"><label for="p-demont">Jours démontage</label><input id="p-demont" inputmode="numeric" type="number" min="0" data-plan="demont"></div>
+        <div class="pf"><label for="p-studioDate">Début MSP studio</label><input id="p-studioDate" type="date" data-plan="studioDate"></div>
+        <div class="pf"><label for="p-studioNb">Jours MSP studio</label><input id="p-studioNb" inputmode="numeric" type="number" min="0" data-plan="studioNb"></div>
+      </div>
+      <div class="evwrap">
+        <table class="ev">
+          <thead><tr><th class="tcol">Événement</th><th>Date</th><th>Début (h)</th><th>Fin (h)</th><th></th></tr></thead>
+          <tbody id="ev-body"></tbody>
+        </table>
+      </div>
+      <button class="minibtn addbtn" id="ev-add" type="button">+ Ajouter un événement</button>
+    </div>
+    <details class="block" id="cal-block">
+      <summary>Calendrier généré <span id="cal-count" style="color:var(--muted);font-weight:400"></span></summary>
+      <div class="cal" id="cal-list"></div>
+    </details>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Services — personnel intermittent</h2><span class="hint">Effectif par département ; les jours sont calculés</span></div>
+    <div class="scroll">
+      <table class="mx" id="matrix">
+        <thead><tr id="head-row"></tr></thead>
+        <tbody id="mx-body"></tbody>
+        <tfoot><tr><td class="act">Total intermittent</td><td colspan="8" style="text-align:right;padding-right:10px;color:var(--muted);font-weight:400;font-size:12px">jours × heures/jour × effectif × tarif</td><td class="cost" id="interm-total">—</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Autres postes</h2><span class="hint">Montants forfaitaires (€)</span></div>
+    <div class="grid2" id="autres"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Récapitulatif</h2>
+      <span class="round-ctl">Budget arrondi au supérieur
+        <span class="seg" id="roundSeg"><button type="button" data-step="500">500 €</button><button type="button" data-step="1000">1000 €</button></span></span>
+    </div>
+    <div class="recap"><table class="rc"><thead><tr><th>Département</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Budget</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
+  </section>
+
+  <section>
+    <div class="actions">
+      <button class="btn" id="btn-pdf" type="button">Exporter en PDF</button>
+      <button class="btn ghost" id="btn-xlsx" type="button">Exporter en Excel</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <details class="block"><summary>Tarifs horaires &amp; durées de service</summary>
+    <div class="tarif-grid" id="tarif-grid"></div>
+    <div style="padding:0 16px 16px;font-size:12px;color:var(--muted)">Maq/Coiff = 8 h forfait/jour de présence. Vidéo = forfait/jour. Services « lumière » et « entretien costumes » : jours à saisir manuellement pour l'instant (automatisation à l'étape suivante).</div>
+  </details>
+
+  <div class="foot">Étape 1 du modèle complet : moteur de dates → calendrier → jours par service (identiques à l'Excel). À venir : Mise −1 h, services lumière des matins, entretien du lendemain, module maquillage, postes détaillés, et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json de temps en temps.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+"use strict";
+const DEPTS=[{key:'mach',label:'Machinerie',short:'Mach',rate:23,unit:'€/h'},{key:'elec',label:'Électriciens',short:'Élec',rate:23,unit:'€/h'},{key:'son',label:'Son',short:'Son',rate:23,unit:'€/h'},{key:'video',label:'Vidéo',short:'Vidéo',rate:320,unit:'€/j',forfaitJour:true},{key:'acc',label:'Accessoires',short:'Acc',rate:23,unit:'€/h'},{key:'hab',label:'Habillage',short:'Hab',rate:23,unit:'€/h'},{key:'maq',label:'Maq/Coiff',short:'Maq',rate:27,unit:'€/h',forfait8:true}];
+/* activités : src = comment le nb de jours est obtenu (cal=calendrier, studio=param studio, manual=saisie) */
+const ACTS=[
+ {key:'dech',label:'Déchargement',h:8,src:'cal'},{key:'mont',label:'Montage',h:10,src:'cal'},
+ {key:'svclum',label:'Service lumière',h:4,src:'manual'},{key:'msp',label:'MSP',h:10,src:'cal'},
+ {key:'ital',label:'Italienne',h:4,src:'cal'},{key:'mso',label:'MSO',h:6,src:'cal'},
+ {key:'gepiano',label:'Générale piano',h:5,src:'cal'},{key:'prege',label:'Prégénérale',h:5,src:'cal'},
+ {key:'gen',label:'Générale',h:5,src:'cal'},{key:'repr',label:'Représentation',h:5,src:'cal'},
+ {key:'demont',label:'Démontage / Chargement',h:10,src:'cal'},{key:'mspstudio',label:'MSP studio',h:8,src:'studio'},
+ {key:'present',label:'Présentation des tableaux',h:4,src:'cal'},{key:'entretien',label:'Entretien costumes',h:8,src:'manual'}];
+const AUTRES=[{key:'regie',label:'Régie technique'},{key:'persext',label:'Personnel extérieur'},{key:'frais',label:'Frais techniques'},{key:'transports',label:'Transports / Logistique'}];
+/* types d'événements datés -> clé d'activité */
+const EVTYPES=[{key:'repr',label:'Représentation'},{key:'gen',label:'Générale'},{key:'prege',label:'Prégénérale'},{key:'gepiano',label:'Générale piano'},{key:'mso',label:'MSO'},{key:'ital',label:'Italienne'},{key:'present',label:'Présentation des tableaux'},{key:'relache',label:'Relâche'}];
+const MAQ_H=8,STORE='oonm-budget-dt-v2',OLD='oonm-budget-dt-v1';
+
+/* ---------- données ---------- */
+function blankData(){const rates={};DEPTS.forEach(d=>rates[d.key]=d.rate);const act={};ACTS.forEach(a=>{const eff={};DEPTS.forEach(d=>eff[d.key]=0);act[a.key]={jours:0,eff};});const autres={};AUTRES.forEach(p=>autres[p.key]=0);
+ return {production:'',plan:{debut:'',dech:0,montage:0,msp:0,demont:0,studioDate:'',studioNb:0,events:[]},rates,act,autres};}
+function cleanData(s){const b=blankData();if(!s)return b;b.production=s.production||'';
+ const sp=s.plan||{};b.plan.debut=sp.debut||'';['dech','montage','msp','demont','studioNb'].forEach(k=>b.plan[k]=+sp[k]||0);b.plan.studioDate=sp.studioDate||'';
+ if(Array.isArray(sp.events))b.plan.events=sp.events.map(e=>({type:e.type||'repr',date:e.date||'',deb:(e.deb===''||e.deb==null)?'':+e.deb,fin:(e.fin===''||e.fin==null)?'':+e.fin}));
+ DEPTS.forEach(d=>{if(typeof(s.rates||{})[d.key]==='number')b.rates[d.key]=s.rates[d.key];});
+ ACTS.forEach(a=>{const sa=(s.act||{})[a.key];if(sa){b.act[a.key].jours=+sa.jours||0;DEPTS.forEach(d=>{b.act[a.key].eff[d.key]=+((sa.eff||{})[d.key])||0;});}});
+ AUTRES.forEach(p=>{if(typeof(s.autres||{})[p.key]==='number')b.autres[p.key]=s.autres[p.key];});return b;}
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function newProject(data){return {id:uid(),updatedAt:Date.now(),data:cleanData(data||blankData())};}
+
+/* ---------- seeds ---------- */
+const SEEDS=[
+ {key:'lucie-comedie-v3',data:{production:'Lucie de Lammermoor',
+  plan:{debut:'2028-09-04',dech:1,montage:4,msp:12,demont:3,studioDate:'2028-09-04',studioNb:6,events:[
+   {type:'present',date:'2028-09-09',deb:8,fin:12},
+   {type:'ital',date:'2028-09-22',deb:14,fin:17},{type:'ital',date:'2028-09-22',deb:20,fin:24},
+   {type:'mso',date:'2028-09-23',deb:13,fin:17},{type:'mso',date:'2028-09-23',deb:19,fin:23},
+   {type:'mso',date:'2028-09-25',deb:13,fin:17},{type:'mso',date:'2028-09-25',deb:19,fin:23},
+   {type:'gepiano',date:'2028-09-21',deb:13,fin:18},{type:'prege',date:'2028-09-26',deb:13,fin:18},{type:'gen',date:'2028-09-27',deb:13,fin:18},
+   {type:'repr',date:'2028-09-29',deb:18,fin:23},{type:'repr',date:'2028-10-01',deb:13,fin:18},{type:'repr',date:'2028-10-03',deb:18,fin:23},{type:'repr',date:'2028-10-05',deb:18,fin:23},
+   {type:'relache',date:'2028-09-10'},{type:'relache',date:'2028-09-17'},{type:'relache',date:'2028-09-24'}]},
+  act:{dech:{jours:0,eff:{mach:7,elec:3,son:0,video:0,acc:2,hab:3,maq:2}},mont:{jours:0,eff:{mach:7,elec:3,son:1,video:0,acc:2,hab:3,maq:0}},
+   svclum:{jours:0,eff:{mach:2,elec:2,son:0,video:0,acc:2,hab:3,maq:0}},msp:{jours:0,eff:{mach:4,elec:0,son:0,video:0,acc:2,hab:3,maq:0}},
+   ital:{jours:0,eff:{mach:0,elec:0,son:1,video:0,acc:0,hab:0,maq:0}},mso:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:3,maq:0}},
+   gepiano:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},prege:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},
+   gen:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},repr:{jours:0,eff:{mach:6,elec:2,son:1,video:0,acc:2,hab:4,maq:12}},
+   demont:{jours:0,eff:{mach:6,elec:3,son:1,video:0,acc:2,hab:3,maq:2}},mspstudio:{jours:0,eff:{mach:0,elec:0,son:0,video:0,acc:2,hab:0,maq:0}},
+   present:{jours:0,eff:{mach:4,elec:3,son:0,video:0,acc:2,hab:3,maq:0}},entretien:{jours:0,eff:{mach:0,elec:0,son:0,video:0,acc:0,hab:2,maq:0}}},
+  autres:{regie:2000,persext:39860,frais:54000,transports:30000}}},
+ {key:'modele-vierge',data:{production:'Modèle vierge'}}];
+function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settings.seeded=[];let added=null;
+ SEEDS.forEach(s=>{if(!store.settings.seeded.includes(s.key)){const p=newProject(s.data);store.projects.push(p);store.settings.seeded.push(s.key);if(!added)added=p.id;}});return added;}
+function loadStore(){let store=null;
+ try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));if(!s.settings)s.settings={roundStep:1000};if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;store=s;}}catch(e){}
+ if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:{roundStep:1000,seeded:[]},currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
+ const fs=applySeeds(store);if(!store.currentId)store.currentId=fs||(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
+let store=loadStore(),state=current().data;
+function current(){return store.projects.find(p=>p.id===store.currentId)||store.projects[0];}
+function persist(){current().updatedAt=Date.now();try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}}
+
+/* ---------- moteur de calendrier ---------- */
+const dnum=iso=>{if(!iso)return null;const a=iso.split('-').map(Number);if(a.length!==3||!a[0])return null;return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5);};
+const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
+function genCalendar(plan){
+ const d0=dnum(plan.debut);if(d0==null)return {days:[],counts:{}};
+ const byDate={};(plan.events||[]).forEach(e=>{const n=dnum(e.date);if(n==null)return;(byDate[n]=byDate[n]||[]).push(e);});
+ const evNums=Object.keys(byDate).map(Number);
+ const reprNums=(plan.events||[]).filter(e=>e.type==='repr').map(e=>dnum(e.date)).filter(n=>n!=null);
+ const dechEnd=d0+(plan.dech||0)-1, montEnd=dechEnd+(plan.montage||0), mspEnd=montEnd+(plan.msp||0);
+ // montStart=dechEnd+1 ; mspStart=montEnd+1
+ const lastRepr=reprNums.length?Math.max(...reprNums):mspEnd;
+ const demEnd=(plan.demont||0)>0?lastRepr+(plan.demont||0):lastRepr;
+ const calEnd=Math.max(demEnd,mspEnd,evNums.length?Math.max(...evNums):d0);
+ const days=[],counts={};const bump=t=>{counts[t]=(counts[t]||0)+1;};
+ for(let n=d0;n<=calEnd;n++){
+  let type='';
+  if(byDate[n]){const evs=byDate[n];const show=evs.find(e=>e.type!=='relache');type=show?show.type:'relache';}
+  else if(n<=dechEnd)type='dech';
+  else if(n<=montEnd)type='mont';
+  else if(n<=mspEnd)type='msp';
+  else if((plan.demont||0)>0&&n>lastRepr&&n<=demEnd)type='demont';
+  else type='gap';
+  days.push({n,type});if(type!=='gap'&&type!=='relache')bump(type);else if(type==='relache')bump('relache');
+ }
+ return {days,counts};
+}
+function datesSet(){return dnum(state.plan.debut)!=null;}
+function joursMap(){const cal=genCalendar(state.plan),c=cal.counts,jm={},ds=datesSet();
+ ACTS.forEach(a=>{if(!ds)jm[a.key]=state.act[a.key].jours||0;else if(a.src==='cal')jm[a.key]=c[a.key]||0;else if(a.src==='studio')jm[a.key]=state.plan.studioNb||0;else jm[a.key]=state.act[a.key].jours||0;});
+ return {jm,cal};}
+
+/* ---------- calcul ---------- */
+function compute(jm){const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});
+ ACTS.forEach(a=>{const j=jm[a.key]||0;DEPTS.forEach(d=>{const e=state.act[a.key].eff[d.key]||0,rate=state.rates[d.key]||0;if(!j||!e)return;
+  if(d.forfaitJour)dept[d.key].cost+=e*j*rate;else if(d.forfait8){const h=e*MAQ_H*j;dept[d.key].hours+=h;dept[d.key].cost+=h*rate;}else{const h=e*a.h*j;dept[d.key].hours+=h;dept[d.key].cost+=h*rate;}});});
+ let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);let autres=0;AUTRES.forEach(p=>autres+=state.autres[p.key]||0);
+ return {dept,interm,autres,grand:interm+autres};}
+function actCost(a,j){let c=0;DEPTS.forEach(d=>{const e=state.act[a.key].eff[d.key]||0,rate=state.rates[d.key]||0;if(!j||!e)return;if(d.forfaitJour)c+=e*j*rate;else if(d.forfait8)c+=e*MAQ_H*j*rate;else c+=e*a.h*j*rate;});return c;}
+const ceilTo=(x,s)=>{if(!(x>0))return 0;return s>0?Math.ceil((x-1e-6)/s)*s:x;};
+
+/* ---------- format ---------- */
+const eur=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const num=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const JOURS_FR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+function frLong(n){const dt=new Date(n*864e5);return JOURS_FR[dt.getUTCDay()]+' '+String(dt.getUTCDate()).padStart(2,'0')+'/'+String(dt.getUTCMonth()+1).padStart(2,'0')+'/'+dt.getUTCFullYear();}
+const frDate=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`;};
+const labelOf=k=>{const a=ACTS.find(x=>x.key===k);if(a)return a.label;if(k==='relache')return'Relâche';if(k==='gap')return'—';return k;};
+
+/* ---------- rendu statique ---------- */
+function buildHead(){let h='<th class="act">Service</th><th>h/j</th><th>Jours</th>';DEPTS.forEach(d=>h+=`<th>${d.short}<span class="u">${d.forfaitJour?'/j':d.forfait8?'8h':'h/j'}</span></th>`);h+='<th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
+function buildBody(){document.getElementById('mx-body').innerHTML=ACTS.map(a=>{const st=state.act[a.key];
+ const editable=!datesSet()||a.src==='manual';
+ let jcell=editable?`<input class="jrin" inputmode="numeric" type="number" min="0" step="1" data-jours="${a.key}" value="${st.jours||''}" aria-label="Jours ${a.label}">`:`<span class="jrbadge auto" id="jrs-${a.key}">0</span>`;
+ let c=`<td class="act"><div class="nm">${a.label}</div></td><td style="color:var(--muted);font-size:12px">${a.h}</td><td>${jcell}</td>`;
+ DEPTS.forEach(d=>c+=`<td><input class="cellin" inputmode="numeric" type="number" min="0" step="1" data-act="${a.key}" data-dept="${d.key}" value="${st.eff[d.key]||''}" aria-label="${d.label} ${a.label}"></td>`);
+ c+=`<td class="cost" id="rowcost-${a.key}">—</td>`;return `<tr data-row="${a.key}">${c}</tr>`;}).join('');}
+function buildAutres(){document.getElementById('autres').innerHTML=AUTRES.map(p=>`<div class="post"><label for="au-${p.key}">${p.label}</label><span class="ei"><input id="au-${p.key}" inputmode="numeric" type="number" min="0" step="100" data-autre="${p.key}" value="${state.autres[p.key]||''}"><span class="eu">€</span></span></div>`).join('');}
+function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
+function buildEvents(){document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>`<tr>
+ <td class="tcol"><select data-ev="${i}" data-f="type">${EVTYPES.map(t=>`<option value="${t.key}"${t.key===e.type?' selected':''}>${t.label}</option>`).join('')}</select></td>
+ <td><input type="date" data-ev="${i}" data-f="date" value="${e.date||''}"></td>
+ <td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="—"></td>
+ <td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="—"></td>
+ <td><button class="table-rm" type="button" data-rm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
+function syncPlan(){document.querySelectorAll('[data-plan]').forEach(el=>{el.value=state.plan[el.dataset.plan]||(el.type==='date'?'':0)||(el.type==='date'?'':'');if(el.type!=='date'&&!state.plan[el.dataset.plan])el.value=state.plan[el.dataset.plan]||'';});
+ document.getElementById('prod').value=state.production;}
+function buildProjects(){const sel=document.getElementById('projSelect');sel.innerHTML=store.projects.map(p=>`<option value="${p.id}">${(p.data.production||'Sans titre').replace(/</g,'&lt;')}</option>`).join('');sel.value=store.currentId;document.getElementById('projDel').disabled=store.projects.length<=1;}
+function updateCurrentOption(){const o=document.querySelector(`#projSelect option[value="${store.currentId}"]`);if(o)o.textContent=state.production||'Sans titre';}
+function syncRoundSeg(){document.querySelectorAll('#roundSeg button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.step===store.settings.roundStep)?'true':'false'));}
+
+/* ---------- rafraîchir ---------- */
+function refresh(){const {jm,cal}=joursMap(),r=compute(jm),step=store.settings.roundStep;
+ ACTS.forEach(a=>{const j=jm[a.key]||0,c=actCost(a,j);document.getElementById('rowcost-'+a.key).textContent=c?eur.format(c):'—';
+  const badge=document.getElementById('jrs-'+a.key);if(badge)badge.textContent=j;
+  document.querySelector(`tr[data-row="${a.key}"]`).classList.toggle('z',!(j>0));});
+ document.getElementById('interm-total').textContent=eur.format(r.interm);
+ document.getElementById('grandTotal').textContent=eur.format(r.grand);
+ // calendrier
+ const cl=document.getElementById('cal-list');
+ if(!cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
+ else cl.innerHTML=cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;return `<div class="calday${d.type==='gap'?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${labelOf(d.type)}</span></div>`;}).join('');
+ document.getElementById('cal-count').textContent=cal.days.length?'· '+cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
+ // récap budget
+ let budInterm=0,rows='';
+ DEPTS.forEach(d=>{const dd=r.dept[d.key],bud=ceilTo(dd.cost,step),ec=bud-dd.cost;budInterm+=bud;const z=dd.cost===0;const hc=d.forfaitJour?'<span style="color:var(--muted)">forfait</span>':num.format(dd.hours);
+  rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${eur.format(bud)}</td><td class="n ecart${ec>0?' pos':''}">${ec?'+'+eur.format(ec):'—'}</td></tr>`;});
+ rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${eur.format(budInterm)}</td><td class="n ecart${budInterm-r.interm>0?' pos':''}">+${eur.format(budInterm-r.interm)}</td></tr>`;
+ AUTRES.forEach(p=>{const v=state.autres[p.key]||0;rows+=`<tr class="${v?'':'muted-row'}"><td>${p.label}</td><td class="n"></td><td class="n">${eur.format(v)}</td><td class="n">${eur.format(v)}</td><td class="n">—</td></tr>`;});
+ const gBud=budInterm+r.autres;
+ rows+=`<tr class="grand"><td>Total général</td><td class="n"></td><td class="n">${eur.format(r.grand)}</td><td class="n">${eur.format(gBud)}</td><td class="n">+${eur.format(gBud-r.grand)}</td></tr>`;
+ document.getElementById('recap-body').innerHTML=rows;document.getElementById('grandBudget').textContent=eur.format(gBud);
+ persist();}
+function renderAll(){buildBody();buildAutres();buildTarifs();buildEvents();syncPlan();updateCurrentOption();refresh();}
+
+/* ---------- saisies ---------- */
+document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(t.dataset.dept){state.act[t.dataset.act].eff[t.dataset.dept]=Math.max(0,parseFloat(t.value)||0);refresh();}else if(t.dataset.jours){state.act[t.dataset.jours].jours=Math.max(0,parseFloat(t.value)||0);refresh();}});
+document.getElementById('autres').addEventListener('input',e=>{const t=e.target;if(!t.dataset.autre)return;state.autres[t.dataset.autre]=Math.max(0,parseFloat(t.value)||0);refresh();});
+document.getElementById('tarif-grid').addEventListener('input',e=>{const t=e.target;if(!t.dataset.rate)return;state.rates[t.dataset.rate]=Math.max(0,parseFloat(t.value)||0);refresh();});
+document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);if(k==='debut')buildBody();refresh();});
+const prod=document.getElementById('prod');prod.addEventListener('input',()=>{state.production=prod.value;updateCurrentOption();persist();});
+// événements
+document.getElementById('ev-body').addEventListener('input',e=>{const t=e.target;if(t.dataset.ev==null)return;const i=+t.dataset.ev,f=t.dataset.f;const ev=state.plan.events[i];if(!ev)return;if(f==='deb'||f==='fin')ev[f]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);else ev[f]=t.value;refresh();});
+document.getElementById('ev-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='type'){const i=+t.dataset.ev;state.plan.events[i].type=t.value;refresh();}});
+document.getElementById('ev-body').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;state.plan.events.splice(+b.dataset.rm,1);buildEvents();refresh();});
+document.getElementById('ev-add').addEventListener('click',()=>{state.plan.events.push({type:'repr',date:'',deb:'',fin:''});buildEvents();refresh();});
+
+document.getElementById('roundSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.roundStep=+b.dataset.step;syncRoundSeg();refresh();});
+
+/* ---------- projets ---------- */
+const sel=document.getElementById('projSelect');
+sel.addEventListener('change',()=>{store.currentId=sel.value;state=current().data;renderAll();persist();setStatus('Projet ouvert : '+(state.production||'Sans titre'),'ok');});
+document.getElementById('projNew').addEventListener('click',()=>{const p=newProject();store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();prod.focus();setStatus('Nouveau projet créé.','ok');});
+document.getElementById('projDup').addEventListener('click',()=>{const d=cleanData(JSON.parse(JSON.stringify(state)));d.production=(d.production||'Sans titre')+' (copie)';const p=newProject(d);store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet dupliqué.','ok');});
+const bDel=document.getElementById('projDel');let delArm=false,delT=null;
+bDel.addEventListener('click',()=>{if(store.projects.length<=1)return;if(!delArm){delArm=true;bDel.textContent='Confirmer ?';delT=setTimeout(()=>{delArm=false;bDel.textContent='Supprimer';},4000);return;}clearTimeout(delT);delArm=false;bDel.textContent='Supprimer';store.projects=store.projects.filter(p=>p.id!==store.currentId);store.currentId=store.projects[0].id;state=current().data;buildProjects();renderAll();persist();setStatus('Projet supprimé.','ok');});
+
+/* ---------- statut ---------- */
+const statusEl=document.getElementById('status');let stT=null;
+function setStatus(m,c){statusEl.textContent=m;statusEl.className='status'+(c?' '+c:'');if(stT)clearTimeout(stT);if(c==='ok')stT=setTimeout(()=>{statusEl.textContent='';statusEl.className='status';},4000);}
+
+/* ---------- téléchargement ---------- */
+let downloads=null;
+if(window.claude&&claude.use){claude.use('downloads').then(d=>{downloads=d;}).catch(()=>{});}
+function fname(ext){const p=(state.production||'Production').replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_+|_+$/g,'').slice(0,40)||'Production';const d=new Date(),z=n=>String(n).padStart(2,'0');return `Budget_DT_${p}_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}.${ext}`;}
+function datesLabel(){const rs=(state.plan.events||[]).filter(e=>e.type==='repr'&&e.date).map(e=>e.date).sort();if(!rs.length)return'—';return rs.length>1?`du ${frDate(rs[0])} au ${frDate(rs[rs.length-1])}`:frDate(rs[0]);}
+async function doSave(filename,data,ok){try{setStatus('Préparation du fichier…');if(downloads){await downloads.save({filename,data});setStatus(ok,'ok');return;}const blob=(data instanceof Blob)?data:new Blob([data]);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);setStatus(ok,'ok');}catch(err){const c=err&&err.code;setStatus(c==='declined'?'Export annulé.':'Export impossible ('+(c||'erreur')+').',c==='declined'?'':'err');}}
+document.getElementById('projExport').addEventListener('click',()=>{doSave(fname('json'),new Blob([JSON.stringify(current(),null,2)],{type:'application/json'}),'Sauvegarde du projet enregistrée.');});
+document.getElementById('projImport').addEventListener('click',()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{let o=JSON.parse(rd.result);let data=o.data?o.data:o;const p=newProject(cleanData(data));store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet importé : '+(state.production||'Sans titre'),'ok');}catch(err){setStatus('Fichier illisible.','err');}e.target.value='';};rd.readAsText(f);});
+
+/* ---------- export PDF ---------- */
+document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspdf){setStatus('Librairie PDF non chargée (connexion requise).','err');return;}
+ const {jm}=joursMap(),r=compute(jm),step=store.settings.roundStep,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'});
+ const W=doc.internal.pageSize.getWidth(),M=48;let y=64;const navy=[31,58,95],ink=[26,34,48],muted=[110,120,135],brass=[150,100,20];
+ doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...brass);doc.text('OPÉRA ORCHESTRE NATIONAL MONTPELLIER',M,y);y+=26;
+ doc.setFontSize(22);doc.setTextColor(...navy);doc.text((state.production||'Production').toUpperCase(),M,y);y+=24;
+ doc.setFont('helvetica','normal');doc.setFontSize(13);doc.setTextColor(...ink);doc.text('Budget prévisionnel — Direction technique',M,y);y+=18;
+ doc.setFontSize(10);doc.setTextColor(...muted);doc.text('Représentations : '+datesLabel(),M,y);const ed='Édité le '+frDate(new Date().toISOString().slice(0,10));doc.text(ed,W-M-doc.getTextWidth(ed),y);y+=6;
+ let budI=0;const body=DEPTS.map(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;return [d.label,d.forfaitJour?'forfait':num.format(dd.hours),eur.format(dd.cost),eur.format(b)];});
+ doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Budget']],body,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255],halign:'left'},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},margin:{left:M,right:M},foot:[['Total intermittent','',eur.format(r.interm),eur.format(budI)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
+ doc.autoTable({startY:doc.lastAutoTable.finalY+16,head:[['Autres postes','Montant']],body:AUTRES.map(p=>[p.label,eur.format(state.autres[p.key]||0)]),styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},margin:{left:M,right:M}});
+ let y3=doc.lastAutoTable.finalY+18,gBud=budI+r.autres;doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
+ doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL GÉNÉRAL — prévisionnel',M+12,y3+18);const gt=eur.format(r.grand);doc.text(gt,W-M-12-doc.getTextWidth(gt),y3+18);
+ doc.setFontSize(13);doc.text('TOTAL GÉNÉRAL — budget',M+12,y3+37);const gb=eur.format(gBud);doc.text(gb,W-M-12-doc.getTextWidth(gb),y3+37);
+ doc.addPage();let yd=56;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...navy);doc.text('Détail par service',M,yd);
+ const dbody=ACTS.filter(a=>(jm[a.key]||0)>0).map(a=>[a.label,a.h,jm[a.key],...DEPTS.map(d=>state.act[a.key].eff[d.key]||''),eur.format(actCost(a,jm[a.key]))]);
+ if(!dbody.length)dbody.push([{content:'Aucun service',colSpan:3+DEPTS.length+1,styles:{halign:'center',textColor:muted}}]);
+ doc.autoTable({startY:yd+8,head:[['Service','h/j','Jours',...DEPTS.map(d=>d.short),'Coût']],body:dbody,styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,halign:'center'},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{0:{halign:'left'}},margin:{left:M,right:M}});
+ doSave(fname('pdf'),new Blob([doc.output('arraybuffer')],{type:'application/pdf'}),'PDF prêt.');});
+
+/* ---------- export Excel ---------- */
+document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLSX){setStatus('Librairie Excel non chargée (connexion requise).','err');return;}
+ const {jm}=joursMap(),r=compute(jm),step=store.settings.roundStep,wb=XLSX.utils.book_new();let budI=0;
+ const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Édité le',frDate(new Date().toISOString().slice(0,10))],['Arrondi budget',step+' € (supérieur)'],[],['Département','Heures','Prévi (€)','Budget (€)','Écart (€)']];
+ DEPTS.forEach(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;rc.push([d.label,d.forfaitJour?'forfait':Math.round(dd.hours),Math.round(dd.cost),b,b-Math.round(dd.cost)]);});
+ rc.push(['Total intermittent','',Math.round(r.interm),budI,budI-Math.round(r.interm)]);rc.push([]);
+ AUTRES.forEach(p=>rc.push([p.label,'',Math.round(state.autres[p.key]||0),Math.round(state.autres[p.key]||0),0]));
+ rc.push(['TOTAL GÉNÉRAL',' ',Math.round(r.grand),budI+Math.round(r.autres),(budI+Math.round(r.autres))-Math.round(r.grand)]);
+ const ws1=XLSX.utils.aoa_to_sheet(rc);ws1['!cols']=[{wch:30},{wch:10},{wch:12},{wch:12},{wch:11}];XLSX.utils.book_append_sheet(wb,ws1,'Récapitulatif');
+ const det=[['Service','h/j','Jours',...DEPTS.map(d=>d.short+' ('+(d.forfaitJour?'€/j':d.forfait8?'8h':'h/j')+')'),'Coût (€)']];
+ ACTS.forEach(a=>det.push([a.label,a.h,jm[a.key]||0,...DEPTS.map(d=>state.act[a.key].eff[d.key]||0),Math.round(actCost(a,jm[a.key]||0))]));
+ const ws2=XLSX.utils.aoa_to_sheet(det);ws2['!cols']=[{wch:26},{wch:6},{wch:7},...DEPTS.map(()=>({wch:8})),{wch:12}];XLSX.utils.book_append_sheet(wb,ws2,'Détail services');
+ const cal=genCalendar(state.plan).days;const cd=[['Date','Jour','Service']];cal.forEach(d=>{const dt=new Date(d.n*864e5);cd.push([dstr(d.n).split('-').reverse().join('/'),JOURS_FR[dt.getUTCDay()],labelOf(d.type)]);});
+ const ws3=XLSX.utils.aoa_to_sheet(cd);ws3['!cols']=[{wch:12},{wch:10},{wch:24}];XLSX.utils.book_append_sheet(wb,ws3,'Calendrier');
+ const tf=[['Département','Tarif','Unité']];DEPTS.forEach(d=>tf.push([d.label,state.rates[d.key],d.unit]));const ws4=XLSX.utils.aoa_to_sheet(tf);ws4['!cols']=[{wch:30},{wch:10},{wch:8}];XLSX.utils.book_append_sheet(wb,ws4,'Tarifs');
+ doSave(fname('xlsx'),new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Fichier Excel prêt.');});
+
+/* ---------- service worker ---------- */
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+/* ---------- init ---------- */
+buildHead();buildProjects();syncRoundSeg();renderAll();
+</script>
+</body>
+</html>
