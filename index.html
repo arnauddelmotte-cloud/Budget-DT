@@ -153,8 +153,13 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .note{font-size:12px;color:var(--muted);margin-top:6px}
 .tl-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .tlscroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:8px}
-.tl-ovl{font-size:11.5px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.tl-ovl .ov-lbl{color:var(--muted)}
+.tl-ovl{font-size:11.5px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tl-ovl .ov-lbl{color:var(--muted);width:100%}
+.tlrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
+.tlrow .tl-item{flex:0 0 268px}
+.tl-slot{margin-top:7px}
+.tl-slot .hr{display:inline-block;min-width:74px;font-size:12px;color:var(--accent);font-weight:600}
+.tl-slot .slab{font-size:13px;font-weight:500}
 .tl{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .tl-col{flex:1 1 300px;min-width:250px}
 .tl-col h3{font-family:var(--fdisp);font-size:13px;color:var(--accent);margin:0 0 10px;text-transform:uppercase;letter-spacing:.07em}
@@ -578,16 +583,28 @@ const TLCOL={dech:'#8a6d3b',mont:'#b2801f',msp:'#1f3a5f',ital:'#2f7d55',mso:'#2f
 const DEPTCOL={mach:'#c06a2b',elec:'#c9a227',son:'#2f7d55',video:'#7a4fb0',acc:'#2f8f9f',hab:'#b5417a',maq:'#3b6fb0'};
 function headcount(type){const a=state.act[type];if(!a)return null;let tot=0,perm=0,int=0;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;tot+=t;perm+=Math.min(p,t);int+=Math.max(0,t-p);});return {tot,perm,int};}
 const LUM_T=['msp','gepiano','prege','gen'],ENT_T=['gepiano','prege','gen','repr'];
+const PLAGES=[[8,12],[12,14],[14,18],[18,20],[20,23]];
+function patPl(k){const p=(state.patron&&state.patron[k])||DEF_PATRON[k]||[0,0,0,0,0];const r=[];for(let i=0;i<5;i++)if(p[i])r.push(i);return r;}
+function mergeRanges(idxs){const s=[...new Set(idxs)].sort((a,b)=>a-b),out=[];s.forEach(i=>{const[f,t]=PLAGES[i];const L=out[out.length-1];if(L&&L.t===f)L.t=t;else out.push({f,t});});return out;}
+function evUnionIdx(n){const set=new Set();(state.plan.events||[]).forEach(e=>{if(dnum(e.date)!==n)return;if(e.type==='relache'||e.deb===''||e.deb==null)return;plagesOf(+e.deb,+e.fin).forEach(i=>set.add(i));});return[...set];}
+function evSlots(n,label,src){return (state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).map(e=>({f:+e.deb,t:+e.fin,label,src}));}
+function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.push({f:r.f,t:r.t,label,src}));
+ if(T==='dech'||T==='mont'||T==='demont')add(mergeRanges(patPl(T)),labelOf(T),T);
+ else if(T==='msp'){add(mergeRanges(patPl('svclum')),'Service lumière','svclum');add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP','msp');}
+ else if(GENSET.has(T)){add(mergeRanges(patPl('svclum')),'Service lumière','svclum');evSlots(n,labelOf(T),T).forEach(sl=>out.push(sl));}
+ else if(SHOWSET.has(T))evSlots(n,labelOf(T),T).forEach(sl=>out.push(sl));
+ else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
+ out.sort((a,b)=>a.f-b.f);return out;}
+function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
 function ovChips(srcKey){return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <b>${effOf(srcKey,d.key)}</b></span>`).join('');}
-function tlItem(type,s,e,days,forceLabel){const a=state.act[type];const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
- const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));
- let body='';
- if(a&&type!=='relache'){let tot=0,perm=0;const parts=[];
-  DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0,ii=Math.max(0,t-p);tot+=t;perm+=Math.min(p,t);if(ii>0)parts.push(`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <b>${ii}</b></span>`);});
-  const chips=parts.length?`<div class="tl-depts">${parts.join('')}</div>`:`<div class="tl-sum">Couvert par les permanents — aucun intermittent</div>`;
-  body=chips+`<div class="tl-sum">${tot} au total · ${perm} permanents mobilisés</div>`;
-  if(LUM_T.includes(type)){const c=ovChips('svclum');if(c)body+=`<div class="tl-ovl"><span class="ov-lbl">+ Service lumière (matin)</span>${c}</div>`;}
-  if(ENT_T.includes(type)){const c=ovChips('entretien');if(c)body+=`<div class="tl-ovl"><span class="ov-lbl">+ Entretien costumes (lendemain)</span>${c}</div>`;}}
+function tlItem(type,s,e,days,forceLabel){const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
+ const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));let body='';
+ if(type==='relache'){}
+ else if(type==='mspstudio'){const c=ovChips('mspstudio'),o=tlInt('mspstudio');body=`<div class="tl-slot"><span class="hr">journée (${state.plan.studioHj||8} h)</span>${c?`<div class="tl-depts">${c}</div>`:'<span class="tl-sum" style="margin:0">—</span>'}</div><div class="tl-sum">${o.tot} au total · ${o.perm} permanents</div>`;}
+ else{const slots=daySlots(type,s);
+  body=slots.map(sl=>{const c=ovChips(sl.src);return `<div class="tl-slot"><span class="hr">${sl.f}h–${sl.t}h</span><span class="slab">${esc(sl.label)}</span>${c?`<div class="tl-depts">${c}</div>`:'<span class="tl-sum" style="margin:2px 0 0">couvert par les permanents</span>'}</div>`;}).join('');
+  const o=tlInt(type);body+=`<div class="tl-sum">${o.tot} au total · ${o.perm} permanents mobilisés</div>`;
+  if(ENT_T.includes(type)){const c=ovChips('entretien');if(c)body+=`<div class="tl-ovl"><span class="ov-lbl">+ Entretien costumes le lendemain (8h–12h, 14h–18h)</span>${c}</div>`;}}
  return `<div class="tl-item${type==='relache'?' relache':''}" style="border-left-color:${col}"><div class="tl-date">${dr}</div><div class="tl-main"><span class="tl-label">${esc(lab)}</span><span class="tl-days">${days} j</span></div>${body}</div>`;}
 function tlPeriods(){const cal=genCalendar(state.plan),per=[];cal.days.forEach(d=>{if(d.type==='gap')return;const last=per[per.length-1];if(last&&last.type===d.type&&d.n===last.endN+1){last.endN=d.n;last.days++;}else per.push({type:d.type,startN:d.n,endN:d.n,days:1});});return per;}
 function tlInt(type){const a=state.act[type],o={tot:0,perm:0,per:{}};if(!a)return o;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;o.tot+=t;o.perm+=Math.min(p,t);o.per[d.key]=Math.max(0,t-p);});return o;}
@@ -615,10 +632,13 @@ function friseSvg(){const cal=genCalendar(state.plan);if(!cal.days.length)return
 function syncFriseSeg(){document.querySelectorAll('#friseSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fm===(store.settings.friseMode||'v'))?'true':'false'));}
 function buildTimeline(){const el=document.getElementById('timeline');if(!el)return;syncFriseSeg();
  if(!datesSet()){el.innerHTML='<p class="note">Renseignez la date de début (onglet Planning) pour générer la frise.</p>';return;}
- if((store.settings.friseMode||'v')==='h'){el.innerHTML=tlLegend()+`<div class="tlscroll">${friseSvg()}</div>`;return;}
- const per=tlPeriods();
+ const per=tlPeriods(),sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);
+ if((store.settings.friseMode||'v')==='h'){
+  let cards=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
+  if(sn>0&&sd!=null)cards+=tlItem('mspstudio',sd,sd+sn-1,sn,'MSP studio (∥)');
+  el.innerHTML=tlLegend()+`<div class="tlrow">${cards}</div>`;return;}
  const plateau=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
- let studioCol='';const sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);
+ let studioCol='';
  if(sn>0&&sd!=null)studioCol=`<div class="tl-col tl-studio"><h3>Studio ∥</h3>${tlItem('mspstudio',sd,sd+sn-1,sn,'MSP studio')}</div>`;
  el.innerHTML=tlLegend()+`<div class="tl"><div class="tl-col"><h3>Plateau</h3>${plateau}</div>${studioCol}</div>`;}
 
@@ -715,7 +735,12 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const cl=document.getElementById('cal-list');
  if(!r.cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
  else{const tByN={};r.cal.days.forEach(x=>tByN[x.n]=x.type);const TRIG=new Set(ENT_T);
-  cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;let ov='';if(LUM_T.includes(d.type))ov+='<span class="calov lum">+ service lumière</span>';if(TRIG.has(tByN[d.n-1]))ov+='<span class="calov ent">+ entretien costumes</span>';return `<div class="calday${d.type==='gap'?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${labelOf(d.type)}</span>${ov}</div>`;}).join('');}
+  cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;
+   let slots=daySlots(d.type,d.n);
+   if(TRIG.has(tByN[d.n-1])){const rg=ENT_T.includes(d.type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}
+   slots.sort((a,b)=>a.f-b.f);
+   const txt=slots.length?slotsText(slots):labelOf(d.type);
+   return `<div class="calday${(d.type==='gap'&&!slots.length)?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${txt}</span></div>`;}).join('');}
  document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
  // récap
  let budInterm=0,rows='';
@@ -944,7 +969,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v17';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v18';})();
 </script>
 </body>
 </html>
