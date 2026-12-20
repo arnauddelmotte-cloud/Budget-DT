@@ -113,6 +113,9 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .calday{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .calday .d{min-width:140px;color:var(--muted)}.calday.dim{color:var(--muted)}.calday.sun{background:var(--surface-2)}
 .calday .t{font-weight:500}
+.calov{font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.calov.lum{background:#f6edd3;color:#7a5a12}
+.calov.ent{background:#f6e2ec;color:#8a2f54}
 .tarif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:0 16px 16px}
 .tarif{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .tarif label{font-size:13px}.tarif .ei{display:flex;align-items:center;gap:3px}
@@ -149,6 +152,9 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .addbtn{margin-top:10px}
 .note{font-size:12px;color:var(--muted);margin-top:6px}
 .tl-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tlscroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:8px}
+.tl-ovl{font-size:11.5px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tl-ovl .ov-lbl{color:var(--muted)}
 .tl{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .tl-col{flex:1 1 300px;min-width:250px}
 .tl-col h3{font-family:var(--fdisp);font-size:13px;color:var(--accent);margin:0 0 10px;text-transform:uppercase;letter-spacing:.07em}
@@ -244,7 +250,9 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 
   <div class="panel" data-panel="frise">
   <section>
-    <div class="sec-h"><h2>Frise de production</h2><span class="hint">Quoi, quand, avec qui — en un coup d'œil</span></div>
+    <div class="sec-h"><h2>Frise de production</h2>
+      <span class="seg" id="friseSeg"><button type="button" data-fm="v">Vertical</button><button type="button" data-fm="h">Horizontal</button></span>
+    </div>
     <div id="timeline"></div>
     <p class="note">Par période : les intermittents à engager <b>par service</b> (chips), puis le total et les permanents mobilisés. La piste « Studio ∥ » s'affiche en parallèle quand des répétitions studio ont lieu pendant les services au plateau.</p>
   </section>
@@ -472,11 +480,11 @@ const SEEDS=[{key:'lucie-ref-2026-12',data:Object.assign({},LUCIE_SEED,{producti
 
 function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settings.seeded=[];let added=null;
  SEEDS.forEach(s=>{if(!store.settings.seeded.includes(s.key)){const p=newProject(s.data);store.projects.push(p);store.settings.seeded.push(s.key);if(!added&&/lucie/.test(s.key))added=p.id;}});return added;}
-function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning'};}
+function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning',friseMode:'v'};}
 function loadStore(){let store=null;
  try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));
    if(!s.settings)s.settings=defSettings();if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;
-   if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.tab)s.settings.tab='planning';if(!s.settings.exportSel)s.settings.exportSel={};EXPORTS.forEach(e=>{if(s.settings.exportSel[e[0]]===undefined)s.settings.exportSel[e[0]]=true;});
+   if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.tab)s.settings.tab='planning';if(!s.settings.friseMode)s.settings.friseMode='v';if(!s.settings.exportSel)s.settings.exportSel={};EXPORTS.forEach(e=>{if(s.settings.exportSel[e[0]]===undefined)s.settings.exportSel[e[0]]=true;});
    store=s;}}catch(e){}
  if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:defSettings(),currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
  const fs=applySeeds(store);if(fs)store.currentId=fs;else if(!store.currentId)store.currentId=(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
@@ -569,25 +577,50 @@ function frShort(n){const dt=new Date(n*864e5);return dt.getUTCDate()+' '+MOIS[d
 const TLCOL={dech:'#8a6d3b',mont:'#b2801f',msp:'#1f3a5f',ital:'#2f7d55',mso:'#2f7d55',gepiano:'#7a4fb0',prege:'#7a4fb0',gen:'#7a4fb0',repr:'#b5541f',present:'#2f8f9f',demont:'#8a6d3b',relache:'#9aa7b6',mspstudio:'#1f3a5f'};
 const DEPTCOL={mach:'#c06a2b',elec:'#c9a227',son:'#2f7d55',video:'#7a4fb0',acc:'#2f8f9f',hab:'#b5417a',maq:'#3b6fb0'};
 function headcount(type){const a=state.act[type];if(!a)return null;let tot=0,perm=0,int=0;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;tot+=t;perm+=Math.min(p,t);int+=Math.max(0,t-p);});return {tot,perm,int};}
+const LUM_T=['msp','gepiano','prege','gen'],ENT_T=['gepiano','prege','gen','repr'];
+function ovChips(srcKey){return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <b>${effOf(srcKey,d.key)}</b></span>`).join('');}
 function tlItem(type,s,e,days,forceLabel){const a=state.act[type];const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
  const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));
  let body='';
  if(a&&type!=='relache'){let tot=0,perm=0;const parts=[];
   DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0,ii=Math.max(0,t-p);tot+=t;perm+=Math.min(p,t);if(ii>0)parts.push(`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <b>${ii}</b></span>`);});
   const chips=parts.length?`<div class="tl-depts">${parts.join('')}</div>`:`<div class="tl-sum">Couvert par les permanents — aucun intermittent</div>`;
-  body=chips+`<div class="tl-sum">${tot} au total · ${perm} permanents mobilisés</div>`;}
+  body=chips+`<div class="tl-sum">${tot} au total · ${perm} permanents mobilisés</div>`;
+  if(LUM_T.includes(type)){const c=ovChips('svclum');if(c)body+=`<div class="tl-ovl"><span class="ov-lbl">+ Service lumière (matin)</span>${c}</div>`;}
+  if(ENT_T.includes(type)){const c=ovChips('entretien');if(c)body+=`<div class="tl-ovl"><span class="ov-lbl">+ Entretien costumes (lendemain)</span>${c}</div>`;}}
  return `<div class="tl-item${type==='relache'?' relache':''}" style="border-left-color:${col}"><div class="tl-date">${dr}</div><div class="tl-main"><span class="tl-label">${esc(lab)}</span><span class="tl-days">${days} j</span></div>${body}</div>`;}
 function tlPeriods(){const cal=genCalendar(state.plan),per=[];cal.days.forEach(d=>{if(d.type==='gap')return;const last=per[per.length-1];if(last&&last.type===d.type&&d.n===last.endN+1){last.endN=d.n;last.days++;}else per.push({type:d.type,startN:d.n,endN:d.n,days:1});});return per;}
 function tlInt(type){const a=state.act[type],o={tot:0,perm:0,per:{}};if(!a)return o;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;o.tot+=t;o.perm+=Math.min(p,t);o.per[d.key]=Math.max(0,t-p);});return o;}
 function tlRange(s,e){return s===e?frShort(s):frShort(s)+' – '+frShort(e);}
-function buildTimeline(){const el=document.getElementById('timeline');if(!el)return;
+const tlLegend=()=>`<div class="tl-legend">${DEPTS.map(d=>`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short}</span>`).join('')}</div>`;
+function friseSvg(){const cal=genCalendar(state.plan);if(!cal.days.length)return'';
+ const first=cal.days[0].n,last=cal.days[cal.days.length-1].n,ND=last-first+1;
+ const tByN={};cal.days.forEach(d=>tByN[d.n]=d.type);const TRIG=new Set(ENT_T);
+ const runs=pred=>{const r=[];cal.days.forEach(d=>{if(!pred(d))return;const L=r[r.length-1];if(L&&d.n===L.e+1)L.e=d.n;else r.push({s:d.n,e:d.n});});return r;};
+ const per=tlPeriods(),sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);
+ const lanes=[{name:'Plateau',bars:per.filter(p=>p.type!=='relache').map(p=>({s:p.startN,e:p.endN,col:TLCOL[p.type]||'#b2801f',t:labelOf(p.type),n:tlInt(p.type).tot}))}];
+ if(sn>0&&sd!=null)lanes.push({name:'Studio',bars:[{s:sd,e:sd+sn-1,col:'#355f8f',t:'MSP studio',n:tlInt('mspstudio').tot}]});
+ const lum=runs(d=>LUM_T.includes(d.type));if(lum.length)lanes.push({name:'Service lumière',bars:lum.map(r=>({s:r.s,e:r.e,col:'#c9a227',t:'Lumière',n:null}))});
+ const ent=runs(d=>TRIG.has(tByN[d.n-1]));if(ent.length)lanes.push({name:'Entretien',bars:ent.map(r=>({s:r.s,e:r.e,col:'#b5417a',t:'Entretien',n:null}))});
+ const x0=96,x1=666,W=x1-x0,dw=W/ND,laneH=38,gap=10,top=30,X=n=>x0+(n-first)*dw;
+ const H=top+lanes.length*(laneH+gap)+22;let ticks='';
+ for(let i=0;i<ND;i+=7){const n=first+i,dt=new Date(n*864e5),lab=String(dt.getUTCDate()).padStart(2,'0')+'/'+String(dt.getUTCMonth()+1).padStart(2,'0');ticks+=`<line x1="${X(n)}" y1="${top-6}" x2="${X(n)}" y2="${H-18}" stroke="var(--line)" stroke-width="1"/><text x="${X(n)}" y="${H-4}" text-anchor="middle" style="font-size:11px;fill:var(--muted)">${lab}</text>`;}
+ let body='';lanes.forEach((ln,li)=>{const y=top+li*(laneH+gap);
+  body+=`<text x="2" y="${y+laneH/2+4}" style="font-size:11px;fill:var(--muted)">${ln.name}</text>`;
+  ln.bars.forEach(b=>{const x=X(b.s),w=(b.e-b.s+1)*dw-2,wide=w>=54;
+   body+=`<rect x="${x}" y="${y}" width="${Math.max(w,4)}" height="${laneH}" rx="3" fill="${b.col}"/>`;
+   if(wide)body+=`<text x="${x+6}" y="${y+16}" style="font-size:11px;fill:#fff">${esc(b.t)}</text>`+(b.n!=null?`<text x="${x+6}" y="${y+30}" style="font-size:11px;fill:#fff;opacity:.9">${b.n} pers</text>`:'');
+   else if(b.n!=null)body+=`<text x="${x+w/2}" y="${y-3}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${b.n}</text>`;});});
+ return `<svg width="100%" viewBox="0 0 680 ${H}" role="img" style="min-width:600px">${ticks}${body}</svg>`;}
+function syncFriseSeg(){document.querySelectorAll('#friseSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fm===(store.settings.friseMode||'v'))?'true':'false'));}
+function buildTimeline(){const el=document.getElementById('timeline');if(!el)return;syncFriseSeg();
  if(!datesSet()){el.innerHTML='<p class="note">Renseignez la date de début (onglet Planning) pour générer la frise.</p>';return;}
+ if((store.settings.friseMode||'v')==='h'){el.innerHTML=tlLegend()+`<div class="tlscroll">${friseSvg()}</div>`;return;}
  const per=tlPeriods();
  const plateau=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
  let studioCol='';const sn=state.plan.studioNb||0,sd=dnum(state.plan.studioDate);
  if(sn>0&&sd!=null)studioCol=`<div class="tl-col tl-studio"><h3>Studio ∥</h3>${tlItem('mspstudio',sd,sd+sn-1,sn,'MSP studio')}</div>`;
- const legend=`<div class="tl-legend">${DEPTS.map(d=>`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short}</span>`).join('')}</div>`;
- el.innerHTML=legend+`<div class="tl"><div class="tl-col"><h3>Plateau</h3>${plateau}</div>${studioCol}</div>`;}
+ el.innerHTML=tlLegend()+`<div class="tl"><div class="tl-col"><h3>Plateau</h3>${plateau}</div>${studioCol}</div>`;}
 
 /* ============ rendu ============ */
 function buildHead(){let h='<th class="act">Service</th>';DEPTS.forEach(d=>h+=`<th>${d.short}</th>`);h+='<th>Jours</th><th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
@@ -681,7 +714,8 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  document.getElementById('grandTotal').textContent=eur.format(r.grand);
  const cl=document.getElementById('cal-list');
  if(!r.cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
- else cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;return `<div class="calday${d.type==='gap'?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${labelOf(d.type)}</span></div>`;}).join('');
+ else{const tByN={};r.cal.days.forEach(x=>tByN[x.n]=x.type);const TRIG=new Set(ENT_T);
+  cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0;let ov='';if(LUM_T.includes(d.type))ov+='<span class="calov lum">+ service lumière</span>';if(TRIG.has(tByN[d.n-1]))ov+='<span class="calov ent">+ entretien costumes</span>';return `<div class="calday${d.type==='gap'?' dim':''}${sun?' sun':''}"><span class="d">${frLong(d.n)}</span><span class="t">${labelOf(d.type)}</span>${ov}</div>`;}).join('');}
  document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
  // récap
  let budInterm=0,rows='';
@@ -705,6 +739,7 @@ function renderAll(){buildPerm0();buildBody();buildPatron();buildMaq();buildAutr
 document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.dept)return;const f=t.dataset.fld;const v=Math.max(0,parseFloat(t.value)||0);
  if(f==='tot')state.act[t.dataset.act].tot[t.dataset.dept]=v;else if(f==='perm')state.act[t.dataset.act].perm[t.dataset.dept]=v;refresh();});
 document.getElementById('matSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.matMode=b.dataset.mode;syncMatSeg();buildBody();refresh();});
+document.getElementById('friseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.friseMode=b.dataset.fm;syncFriseSeg();buildTimeline();persist();});
 document.getElementById('perm0').addEventListener('input',e=>{const t=e.target;if(!t.dataset.perm0)return;state.permanents[t.dataset.perm0]=Math.max(0,parseFloat(t.value)||0);persist();});
 document.getElementById('ptab').addEventListener('change',e=>{const t=e.target;if(t.dataset.pat==null)return;state.patron[t.dataset.pat][+t.dataset.pl]=t.checked?1:0;refresh();});
 document.getElementById('au-regie').addEventListener('input',e=>{state.regie=Math.max(0,parseFloat(e.target.value)||0);refresh();});
@@ -909,7 +944,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v16';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v17';})();
 </script>
 </body>
 </html>
