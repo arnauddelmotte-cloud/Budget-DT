@@ -29,7 +29,7 @@ header.bar{background:var(--surface)}
 .brand .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
 .brand h1{font-family:var(--fdisp);font-weight:600;font-size:21px;margin:0;line-height:1.1}
 .total-chip{text-align:right}.total-chip .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.total-chip .val{font-family:var(--fdisp);font-weight:600;font-size:28px;color:var(--primary);line-height:1}
+.total-chip .val{font-family:var(--fbody);font-weight:500;font-size:26px;color:var(--primary);line-height:1;font-variant-numeric:tabular-nums}
 .total-chip .sub{font-size:12px;color:var(--muted);margin-top:3px}.total-chip .sub b{color:var(--accent);font-weight:600}
 .projbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 .projbar .pl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -103,6 +103,7 @@ table.rc td.n{text-align:right}
 table.rc tr.sum td{font-weight:600;background:var(--surface-2)}
 table.rc tr.grand td{font-weight:700;font-size:15px;color:var(--primary);background:var(--accent-soft);border-bottom:none}
 .muted-row td{color:var(--muted)}td.ecart.pos{color:var(--warn)}
+.ec-pos{color:var(--good)!important}.ec-neg{color:var(--warn)!important}
 details.block{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
 details.block>summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
 details.block>summary::-webkit-details-marker{display:none}
@@ -199,7 +200,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 <header class="bar">
   <div class="bar-in">
     <div class="brand"><span class="k">Opéra Orchestre National Montpellier</span><h1>Budget prévisionnel — Direction technique</h1></div>
-    <div class="total-chip"><div class="lbl">Total général — prévisionnel</div><div class="val" id="grandTotal">—</div><div class="sub">Budget : <b id="grandBudget">—</b></div></div>
+    <div class="total-chip"><div class="lbl">Total général — budget</div><div class="val" id="grandBudget">—</div><div class="sub">Prévisionnel : <b id="grandTotal">—</b></div></div>
   </div>
 </header>
 <nav class="tabs"><div class="tabs-in" id="tabs" role="tablist">
@@ -767,14 +768,14 @@ function prodRecap(){const p=state.prod||defProd(),lines=p.lines||[];const rows=
 function buildProd(){const p=state.prod;const g=document.getElementById('prod-global');if(g)g.value=p.global||'';
  const cb=document.getElementById('prodcat-body');if(cb)cb.innerHTML=PROD_CATS.map(c=>`<tr><td>${c.l}</td><td><input class="lbl" style="text-align:right" inputmode="numeric" type="number" min="0" step="100" data-pb="${c.k}" value="${p.budgets[c.k]||0}"></td><td class="tot" id="pr-real-${c.k}">—</td><td class="tot" id="pr-ec-${c.k}">—</td></tr>`).join('');
  const lb=document.getElementById('prodlines-body');if(lb)lb.innerHTML=(p.lines||[]).map((l,i)=>`<tr><td><input class="lbl" type="text" data-pl2="${i}" data-f="desig" value="${esc(l.desig)}"></td><td><select data-pl2="${i}" data-f="cat" style="min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink)">${PROD_CATS.map(c=>`<option value="${c.k}"${c.k===l.cat?' selected':''}>${c.l}</option>`).join('')}</select></td><td><input inputmode="numeric" type="number" data-pl2="${i}" data-f="montant" value="${l.montant||0}"></td><td><button class="table-rm" type="button" data-plrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
-function updateProd(){const r=prodRecap();
- r.rows.forEach(x=>{const re=document.getElementById('pr-real-'+x.k),ec=document.getElementById('pr-ec-'+x.k);if(re)re.textContent=eur.format(x.realise);if(ec){ec.textContent=eur.format(x.ecart);ec.style.color=x.ecart<0?'var(--warn)':'';}});
- const bt=document.getElementById('pr-btot'),rt=document.getElementById('pr-rtot'),et=document.getElementById('pr-etot');if(bt)bt.textContent=eur.format(r.budgetTot);if(rt)rt.textContent=eur.format(r.realiseTot);if(et)et.textContent=eur.format(r.ecartTot);
+function updateProd(){const r=prodRecap();const eccls=v=>v>0?'ec-pos':v<0?'ec-neg':'';
+ r.rows.forEach(x=>{const re=document.getElementById('pr-real-'+x.k),ec=document.getElementById('pr-ec-'+x.k);if(re)re.textContent=eur.format(x.realise);if(ec){ec.textContent=eur.format(x.ecart);ec.style.color=x.ecart>0?'var(--good)':x.ecart<0?'var(--warn)':'';}});
+ const bt=document.getElementById('pr-btot'),rt=document.getElementById('pr-rtot'),et=document.getElementById('pr-etot');if(bt)bt.textContent=eur.format(r.budgetTot);if(rt)rt.textContent=eur.format(r.realiseTot);if(et){et.textContent=eur.format(r.ecartTot);et.style.color=r.ecartTot>0?'var(--good)':r.ecartTot<0?'var(--warn)':'';}
  const note=document.getElementById('prod-reste-note');if(note){const reste=r.global-r.budgetTot;note.innerHTML=`Réparti : <b>${eur.format(r.budgetTot)}</b> sur ${eur.format(r.global)} · reste à répartir : <b style="color:${reste<0?'var(--warn)':'var(--good)'}">${eur.format(reste)}</b>`;}
  const prb=document.getElementById('prodrecap-body'),sec=document.getElementById('prodrecap-sec');
  if(prb){const vis=r.rows.filter(x=>x.budget||x.realise);if(sec)sec.style.display=(vis.length||r.global)?'':'none';
-  let rows=vis.map(x=>`<tr><td>${x.l}</td><td class="n">${eur.format(x.budget)}</td><td class="n">${eur.format(x.realise)}</td><td class="n ecart${x.ecart<0?' pos':''}">${eur.format(x.ecart)}</td></tr>`).join('');
-  rows+=`<tr class="grand"><td>Total budget production</td><td class="n">${eur.format(r.budgetTot)}</td><td class="n">${eur.format(r.realiseTot)}</td><td class="n">${eur.format(r.ecartTot)}</td></tr>`;prb.innerHTML=rows;}}
+  let rows=vis.map(x=>`<tr><td>${x.l}</td><td class="n">${eur.format(x.budget)}</td><td class="n">${eur.format(x.realise)}</td><td class="n ${eccls(x.ecart)}">${eur.format(x.ecart)}</td></tr>`).join('');
+  rows+=`<tr class="grand"><td>Total Nouvelle Production</td><td class="n">${eur.format(r.budgetTot)}</td><td class="n">${eur.format(r.realiseTot)}</td><td class="n ${eccls(r.ecartTot)}">${eur.format(r.ecartTot)}</td></tr>`;prb.innerHTML=rows;}}
 function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
 function buildEvents(){document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>`<tr>
  <td class="tcol"><select data-ev="${i}" data-f="type">${EVTYPES.map(t=>`<option value="${t.key}"${t.key===e.type?' selected':''}>${t.label}</option>`).join('')}</select></td>
@@ -809,14 +810,15 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
    return `<div class="calday${sun?' sun':''}"><span class="d">${frLong(d.n)}</span>${right}${entTag}</div>`;}).join('');}
  document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
  // récap
+ const eccls=v=>v>0?'ec-pos':v<0?'ec-neg':'',ecd=v=>v===0?'—':(v>0?'+':'')+eur.format(v);
  let budInterm=0,rows='';
  DEPTS.forEach(d=>{const dd=r.dept[d.key],bud=ceilTo(dd.cost,step),ec=bud-dd.cost;budInterm+=bud;const z=dd.cost===0;const hc=d.forfaitJour?'<span style="color:var(--muted)">forfait</span>':num.format(dd.hours);
-  rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${eur.format(bud)}</td><td class="n ecart${ec>0?' pos':''}">${ec?'+'+eur.format(ec):'—'}</td></tr>`;});
- rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${eur.format(budInterm)}</td><td class="n ecart${budInterm-r.interm>0?' pos':''}">+${eur.format(budInterm-r.interm)}</td></tr>`;
+  rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${eur.format(bud)}</td><td class="n ${eccls(ec)}">${ecd(ec)}</td></tr>`;});
+ const se=budInterm-r.interm;rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${eur.format(budInterm)}</td><td class="n ${eccls(se)}">${ecd(se)}</td></tr>`;
  const extra=[['MSP studio',r.studio],['Régie technique',r.ad.regie],['Personnel extérieur',r.ad.persext],['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]];
  let autresSum=0;extra.forEach(([lab,v])=>{autresSum+=v;rows+=`<tr class="${v?'':'muted-row'}"><td>${lab}</td><td class="n"></td><td class="n">${eur.format(v)}</td><td class="n">${eur.format(v)}</td><td class="n">—</td></tr>`;});
- const gBud=budInterm+autresSum;
- rows+=`<tr class="grand"><td>Total général production</td><td class="n"></td><td class="n">${eur.format(r.grand)}</td><td class="n">${eur.format(gBud)}</td><td class="n">+${eur.format(gBud-r.grand)}</td></tr>`;
+ const gBud=budInterm+autresSum,ge=gBud-r.grand;
+ rows+=`<tr class="grand"><td>Total général production</td><td class="n"></td><td class="n">${eur.format(r.grand)}</td><td class="n">${eur.format(gBud)}</td><td class="n ${eccls(ge)}">${ecd(ge)}</td></tr>`;
  document.getElementById('recap-body').innerHTML=rows;document.getElementById('grandBudget').textContent=eur.format(gBud);
  // sous-totaux des blocs
  const smp=document.getElementById('sm-persext');if(smp)smp.textContent=eur.format(r.ad.persext);
@@ -1050,7 +1052,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v22';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v23';})();
 </script>
 </body>
 </html>
