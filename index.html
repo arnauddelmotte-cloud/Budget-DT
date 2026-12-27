@@ -284,6 +284,11 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <div id="timeline"></div>
     <p class="note">Par période : par service, l'effectif total, les permanents et <b>les intermittents à engager</b> (chips). La piste « Studio ∥ » s'affiche en parallèle quand des répétitions studio ont lieu pendant les services au plateau.</p>
   </section>
+  <section id="hsup-sec">
+    <div class="sec-h"><h2>Heures majorées &amp; récupération</h2><span class="hint">Équipe spectacle · par personne · seuil 40 h/sem.</span></div>
+    <p class="tl-help">Heures exactes (issues du planning). La valorisation € est une <b style="color:var(--primary)">estimation</b> (tarifs modifiables), <b style="color:var(--primary)">non ajoutée au budget validé</b>.</p>
+    <div id="hsup-body"></div>
+  </section>
   </div>
 
   <div class="panel" data-panel="effectifs">
@@ -799,6 +804,41 @@ function buildTimeline(){const el=document.getElementById('timeline');if(!el)ret
  if(sn>0&&sd!=null)studioCol=`<div class="tl-col tl-studio"><h3>Studio ∥</h3>${tlItem('mspstudio',sd,sd+sn-1,sn,'MSP studio')}</div>`;
  el.innerHTML=tlLegend()+`<div class="tl"><div class="tl-col"><h3>Plateau</h3>${plateau}</div>${studioCol}</div>`;}
 
+/* ===== Heures supplémentaires & récupération (équipe spectacle) ===== */
+const HSUP_DK=['mach','elec','son','acc','hab'];
+const COUNTED_HSUP=new Set(['dech','mont','demont','gepiano','prege','gen','mso','repr']);
+const HSUP_SPEC='repr',HSUP_SEUIL=40;
+function isoWeekStart(n){const dow=(new Date(n*864e5).getUTCDay()+6)%7;return n-dow;}
+function hsupCompute(){
+ const cal=genCalendar(state.plan),weekH={},perDay=[];
+ cal.days.forEach(day=>{const n=day.n,T=day.type,c=compOf(dstr(n),T,n);let h=0;const w=[];
+  for(let i=0;i<5;i++){if(c[i]&&COUNTED_HSUP.has(c[i])){h+=PW[i];w.push(i);}}
+  if(h<=0)return;const wk=isoWeekStart(n);weekH[wk]=(weekH[wk]||0)+h;
+  let run=0,cur=0,prev=-2;w.forEach(i=>{cur=(i===prev+1)?cur+PW[i]:PW[i];if(cur>run)run=cur;prev=i;});
+  perDay.push({wk,run,mat:w.includes(0),ap:w.includes(2),soir:w.includes(3)||w.includes(4)});});
+ const weeks=Object.keys(weekH).map(Number).sort((a,b)=>a-b).map(wk=>({wk,h:weekH[wk],ex:Math.max(0,weekH[wk]-HSUP_SEUIL)}));
+ const excessPer=weeks.reduce((s,x)=>s+x.ex,0);
+ let penib=0;const ms={};
+ perDay.forEach(d=>{if(d.run>=11)penib+=2;else if(d.run>=5)penib+=1;if(d.mat&&d.ap&&d.soir)penib+=2;else if(d.mat&&d.soir&&!d.ap)ms[d.wk]=(ms[d.wk]||0)+1;});
+ Object.values(ms).forEach(c=>{if(c>2)penib+=1;});
+ const a=state.act[HSUP_SPEC]||{tot:{},perm:{}};
+ const depts=HSUP_DK.map(k=>{const d=DEPTS.find(x=>x.key===k),interm=effOf(HSUP_SPEC,k),perm=Math.min(a.perm[k]||0,a.tot[k]||0);
+  return {label:d.short,interm,perm,hInterm:excessPer*interm,hPerm:excessPer*perm,euro:excessPer*interm*(state.rates[k]||0)*0.5};}).filter(x=>x.interm>0||x.perm>0);
+ return {weeks,excessPer,penib,depts};}
+function renderHsup(){const el=document.getElementById('hsup-body');if(!el)return;
+ if(!datesSet()){el.innerHTML='<p class="note">Renseignez les dates (onglet Planning) pour calculer les heures supplémentaires.</p>';return;}
+ const D=hsupCompute();
+ if(D.excessPer<=0){el.innerHTML='<p class="note">Aucune semaine de l\'équipe spectacle ne dépasse '+HSUP_SEUIL+' h : pas d\'heures supplémentaires sur ce projet.</p>';return;}
+ let w='<div class="recap"><table class="rc"><thead><tr><th>Semaine</th><th style="text-align:right">H./pers</th><th style="text-align:right">Seuil</th><th style="text-align:right">H. sup/pers</th></tr></thead><tbody>';
+ D.weeks.forEach(x=>{w+=`<tr><td>${frShort(x.wk)} – ${frShort(x.wk+6)}</td><td style="text-align:right">${x.h}</td><td style="text-align:right;color:var(--muted)">${HSUP_SEUIL}</td><td style="text-align:right">${x.ex>0?'<b>+'+x.ex+'</b>':'—'}</td></tr>`;});
+ w+=`<tr><td style="font-weight:600">Total / personne</td><td></td><td></td><td style="text-align:right;font-weight:600">${D.excessPer} h</td></tr></tbody></table></div>`;
+ const tHInt=D.depts.reduce((s,d)=>s+d.hInterm,0),tEuro=D.depts.reduce((s,d)=>s+d.euro,0),tRecup=D.depts.reduce((s,d)=>s+d.hPerm,0);
+ let s='<div class="sec-h" style="margin-top:14px"><h2 style="font-size:15px">Par service</h2></div><div class="recap"><table class="rc"><thead><tr><th>Service</th><th style="text-align:right">Interm.</th><th style="text-align:right">Perm.</th><th style="text-align:right">H. sup interm.</th><th style="text-align:right">€ (estim.)</th><th style="text-align:right">Récup. perm.</th></tr></thead><tbody>';
+ D.depts.forEach(d=>{s+=`<tr><td>${d.label}</td><td style="text-align:right">${d.interm}</td><td style="text-align:right">${d.perm}</td><td style="text-align:right">${d.hInterm?numP(d.hInterm)+' h':'—'}</td><td style="text-align:right">${d.euro?eurP(d.euro):'—'}</td><td style="text-align:right">${d.hPerm?numP(d.hPerm)+' h':'—'}</td></tr>`;});
+ s+=`<tr><td style="font-weight:600">Total</td><td></td><td></td><td style="text-align:right;font-weight:600">${numP(tHInt)} h</td><td style="text-align:right;font-weight:600">${eurP(tEuro)}</td><td style="text-align:right;font-weight:600">${numP(tRecup)} h</td></tr></tbody></table></div>`;
+ const note=`<p class="note">Pénibilité générée : <b>${D.penib} h par personne</b> (crédit de repos, art. 6) — permanents concernés en plus de la récupération ci-dessus. Le surcoût € est une estimation à +50 %, hors budget validé.</p>`;
+ el.innerHTML=w+s+note;}
+
 /* ============ rendu ============ */
 function buildHead(){let h='<th class="act">Service</th>';DEPTS.forEach(d=>h+=`<th>${d.short}</th>`);h+='<th>Jours</th><th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
 function buildBody(){const mode=store.settings.matMode;document.getElementById('mx-body').innerHTML=ACTS.map(a=>{const st=state.act[a.key];
@@ -902,6 +942,7 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
   const tr=document.querySelector(`tr[data-row="${a.key}"]`);if(tr)tr.classList.toggle('z',!(j>0||c>0));});
  document.getElementById('interm-total').textContent=eur.format(r.interm);
  document.getElementById('grandTotal').textContent=eur.format(r.grand);
+ renderHsup();
  const cl=document.getElementById('cal-list');
  if(!r.cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
  else{const tByN={};r.cal.days.forEach(x=>tByN[x.n]=x.type);const TRIG=new Set(ENT_T);
@@ -934,7 +975,7 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const smf=document.getElementById('sm-frais');if(smf)smf.textContent=eur.format(r.ad.frais);
  buildStudioTable();buildTimeline();updateProd();
  persist();}
-function renderAll(){calEdit.clear();buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();updateCurrentOption();refresh();}
+function renderAll(){calEdit.clear();buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();updateCurrentOption();refresh();}
 
 /* ============ saisies ============ */
 document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.dept)return;const f=t.dataset.fld;const v=Math.max(0,parseFloat(t.value)||0);
@@ -1165,7 +1206,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v45';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v46';})();
 </script>
 </body>
 </html>
