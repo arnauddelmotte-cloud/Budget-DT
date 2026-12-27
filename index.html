@@ -140,6 +140,7 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .calov{font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
 .calov.lum{background:#f6edd3;color:#7a5a12}
 .calov.ent{background:#f6e2ec;color:#8a2f54}
+.calov.studio{background:var(--accent-soft);color:var(--accent)}
 .tarif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:0 16px 16px}
 .tarif{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .tarif label{font-size:13px}.tarif .ei{display:flex;align-items:center;gap:3px}
@@ -986,7 +987,8 @@ function updateProd(){const r=prodRecap();const eccls=v=>v>0?'ec-pos':v<0?'ec-ne
   let rows=vis.map(x=>`<tr><td>${x.l}</td><td class="n">${eur.format(x.budget)}</td><td class="n">${eur.format(x.realise)}</td><td class="n ${eccls(x.ecart)}">${eur.format(x.ecart)}</td></tr>`).join('');
   rows+=`<tr class="grand"><td>Total Nouvelle Production</td><td class="n">${eur.format(r.budgetTot)}</td><td class="n">${eur.format(r.realiseTot)}</td><td class="n ${eccls(r.ecartTot)}">${eur.format(r.ecartTot)}</td></tr>`;prb.innerHTML=rows;}}
 function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
-function buildEvents(){document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>{
+function buildEvents(){(state.plan.events||[]).forEach(e=>{if(e.type==='relache'&&!e._touched)relDefault(e);});
+ document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>{
  const mid=(e.type==='relache')
   ? `<td colspan="2" class="relscope"><button type="button" class="reltog${e.scene!==false?' on':''}" data-ev="${i}" data-relf="scene" aria-pressed="${e.scene!==false}">Scène</button><button type="button" class="reltog${e.studio!==false?' on':''}" data-ev="${i}" data-relf="studio" aria-pressed="${e.studio!==false}">Studio</button></td>`
   : `<td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="—"></td><td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="—"></td>`;
@@ -1008,12 +1010,17 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
   const tr=document.querySelector(`tr[data-row="${a.key}"]`);if(tr)tr.classList.toggle('z',!(j>0||c>0));});
  document.getElementById('interm-total').textContent=eur.format(r.interm);
  document.getElementById('grandTotal').textContent=eur.format(r.grand);
- renderHsup();
+ buildTimeline();renderHsup();
  const cl=document.getElementById('cal-list');
  if(!r.cal.days.length)cl.innerHTML='<div style="padding:8px 0;color:var(--muted)">Renseignez la date de début pour générer le calendrier.</div>';
  else{const tByN={};r.cal.days.forEach(x=>tByN[x.n]=x.type);const TRIG=new Set(ENT_T);
-  cl.innerHTML=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0,iso=dstr(d.n);
-   const ent=TRIG.has(tByN[d.n-1]);const entTag=ent?'<span class="calov ent">+ Entretien costumes</span>':'';
+  const sp=studioPlan();const stMap={};if(sp)sp.days.forEach(x=>stMap[x.n]=x.off?'off':'work');
+  const stTag=n=>stMap[n]?`<span class="calov studio">${stMap[n]==='off'?'Studio relâche':'MSP studio'}</span>`:'';
+  const d0=r.cal.days[0].n,dN=r.cal.days[r.cal.days.length-1].n;
+  const soloRow=n=>{const sun=new Date(n*864e5).getUTCDay()===0;return `<div class="calday${sun?' sun':''}"><span class="d">${frLong(n)}</span><span class="t" style="color:var(--muted)">(studio)</span>${stTag(n)}</div>`;};
+  const extra=after=>Object.keys(stMap).map(Number).filter(n=>after?n>dN:n<d0).sort((a,b)=>a-b).map(soloRow).join('');
+  const rows=r.cal.days.map(d=>{const dt=new Date(d.n*864e5),sun=dt.getUTCDay()===0,iso=dstr(d.n);
+   const ent=TRIG.has(tByN[d.n-1]);
    const edited=state.plan.slotOv&&state.plan.slotOv[iso];
    if(calEdit.has(iso)){const au=autoComp(d.type,d.n),ov=(state.plan.slotOv||{})[iso]||{};
     const right='<span class="plrow">'+[0,1,2,3,4].map(i=>{const cur=(ov[i]!=null)?ov[i]:'';const al=au[i]?SHORT[au[i]]:'—';
@@ -1022,7 +1029,8 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
    let slots=daySlots(d.type,d.n);
    if(ent){const rg=ENT_T.includes(d.type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}
    slots.sort((a,b)=>a.f-b.f);const txt=slots.length?slotsText(slots):labelOf(d.type);
-   return `<div class="calday${sun?' sun':''}${edited?' edited':''}"><span class="d">${frLong(d.n)}</span><span class="t">${txt}</span><button class="minibtn calmod" type="button" data-caledit="${iso}" aria-label="Modifier le ${frLong(d.n)}">Modifier</button></div>`;}).join('');}
+   return `<div class="calday${sun?' sun':''}${edited?' edited':''}"><span class="d">${frLong(d.n)}</span><span class="t">${txt}</span>${stTag(d.n)}<button class="minibtn calmod" type="button" data-caledit="${iso}" aria-label="Modifier le ${frLong(d.n)}">Modifier</button></div>`;}).join('');
+  cl.innerHTML=extra(false)+rows+extra(true);}
  document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
  // récap
  const eccls=v=>v>0?'ec-pos':v<0?'ec-neg':'',ecd=v=>v===0?'—':(v>0?'+':'')+eur.format(v);
@@ -1071,7 +1079,7 @@ document.getElementById('maq-add').addEventListener('click',()=>{state.maq.cats.
 ['fenCho','fenSol','taux','hpj'].forEach(k=>document.getElementById('mq-'+k).addEventListener('input',e=>{state.maq[k]=Math.max(0,parseFloat(e.target.value)||0);renderMaqSyn();persist();}));
 document.getElementById('maq-apply').addEventListener('click',()=>{const ret=computeMaq().ret;['gepiano','prege','gen','repr'].forEach(k=>state.act[k].tot.maq=ret);if(store.settings.matMode==='tot')buildBody();refresh();setStatus('Maquilleuses retenues ('+ret+') appliquées aux générales et représentations.','ok');});
 // paramètres MSP studio
-document.getElementById('studio-params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
+document.getElementById('studio-params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);buildEvents();refresh();});
 // personnel extérieur
 document.getElementById('t-persext').addEventListener('input',e=>{const t=e.target;if(t.dataset.pe==null)return;const i=+t.dataset.pe,f=t.dataset.f,l=state.persext[i];if(!l)return;l[f]=(f==='poste')?t.value:Math.max(0,parseFloat(t.value)||0);const row=t.closest('tr');if(row){const c=peComputed(l);['sal','def','logt','total'].forEach(k=>{const cell=row.querySelector('[data-c="'+k+'"]');if(cell)cell.textContent=eur.format(c[k]);});}refresh();});
 document.getElementById('t-persext').addEventListener('click',e=>{const b=e.target.closest('[data-perm]');if(!b)return;state.persext.splice(+b.dataset.perm,1);buildPersext();refresh();});
@@ -1325,7 +1333,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v55';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v56';})();
 </script>
 </body>
 </html>
