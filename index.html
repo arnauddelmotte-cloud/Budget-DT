@@ -289,7 +289,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   </section>
   <section id="hsup-sec">
     <div class="sec-h"><h2>Heures majorées &amp; récupération</h2><span class="hint">Équipe spectacle · par personne · seuil 40 h/sem.</span></div>
-    <p class="tl-help">Heures exactes (issues du planning). La valorisation € est une <b style="color:var(--primary)">estimation</b> (tarifs modifiables), <b style="color:var(--primary)">non ajoutée au budget validé</b>.</p>
+    <p class="tl-help">Heures exactes (issues du planning). Pour les intermittents, cette majoration est <b style="color:var(--primary)">déjà comprise dans le taux horaire forfaitisé (NAO)</b> : le montant € est donné <b style="color:var(--primary)">à titre informatif</b> (il n'est pas ajouté au budget). Il sert à expliquer d'où viennent les heures.</p>
     <div id="hsup-body"></div>
   </section>
   </div>
@@ -849,7 +849,7 @@ function renderHsup(){const el=document.getElementById('hsup-body');if(!el)retur
  let s='<div class="sec-h" style="margin-top:14px"><h2 style="font-size:15px">Par service</h2></div><div class="recap"><table class="rc"><thead><tr><th>Service</th><th style="text-align:right">Interm.</th><th style="text-align:right">Perm.</th><th style="text-align:right">H. sup interm.</th><th style="text-align:right">€ (estim.)</th><th style="text-align:right">Récup. perm.</th></tr></thead><tbody>';
  D.depts.forEach(d=>{s+=`<tr><td>${d.label}</td><td style="text-align:right">${d.interm}</td><td style="text-align:right">${d.perm}</td><td style="text-align:right">${d.hInterm?numP(d.hInterm)+' h':'—'}</td><td style="text-align:right">${d.euro?eurP(d.euro):'—'}</td><td style="text-align:right">${d.hPerm?numP(d.hPerm)+' h':'—'}</td></tr>`;});
  s+=`<tr><td style="font-weight:600">Total</td><td></td><td></td><td style="text-align:right;font-weight:600">${numP(tHInt)} h</td><td style="text-align:right;font-weight:600">${eurP(tEuro)}</td><td style="text-align:right;font-weight:600">${numP(tRecup)} h</td></tr></tbody></table></div>`;
- const note=`<p class="note">Pénibilité générée : <b>${D.penib} h par personne</b> (crédit de repos, art. 6) — permanents concernés en plus de la récupération ci-dessus. Le surcoût € est une estimation à +50 %, hors budget validé.</p>`;
+ const note=`<p class="note"><b>Lecture.</b> Intermittents : les heures sup sont <b>déjà payées dans le taux forfaitisé</b> (NAO 2024, lun.→dim., majorations incluses sauf nuit) ; la colonne € (surcoût +50 % estimé, tarifs appli) est <b>informative</b>, elle situe le poids de la majoration et n'est pas un coût à ajouter. Permanents : les heures sup génèrent de la <b>récupération</b> (repos compensateur), plus <b>${D.penib} h de pénibilité par personne</b> (art. 6) — en temps, hors budget. Les heures viennent du planning (services comptés : montage/déchargement/démontage + bloc spectacle, hors service lumière, MSP et italienne).</p>`;
  el.innerHTML=w+s+note;}
 
 /* ============ rendu ============ */
@@ -1219,7 +1219,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v47';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v48';})();
 </script>
 </body>
 </html>
