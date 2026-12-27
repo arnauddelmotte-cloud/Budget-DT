@@ -625,7 +625,7 @@ const ACTS=[
  {key:'gen',label:'Générale',src:'événements'},{key:'repr',label:'Représentation',src:'événements'},
  {key:'demont',label:'Démontage / Chargement',src:'planning'},{key:'mspstudio',label:'MSP studio',src:'studio'},
  {key:'present',label:'Présentation des tableaux',src:'événements'},{key:'entretien',label:'Entretien costumes',src:'auto'}];
-const EVTYPES=[{key:'repr',label:'Représentation'},{key:'gen',label:'Générale'},{key:'prege',label:'Prégénérale'},{key:'gepiano',label:'Générale piano'},{key:'mso',label:'MSO'},{key:'ital',label:'Italienne'},{key:'present',label:'Présentation des tableaux'},{key:'relache',label:'Relâche'}];
+const EVTYPES=[{key:'repr',label:'Représentation'},{key:'mise',label:'Mise'},{key:'gen',label:'Générale'},{key:'prege',label:'Prégénérale'},{key:'gepiano',label:'Générale piano'},{key:'mso',label:'MSO'},{key:'ital',label:'Italienne'},{key:'present',label:'Présentation des tableaux'},{key:'relache',label:'Relâche'}];
 const PATRON_ACTS=['dech','mont','demont','svclum','msp','entretien'];
 const DEF_PATRON={dech:[1,0,1,0,0],mont:[1,0,1,1,0],svclum:[1,0,0,0,0],msp:[1,0,1,1,0],ital:[0,0,1,0,0],mso:[0,0,1,1,0],gepiano:[0,0,0,1,1],prege:[0,0,0,1,1],gen:[0,0,0,1,1],repr:[0,0,0,1,1],demont:[1,0,1,1,0],mspstudio:[1,0,1,0,0],present:[0,0,1,0,0],entretien:[1,0,1,0,0]};
 const MAQ_H=8,STORE='oonm-budget-dt-v2',OLD='oonm-budget-dt-v1';
@@ -719,7 +719,8 @@ function genCalendar(plan){
  const days=[],counts={};const bump=t=>{counts[t]=(counts[t]||0)+1;};const ov=plan.overrides||{};
  for(let n=d0;n<=calEnd;n++){let type='';
   const evs=byDate[n];const show=evs&&evs.find(e=>e.type!=='relache');const relSc=evs&&evs.find(e=>e.type==='relache'&&e.scene!==false);
-  if(show)type=show.type;else if(relSc)type='relache';
+  const showR=evs&&(evs.find(e=>e.type==='repr')||show);
+  if(showR)type=showR.type;else if(relSc)type='relache';
   else if(n<=dechEnd)type='dech';else if(n<=montEnd)type='mont';else if(n<=mspEnd)type='msp';
   else if((plan.demont||0)>0&&n>lastRepr&&n<=demEnd)type='demont';else type='gap';
   const o=ov[dstr(n)];if(o)type=o;
@@ -729,9 +730,9 @@ function datesSet(){return dnum(state.plan.debut)!=null;}
 
 /* ============ moteur de calcul ============ */
 const PW=[4,2,4,2,3],PS2=[8,12,14,18,20],PE2=[12,14,18,20,23];
-const GENSET=new Set(['gepiano','prege','gen']),SHOWSET=new Set(['ital','mso','repr']),ENTTRIG=new Set(['gepiano','prege','gen','repr']);
+const GENSET=new Set(['gepiano','prege','gen']),SHOWSET=new Set(['ital','mso','repr','mise']),ENTTRIG=new Set(['gepiano','prege','gen','repr']);
 function plagesOf(a,b){if(b>23)b=23;const r=[];for(let i=0;i<5;i++)if(a<PE2[i]&&b>PS2[i])r.push(i);return r;}
-const effOf=(k,d)=>{const a=state.act[k];if(!a)return 0;return Math.max(0,(a.tot[d]||0)-(a.perm[d]||0));};
+const effOf=(k,d)=>{const a=state.act[k==='mise'?'repr':k];if(!a)return 0;return Math.max(0,(a.tot[d]||0)-(a.perm[d]||0));};
 const peLine=l=>(+l.salJ||0)*(+l.nbJ||0)+(+l.transport||0)+(+l.defJ||0)*(+l.nbJDef||0)+(+l.tarifNuit||0)*(+l.nbNuit||0);
 const prepLine=l=>(+l.interm||0)*(+l.hj||0)*(+l.jours||0)*(+l.tarif||0);
 function autresDetail(){
@@ -754,9 +755,9 @@ function computeEngine(){
  const union=n=>{const s=new Set();(byd[n]||[]).forEach(e=>{if(e.type!=='relache'&&e.deb!==''&&e.deb!=null)plagesOf(+e.deb,+e.fin).forEach(i=>s.add(i));});return[...s];};
  function addEff(srcKey,plist,chargeKey){const hh=hoursOf(plist);if(!hh)return;DK.forEach(d=>{const add=effOf(srcKey,d)*hh;if(!add)return;dept[d].hours+=add;dept[d].cost+=add*rate(d);actC[chargeKey]+=add*rate(d);});}
  function addMaq(srcKey,hours,chargeKey){const add=effOf(srcKey,'maq')*hours;if(!add)return;dept.maq.hours+=add;dept.maq.cost+=add*rate('maq');actC[chargeKey]+=add*rate('maq');}
- cal.days.forEach(day=>{const n=day.n,T=day.type,c=compOf(dstr(n),T,n),seen=new Set();
-  for(let i=0;i<5;i++){const A=c[i];if(!A)continue;addEff(A,[i],A);if(!GENSET.has(A))addMaq(A,PW[i],A);seen.add(A);}
-  seen.forEach(A=>{if(GENSET.has(A))addMaq(A,8,A);jm[A]=(jm[A]||0)+1;});
+ cal.days.forEach(day=>{const n=day.n,T=day.type,c=compOf(dstr(n),T,n),seen=new Set();const CK=A=>A==='mise'?'repr':A;
+  for(let i=0;i<5;i++){const A=c[i];if(!A)continue;addEff(A,[i],CK(A));if(!GENSET.has(A))addMaq(A,PW[i],CK(A));seen.add(A);}
+  const jmk=new Set();seen.forEach(A=>{if(GENSET.has(A))addMaq(A,8,CK(A));jmk.add(CK(A));});jmk.forEach(K=>{jm[K]=(jm[K]||0)+1;});
   if(ENTTRIG.has(typeOf(n-1))){const hrs=ENTTRIG.has(T)?PW[0]:hoursOf(pat('entretien'));const add=effOf('entretien','hab')*hrs;if(add){dept.hab.hours+=add;dept.hab.cost+=add*rate('hab');actC.entretien+=add*rate('hab');}entCount++;}
  });
  const sn=plan.studioNb||0,shj=plan.studioHj||8;let studio=0;
@@ -780,18 +781,18 @@ const JOURS_FR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi
 function frLong(n){const dt=new Date(n*864e5);return JOURS_FR[dt.getUTCDay()]+' '+String(dt.getUTCDate()).padStart(2,'0')+'/'+String(dt.getUTCMonth()+1).padStart(2,'0')+'/'+dt.getUTCFullYear();}
 const frDate=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`;};
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const labelOf=k=>{const a=ACTS.find(x=>x.key===k);if(a)return a.label;if(k==='relache')return'Relâche';if(k==='gap')return'—';return k;};
+const labelOf=k=>{const a=ACTS.find(x=>x.key===k);if(a)return a.label;if(k==='relache')return'Relâche';if(k==='mise')return'Mise';if(k==='gap')return'—';return k;};
 const cellDeriv=(ii,tt,pp)=>`<b>${ii||'·'}</b>`+((tt||pp)?`<span class="deriv">${tt}−${pp}</span>`:'');
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function frShort(n){const dt=new Date(n*864e5);return dt.getUTCDate()+' '+MOIS[dt.getUTCMonth()];}
-const TLCOL={dech:'#8a6d3b',mont:'#b2801f',svclum:'#c9a227',msp:'#1f3a5f',ital:'#2f7d55',mso:'#2f7d55',gepiano:'#7a4fb0',prege:'#7a4fb0',gen:'#7a4fb0',repr:'#b5541f',present:'#2f8f9f',demont:'#8a6d3b',relache:'#9aa7b6',mspstudio:'#1f3a5f'};
+const TLCOL={dech:'#8a6d3b',mont:'#b2801f',svclum:'#c9a227',msp:'#1f3a5f',ital:'#2f7d55',mso:'#2f7d55',gepiano:'#7a4fb0',prege:'#7a4fb0',gen:'#7a4fb0',repr:'#b5541f',mise:'#d98a4f',present:'#2f8f9f',demont:'#8a6d3b',relache:'#9aa7b6',mspstudio:'#1f3a5f'};
 const OVR_TYPES=[['','Auto'],['dech','Déchargement/Montage'],['mont','Montage'],['svclum','Service lumière'],['msp','MSP'],['demont','Démontage'],['relache','Relâche'],['gap','Rien / libre']];
 const DEPTCOL={mach:'#c06a2b',elec:'#c9a227',son:'#2f7d55',video:'#7a4fb0',acc:'#2f8f9f',hab:'#b5417a',maq:'#3b6fb0'};
-function headcount(type){const a=state.act[type];if(!a)return null;let tot=0,perm=0,int=0;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;tot+=t;perm+=Math.min(p,t);int+=Math.max(0,t-p);});return {tot,perm,int};}
+function headcount(type){const a=state.act[type==='mise'?'repr':type];if(!a)return null;let tot=0,perm=0,int=0;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;tot+=t;perm+=Math.min(p,t);int+=Math.max(0,t-p);});return {tot,perm,int};}
 const LUM_T=['msp','gepiano','prege','gen'],ENT_T=['gepiano','prege','gen','repr'];
 const PLAGES=[[8,12],[12,14],[14,18],[18,20],[20,23]];
 const SIMPLE_T=['dech','mont','demont','svclum','msp','gap','relache'];
-const SHORT={svclum:'Lumière',msp:'MSP',dech:'Déch.',mont:'Montage',demont:'Démont.',gepiano:'Gén. piano',prege:'Prégé.',gen:'Générale',repr:'Repr.',mso:'MSO',ital:'Ital.',present:'Présent.'};
+const SHORT={svclum:'Lumière',msp:'MSP',dech:'Déch.',mont:'Montage',demont:'Démont.',gepiano:'Gén. piano',prege:'Prégé.',gen:'Générale',repr:'Repr.',mise:'Mise',mso:'MSO',ital:'Ital.',present:'Présent.'};
 const PSEL=[['svclum','Service lumière'],['msp','MSP'],['present','Présentation des tableaux'],['dech','Déchargement/Montage'],['mont','Montage'],['demont','Démontage'],['rien','Rien']];
 function patPl(k){const p=(state.patron&&state.patron[k])||DEF_PATRON[k]||[0,0,0,0,0];const r=[];for(let i=0;i<5;i++)if(p[i])r.push(i);return r;}
 function isSimpleDay(T){return SIMPLE_T.includes(T);}
@@ -800,7 +801,7 @@ function autoComp(T,n){const c={};
  else if(T==='svclum')patPl('svclum').forEach(i=>c[i]='svclum');
  else if(T==='msp'){patPl('svclum').forEach(i=>c[i]='svclum');patPl('msp').filter(i=>i>=2).forEach(i=>c[i]='msp');}
  else if(GENSET.has(T)){patPl('svclum').forEach(i=>c[i]='svclum');evUnionIdx(n).forEach(i=>c[i]=T);}
- else if(SHOWSET.has(T))evUnionIdx(n).forEach(i=>c[i]=T);
+ else if(SHOWSET.has(T))(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>plagesOf(+e.deb,+e.fin).forEach(i=>c[i]=e.type));
  else if(T==='present'){evUnionIdx(n).forEach(i=>c[i]='present');const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)patPl('msp').filter(i=>i>=2).forEach(i=>c[i]='msp');}
  return c;}
 function compOf(iso,T,n){const c=autoComp(T,n);const ov=(state.plan.slotOv||{})[iso]||{};Object.keys(ov).forEach(k=>{const i=+k;if(ov[k]==='rien')delete c[i];else c[i]=ov[k];});return c;}
@@ -810,13 +811,13 @@ function evSlots(n,label,src){return (state.plan.events||[]).filter(e=>dnum(e.da
 function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.push({f:r.f,t:r.t,label,src}));
  if(isSimpleDay(T)){const c=compOf(dstr(n),T,n);for(let i=0;i<5;i++){const A=c[i];if(!A)continue;const[f,t]=PLAGES[i];const L=out[out.length-1];if(L&&L.src===A&&L.t===f)L.t=t;else out.push({f,t,label:labelOf(A),src:A});}}
  else if(GENSET.has(T)){add(mergeRanges(patPl('svclum')),'Service lumière','svclum');evSlots(n,labelOf(T),T).forEach(sl=>out.push(sl));}
- else if(SHOWSET.has(T))evSlots(n,labelOf(T),T).forEach(sl=>out.push(sl));
+ else if(SHOWSET.has(T))(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>out.push({f:+e.deb,t:+e.fin,label:labelOf(e.type),src:e.type}));
  else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
  out.sort((a,b)=>a.f-b.f);return out;}
 function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
 let calEdit=new Set();let evEdit=new Set();
 function calLineText(type,n,prevType){let slots=daySlots(type,n);if(ENT_T.includes(prevType)){const rg=ENT_T.includes(type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}slots.sort((a,b)=>a.f-b.f);return slots.length?slotsText(slots):labelOf(type);}
-function ovChips(srcKey){const a=state.act[srcKey]||{tot:{},perm:{}};return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>{const t=a.tot[d.key]||0,p=Math.min(a.perm[d.key]||0,t),i=effOf(srcKey,d.key);return `<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <span class="tp">${t}/${p}/</span><b>${i}</b></span>`;}).join('');}
+function ovChips(srcKey){const a=state.act[srcKey==='mise'?'repr':srcKey]||{tot:{},perm:{}};return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>{const t=a.tot[d.key]||0,p=Math.min(a.perm[d.key]||0,t),i=effOf(srcKey,d.key);return `<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <span class="tp">${t}/${p}/</span><b>${i}</b></span>`;}).join('');}
 function tlItem(type,s,e,days,forceLabel){const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
  const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));let body='';
  if(type==='relache'){}
@@ -876,7 +877,7 @@ function buildTimeline(){const el=document.getElementById('timeline');if(!el)ret
 
 /* ===== Heures supplémentaires & récupération (équipe spectacle) ===== */
 const HSUP_DK=['mach','elec','son','acc','hab'];
-const COUNTED_HSUP=new Set(['dech','mont','demont','gepiano','prege','gen','mso','repr']);
+const COUNTED_HSUP=new Set(['dech','mont','demont','gepiano','prege','gen','mso','repr','mise']);
 const HSUP_SPEC='repr',HSUP_SEUIL=40;
 function isoWeekStart(n){const dow=(new Date(n*864e5).getUTCDay()+6)%7;return n-dow;}
 function hsupCompute(){
@@ -1347,7 +1348,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v59';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v60';})();
 </script>
 </body>
 </html>
