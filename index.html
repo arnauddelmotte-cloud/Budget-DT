@@ -771,8 +771,10 @@ function computeEngine(){
  const REAL=(state.hcount==='reel'),EVSET=new Set([...SHOWSET,...GENSET,'mise_mso']);
  const evServices=n=>{const evs=(plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null&&EVSET.has(e.type)).map(e=>({k:e.type==='mise'?miseKeyFor(n):e.type,s:+e.deb,f:+e.fin})).sort((a,b)=>a.s-b.s);const svc=[];evs.forEach(e=>{const L=svc[svc.length-1];if(L&&L.k===e.k&&e.s<=L.f){L.f=Math.max(L.f,e.f);}else svc.push({k:e.k,s:e.s,f:e.f});});return svc.map(x=>({k:x.k,hours:Math.max(4,x.f-x.s)}));};
  cal.days.forEach(day=>{const n=day.n,T=day.type,c=compOf(dstr(n),T,n),seen=new Set();const CK=A=>(A==='mise'||A==='mise_mso')?'repr':A;
-  for(let i=0;i<5;i++){const A=c[i];if(!A)continue;if(!(REAL&&EVSET.has(A)))addEff(A,[i],CK(A));if(!GENSET.has(A))addMaq(A,PW[i],CK(A));seen.add(A);}
-  const jmk=new Set();seen.forEach(A=>{if(GENSET.has(A))addMaq(A,8,CK(A));jmk.add(CK(A));});jmk.forEach(K=>{jm[K]=(jm[K]||0)+1;});
+  for(let i=0;i<5;i++){const A=c[i];if(!A)continue;if(!(REAL&&EVSET.has(A)))addEff(A,[i],CK(A));seen.add(A);}
+  const jmk=new Set();seen.forEach(A=>jmk.add(CK(A)));jmk.forEach(K=>{jm[K]=(jm[K]||0)+1;});
+  let mqN=0,mqK=null;seen.forEach(A=>{const m=effOf(A,'maq');if(m>mqN){mqN=m;mqK=A;}});
+  if(mqN>0){const bk=CK(effOf(T,'maq')>0?T:mqK);dept.maq.hours+=mqN*8;dept.maq.cost+=mqN*8*rate('maq');actC[bk]+=mqN*8*rate('maq');}
   if(REAL)evServices(n).forEach(svc=>{const bh=svc.hours;DK.forEach(d=>{const ad2=effOf(svc.k,d)*bh;if(!ad2)return;dept[d].hours+=ad2;dept[d].cost+=ad2*rate(d);actC[CK(svc.k)]+=ad2*rate(d);});});
   if(ENTTRIG.has(typeOf(n-1))){const hrs=ENTTRIG.has(T)?PW[0]:hoursOf(pat('entretien'));const add=effOf('entretien','hab')*hrs;if(add){dept.hab.hours+=add;dept.hab.cost+=add*rate('hab');actC.entretien+=add*rate('hab');}entCount++;}
  });
@@ -1371,7 +1373,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v67';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v68';})();
 </script>
 </body>
 </html>
