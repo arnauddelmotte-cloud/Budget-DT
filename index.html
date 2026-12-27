@@ -108,6 +108,7 @@ table.ptab th,table.ptab td{padding:7px 8px;border-bottom:1px solid var(--line);
 table.ptab th:first-child,table.ptab td:first-child{text-align:left}
 table.ptab thead th{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
 table.ptab input[type=checkbox]{width:22px;height:22px;accent-color:var(--primary)}
+table.ptab td.pcell{text-align:center;font-size:15px;color:transparent}table.ptab td.pcell.on{color:var(--primary);font-weight:700}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .post{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .post label{font-size:13px}.post .ei{display:flex;align-items:center;gap:4px}
@@ -354,6 +355,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
           <tbody id="ptab-body"></tbody>
         </table>
       </div>
+      <button class="minibtn" id="pat-edit" type="button">Modifier le patron</button>
       <p class="note">Ces plages pilotent les phases hors spectacle (déchargement, montage, démontage, service lumière, MSP, entretien). Pour les italiennes, MSO, générales et représentations, les plages sont déduites des horaires saisis dans les événements.</p>
     </div>
   </section>
@@ -824,7 +826,7 @@ function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.
  else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
  out.sort((a,b)=>a.f-b.f);return out;}
 function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
-let calEdit=new Set();let evEdit=new Set();
+let calEdit=new Set();let evEdit=new Set();let patEdit=false;
 function calLineText(type,n,prevType){let slots=daySlots(type,n);if(ENT_T.includes(prevType)){const rg=ENT_T.includes(type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}slots.sort((a,b)=>a.f-b.f);return slots.length?slotsText(slots):labelOf(type);}
 function ovChips(srcKey){const a=state.act[srcKey==='mise'?'repr':srcKey]||{tot:{},perm:{}};return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>{const t=a.tot[d.key]||0,p=Math.min(a.perm[d.key]||0,t),i=effOf(srcKey,d.key);return `<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <span class="tp">${t}/${p}/</span><b>${i}</b></span>`;}).join('');}
 function tlItem(type,s,e,days,forceLabel){const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
@@ -932,9 +934,10 @@ function buildBody(){const mode=store.settings.matMode;document.getElementById('
  c+=`<td><span class="jrbadge" id="jrs-${a.key}">0</span></td><td class="cost" id="rowcost-${a.key}">—</td>`;
  return `<tr data-row="${a.key}">${c}</tr>`;}).join('');}
 function buildPerm0(){document.getElementById('perm0').innerHTML=DEPTS.map(d=>`<div class="pc"><label for="pm-${d.key}">${d.short}</label><input id="pm-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-perm0="${d.key}" value="${state.permanents[d.key]||''}"></div>`).join('');}
-function buildPatron(){document.getElementById('ptab-body').innerHTML=PATRON_ACTS.map(k=>{const p=state.patron[k]||DEF_PATRON[k];const a=ACTS.find(x=>x.key===k);
- let tds='';for(let i=0;i<5;i++)tds+=`<td><input type="checkbox" data-pat="${k}" data-pl="${i}"${p[i]?' checked':''} aria-label="${a.label} plage ${i+1}"></td>`;
- return `<tr><td>${a.label}</td>${tds}</tr>`;}).join('');}
+function buildPatron(){const ed=patEdit;document.getElementById('ptab-body').innerHTML=PATRON_ACTS.map(k=>{const p=state.patron[k]||DEF_PATRON[k];const a=ACTS.find(x=>x.key===k);
+ let tds='';for(let i=0;i<5;i++)tds+=ed?`<td><input type="checkbox" data-pat="${k}" data-pl="${i}"${p[i]?' checked':''} aria-label="${a.label} plage ${i+1}"></td>`:`<td class="pcell${p[i]?' on':''}">${p[i]?'✓':''}</td>`;
+ return `<tr><td>${a.label}</td>${tds}</tr>`;}).join('');
+ const b=document.getElementById('pat-edit');if(b){b.textContent=ed?'✓ Valider':'Modifier le patron';b.classList.toggle('calvalid',ed);}}
 function buildMaq(){const m=state.maq||defMaq();['fenCho','fenSol','taux','hpj'].forEach(k=>{const el=document.getElementById('mq-'+k);if(el)el.value=m[k];});
  document.getElementById('maq-cats-body').innerHTML=(m.cats||[]).map((c,i)=>`<tr>
   <td><input class="lbl" type="text" data-mc="${i}" data-f="label" value="${esc(c.label)}"></td>
@@ -1072,7 +1075,7 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const smf=document.getElementById('sm-frais');if(smf)smf.textContent=eur.format(r.ad.frais);
  buildStudioTable();buildTimeline();updateProd();
  persist();}
-function renderAll(){calEdit.clear();evEdit.clear();buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();renderDocs();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();syncHcount();updateCurrentOption();refresh();}
+function renderAll(){calEdit.clear();evEdit.clear();patEdit=false;buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();renderDocs();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();syncHcount();updateCurrentOption();refresh();}
 
 /* ============ saisies ============ */
 document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.dept)return;const f=t.dataset.fld;const v=Math.max(0,parseFloat(t.value)||0);
@@ -1091,6 +1094,7 @@ document.getElementById('t-prodlines').addEventListener('click',e=>{const b=e.ta
 document.getElementById('prodline-add').addEventListener('click',()=>{state.prod.lines.push({desig:'',cat:'decors',montant:0});buildProd();refresh();});
 document.getElementById('perm0').addEventListener('input',e=>{const t=e.target;if(!t.dataset.perm0)return;state.permanents[t.dataset.perm0]=Math.max(0,parseFloat(t.value)||0);persist();});
 document.getElementById('ptab').addEventListener('change',e=>{const t=e.target;if(t.dataset.pat==null)return;state.patron[t.dataset.pat][+t.dataset.pl]=t.checked?1:0;refresh();});
+document.getElementById('pat-edit').addEventListener('click',()=>{patEdit=!patEdit;buildPatron();if(!patEdit){refresh();persist();}});
 document.getElementById('au-regie').addEventListener('input',e=>{state.regie=Math.max(0,parseFloat(e.target.value)||0);refresh();});
 document.getElementById('tarif-grid').addEventListener('input',e=>{const t=e.target;if(!t.dataset.rate)return;state.rates[t.dataset.rate]=Math.max(0,parseFloat(t.value)||0);refresh();});
 document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
@@ -1360,7 +1364,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v63';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v64';})();
 </script>
 </body>
 </html>
