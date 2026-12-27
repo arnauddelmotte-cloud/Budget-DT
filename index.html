@@ -638,7 +638,7 @@ const LUM_T=['msp','gepiano','prege','gen'],ENT_T=['gepiano','prege','gen','repr
 const PLAGES=[[8,12],[12,14],[14,18],[18,20],[20,23]];
 const SIMPLE_T=['dech','mont','demont','svclum','msp','gap','relache'];
 const SHORT={svclum:'Lumière',msp:'MSP',dech:'Déch.',mont:'Montage',demont:'Démont.',gepiano:'Gén. piano',prege:'Prégé.',gen:'Générale',repr:'Repr.',mso:'MSO',ital:'Ital.',present:'Présent.'};
-const PSEL=[['svclum','Service lumière'],['msp','MSP'],['dech','Déchargement'],['mont','Montage'],['demont','Démontage'],['rien','Rien']];
+const PSEL=[['svclum','Service lumière'],['msp','MSP'],['present','Présentation des tableaux'],['dech','Déchargement'],['mont','Montage'],['demont','Démontage'],['rien','Rien']];
 function patPl(k){const p=(state.patron&&state.patron[k])||DEF_PATRON[k]||[0,0,0,0,0];const r=[];for(let i=0;i<5;i++)if(p[i])r.push(i);return r;}
 function isSimpleDay(T){return SIMPLE_T.includes(T);}
 function autoComp(T,n){const c={};
@@ -1072,7 +1072,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v36';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v37';})();
 </script>
 </body>
 </html>
