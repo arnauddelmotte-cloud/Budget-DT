@@ -204,6 +204,7 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .tl{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .tl-col{flex:1 1 300px;min-width:250px}
 .tl-col h3{font-family:var(--fdisp);font-size:13px;color:var(--accent);margin:0 0 10px;text-transform:uppercase;letter-spacing:.07em}
+.tl-track{margin-bottom:14px}.tl-track h3{font-family:var(--fdisp);font-size:13px;color:var(--accent);margin:0 0 8px;text-transform:uppercase;letter-spacing:.07em}
 .tl-studio h3{color:var(--primary)}
 .tl-item{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:var(--surface);box-shadow:0 1px 3px rgba(20,30,50,.05)}
 .tl-date{font-size:12px;color:var(--muted)}
@@ -875,9 +876,10 @@ function buildTimeline(){const el=document.getElementById('timeline');if(!el)ret
  if(!datesSet()){el.innerHTML='<p class="note">Renseignez la date de début (onglet Planning) pour générer la frise.</p>';return;}
  const per=tlPeriods(),sp=studioPlan();
  if((store.settings.friseMode||'v')==='h'){
-  let cards=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
-  cards+=studioCards();
-  el.innerHTML=tlLegend()+`<div class="tlrow">${cards}</div>`;return;}
+  const cards=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
+  let html=tlLegend()+`<div class="tl-track"><h3>Plateau / Scène</h3><div class="tlrow">${cards}</div></div>`;
+  if(sp){const hdr='Studio ∥ <span style="font-weight:400;color:var(--muted);font-size:12px">('+frShort(sp.start)+' – '+frShort(sp.end)+')</span>';html+=`<div class="tl-track"><h3>${hdr}</h3><div class="tlrow">${studioCards()}</div></div>`;}
+  el.innerHTML=html;return;}
  const plateau=per.length?per.map(p=>tlItem(p.type,p.startN,p.endN,p.days)).join(''):'<p class="note">Aucune période.</p>';
  let studioCol='';
  if(sp){const hdr='Studio ∥ <span style="font-weight:400;color:var(--muted);font-size:12px">('+frShort(sp.start)+' – '+frShort(sp.end)+')</span>';studioCol=`<div class="tl-col tl-studio"><h3>${hdr}</h3>${studioCards()}</div>`;}
@@ -1357,7 +1359,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v61';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v62';})();
 </script>
 </body>
 </html>
