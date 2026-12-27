@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ebe5da;--surface:#f6f1e8;--surface-2:#efe8dc;--ink:#27262a;--muted:#6f6a63;--line:#ddd4c6;--primary:#403f44;--accent:#9e7a53;--accent-soft:#ebe0d3;--good:#4a7a54;--warn:#b1472f;--on-primary:#ffffff;--radius:12px;--fdisp:"Fraunces",Georgia,serif;--fbody:"IBM Plex Sans",system-ui,sans-serif;}
+:root{--bg:#d9cfbd;--surface:#e9e3d5;--surface-2:#e2dbc9;--ink:#2a2926;--muted:#6d675c;--line:#ccc0ab;--primary:#403f44;--accent:#9e7a53;--accent-soft:#e3d8c6;--good:#4a7a54;--warn:#b1472f;--on-primary:#ffffff;--radius:12px;--fdisp:"Fraunces",Georgia,serif;--fbody:"IBM Plex Sans",system-ui,sans-serif;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#201f1c;--surface:#2a2824;--surface-2:#322f29;--ink:#e9e3da;--muted:#9c948a;--line:#38342d;--primary:#b8926a;--accent:#b8926a;--accent-soft:#322b22;--good:#5fb67d;--warn:#dd7a4d;--on-primary:#201e19;color-scheme:dark;}}
 :root[data-theme="dark"]{--bg:#201f1c;--surface:#2a2824;--surface-2:#322f29;--ink:#e9e3da;--muted:#9c948a;--line:#38342d;--primary:#b8926a;--accent:#b8926a;--accent-soft:#322b22;--good:#5fb67d;--warn:#dd7a4d;--on-primary:#201e19;color-scheme:dark;}
 *{box-sizing:border-box}html,body{margin:0}
@@ -1078,7 +1078,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v41';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v42';})();
 </script>
 </body>
 </html>
