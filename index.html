@@ -182,6 +182,7 @@ button.btn.ghost{background:transparent;color:var(--primary);border-color:var(--
 .tl-depts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .dchip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .dchip b{color:var(--primary);font-weight:600}
+.dchip .tp{color:var(--muted);font-style:italic;font-weight:400}
 .ddot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .tl-sum{font-size:11.5px;color:var(--muted);margin-top:4px}
 .tl-item.relache{opacity:.55}
@@ -662,7 +663,7 @@ function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.
 function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
 let calEdit=new Set();
 function calLineText(type,n,prevType){let slots=daySlots(type,n);if(ENT_T.includes(prevType)){const rg=ENT_T.includes(type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}slots.sort((a,b)=>a.f-b.f);return slots.length?slotsText(slots):labelOf(type);}
-function ovChips(srcKey){return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>`<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <b>${effOf(srcKey,d.key)}</b></span>`).join('');}
+function ovChips(srcKey){const a=state.act[srcKey]||{tot:{},perm:{}};return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>{const t=a.tot[d.key]||0,p=Math.min(a.perm[d.key]||0,t),i=effOf(srcKey,d.key);return `<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <span class="tp">${t}/${p}/</span><b>${i}</b></span>`;}).join('');}
 function tlItem(type,s,e,days,forceLabel){const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
  const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));let body='';
  if(type==='relache'){}
@@ -1072,7 +1073,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v39';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v40';})();
 </script>
 </body>
 </html>
