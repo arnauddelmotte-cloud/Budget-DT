@@ -23,6 +23,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fbody);font-variant
 <body>
 <style>
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px 72px}
+.stickwrap{max-width:1060px;margin:0 auto;padding:0 16px}
 header.bar{background:var(--surface)}
 .bar-in{max-width:1060px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between}
 .brand{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -31,7 +32,7 @@ header.bar{background:var(--surface)}
 .total-chip{text-align:right}.total-chip .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .total-chip .val{font-family:var(--fbody);font-weight:500;font-size:26px;color:var(--primary);line-height:1;font-variant-numeric:tabular-nums}
 .total-chip .sub{font-size:12px;color:var(--muted);margin-top:3px}.total-chip .sub b{color:var(--accent);font-weight:600}
-.projbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.projbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 .projbar .pl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .projbar select{font:inherit;font-size:15px;font-weight:600;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:42px;max-width:min(52vw,320px)}
 .projbar .sp{flex:1}
@@ -55,7 +56,7 @@ table.ev .evtimes .minibtn{padding:6px 10px}
 .minibtn{font:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .minibtn:active{transform:translateY(1px)}.minibtn.danger{color:var(--warn)}
 .minibtn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.meta{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 10px}
 .field{display:flex;flex-direction:column;gap:4px}.field.prod{flex:1 1 240px}
 .field label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .field input{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:42px}
@@ -253,9 +254,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <button class="tab" type="button" data-tab="regles" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18v16H5.5A1.5 1.5 0 0 0 4 21.5z"/><path d="M8 8h7M8 11h7"/></svg>Règles</button>
   <button class="tab" type="button" data-tab="docs" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Docs</button>
 </div></nav>
-</div>
-
-<div class="wrap">
+<div class="stickwrap">
   <div class="projbar">
     <span class="pl">Projet</span>
     <select id="projSelect" aria-label="Projet en cours"></select>
@@ -263,15 +262,21 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <button class="minibtn" id="projDup" type="button">Dupliquer</button>
     <button class="minibtn danger" id="projDel" type="button">Supprimer</button>
     <span class="sp"></span>
+    <span class="pl">Décompte interm.</span>
+    <span class="seg" id="hcountSeg"><button type="button" data-hc="plages">Plages</button><button type="button" data-hc="reel">Heures réelles</button></span>
+    <span class="sp"></span>
     <button class="minibtn" id="projShare" type="button">Partager (lecture seule)</button>
     <button class="minibtn" id="projExport" type="button">Sauvegarde .json</button>
     <button class="minibtn" id="projImport" type="button">Importer</button>
     <input id="fileInput" type="file" accept="application/json,.json" hidden>
   </div>
-
   <div class="meta">
     <div class="field prod"><label for="prod">Titre de l'ouvrage (= nom du projet)</label><input id="prod" type="text" placeholder="ex. Lucie de Lammermoor" autocomplete="off"></div>
   </div>
+</div>
+</div>
+
+<div class="wrap">
 
   <div class="panel on" data-panel="planning">
   <section>
@@ -292,10 +297,6 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
       </div>
       <button class="minibtn addbtn" id="ev-add" type="button">+ Ajouter un événement</button>
       <button class="minibtn" id="ev-sort" type="button">↑ Rafraîchir (ordre chronologique)</button>
-      <div class="sec-h" style="margin-top:18px"><h2 style="font-size:15px">Décompte des intermittents</h2>
-        <span class="seg" id="hcountSeg"><button type="button" data-hc="plages">Plages (services)</button><button type="button" data-hc="reel">Heures réelles</button></span>
-      </div>
-      <p class="note" id="hcount-note"></p>
     </div>
     <details class="block" id="cal-block">
       <summary>Calendrier généré <span id="cal-count" style="color:var(--muted);font-weight:400"></span></summary>
@@ -871,7 +872,7 @@ function friseSvg(){const cal=genCalendar(state.plan);if(!cal.days.length)return
    else if(b.n!=null)body+=`<text x="${x+w/2}" y="${y-3}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${b.n}</text>`;});});
  return `<svg width="100%" viewBox="0 0 680 ${H}" role="img" style="min-width:600px">${ticks}${body}</svg>`;}
 function syncFriseSeg(){document.querySelectorAll('#friseSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fm===(store.settings.friseMode||'v'))?'true':'false'));}
-function syncHcount(){const hc=(state.hcount==='reel')?'reel':'plages';document.querySelectorAll('#hcountSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.hc===hc)?'true':'false'));const n=document.getElementById('hcount-note');if(n)n.innerHTML=hc==='reel'?'Intermittents comptés aux <b>heures réellement planifiées</b>, avec un <b>minimum de 4 h par service</b> (au-delà, à l\'heure réelle) ; les mises et services contigus d\'une même équipe sont fusionnés. Les permanents restent comptés à la plage.':'Intermittents comptés comme les permanents, <b>à la plage</b> (un service occupe la plage entière). Cohérent avec le modèle Excel validé — <span style="color:var(--muted)">mode par défaut.</span>';}
+function syncHcount(){const hc=(state.hcount==='reel')?'reel':'plages';document.querySelectorAll('#hcountSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.hc===hc)?'true':'false'));const seg=document.getElementById('hcountSeg');if(seg)seg.title=hc==='reel'?'Intermittents comptés aux heures réellement planifiées, minimum 4 h par service (au-delà, à l\'heure réelle) ; mises et services contigus d\'une même équipe fusionnés. Les permanents restent comptés à la plage.':'Intermittents comptés comme les permanents, à la plage (un service occupe la plage entière). Cohérent avec le modèle Excel validé — mode par défaut.';const n=document.getElementById('hcount-note');if(n)n.textContent='';}
 function buildTimeline(){const el=document.getElementById('timeline');if(!el)return;syncFriseSeg();
  if(!datesSet()){el.innerHTML='<p class="note">Renseignez la date de début (onglet Planning) pour générer la frise.</p>';return;}
  const per=tlPeriods(),sp=studioPlan();
@@ -1359,7 +1360,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v62';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v63';})();
 </script>
 </body>
 </html>
