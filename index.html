@@ -473,7 +473,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 /* ============ constantes ============ */
 const DEPTS=[{key:'mach',label:'Machinerie',short:'Mach',rate:23,unit:'€/h'},{key:'elec',label:'Électriciens',short:'Élec',rate:23,unit:'€/h'},{key:'son',label:'Son',short:'Son',rate:23,unit:'€/h'},{key:'video',label:'Vidéo',short:'Vidéo',rate:320,unit:'€/j',forfaitJour:true},{key:'acc',label:'Accessoires',short:'Acc',rate:23,unit:'€/h'},{key:'hab',label:'Habillage',short:'Hab',rate:23,unit:'€/h'},{key:'maq',label:'Maq/Coiff',short:'Maq',rate:27,unit:'€/h',forfait8:true}];
 const ACTS=[
- {key:'dech',label:'Déchargement',src:'planning'},{key:'mont',label:'Montage',src:'planning'},
+ {key:'dech',label:'Déchargement/Montage',src:'planning'},{key:'mont',label:'Montage',src:'planning'},
  {key:'svclum',label:'Service lumière',src:'auto'},{key:'msp',label:'MSP',src:'planning'},
  {key:'ital',label:'Italienne',src:'événements'},{key:'mso',label:'MSO',src:'événements'},
  {key:'gepiano',label:'Générale piano',src:'événements'},{key:'prege',label:'Prégénérale',src:'événements'},
@@ -634,14 +634,14 @@ const cellDeriv=(ii,tt,pp)=>`<b>${ii||'·'}</b>`+((tt||pp)?`<span class="deriv">
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function frShort(n){const dt=new Date(n*864e5);return dt.getUTCDate()+' '+MOIS[dt.getUTCMonth()];}
 const TLCOL={dech:'#8a6d3b',mont:'#b2801f',svclum:'#c9a227',msp:'#1f3a5f',ital:'#2f7d55',mso:'#2f7d55',gepiano:'#7a4fb0',prege:'#7a4fb0',gen:'#7a4fb0',repr:'#b5541f',present:'#2f8f9f',demont:'#8a6d3b',relache:'#9aa7b6',mspstudio:'#1f3a5f'};
-const OVR_TYPES=[['','Auto'],['dech','Déchargement'],['mont','Montage'],['svclum','Service lumière'],['msp','MSP'],['demont','Démontage'],['relache','Relâche'],['gap','Rien / libre']];
+const OVR_TYPES=[['','Auto'],['dech','Déchargement/Montage'],['mont','Montage'],['svclum','Service lumière'],['msp','MSP'],['demont','Démontage'],['relache','Relâche'],['gap','Rien / libre']];
 const DEPTCOL={mach:'#c06a2b',elec:'#c9a227',son:'#2f7d55',video:'#7a4fb0',acc:'#2f8f9f',hab:'#b5417a',maq:'#3b6fb0'};
 function headcount(type){const a=state.act[type];if(!a)return null;let tot=0,perm=0,int=0;DEPTS.forEach(d=>{const t=a.tot[d.key]||0,p=a.perm[d.key]||0;tot+=t;perm+=Math.min(p,t);int+=Math.max(0,t-p);});return {tot,perm,int};}
 const LUM_T=['msp','gepiano','prege','gen'],ENT_T=['gepiano','prege','gen','repr'];
 const PLAGES=[[8,12],[12,14],[14,18],[18,20],[20,23]];
 const SIMPLE_T=['dech','mont','demont','svclum','msp','gap','relache'];
 const SHORT={svclum:'Lumière',msp:'MSP',dech:'Déch.',mont:'Montage',demont:'Démont.',gepiano:'Gén. piano',prege:'Prégé.',gen:'Générale',repr:'Repr.',mso:'MSO',ital:'Ital.',present:'Présent.'};
-const PSEL=[['svclum','Service lumière'],['msp','MSP'],['present','Présentation des tableaux'],['dech','Déchargement'],['mont','Montage'],['demont','Démontage'],['rien','Rien']];
+const PSEL=[['svclum','Service lumière'],['msp','MSP'],['present','Présentation des tableaux'],['dech','Déchargement/Montage'],['mont','Montage'],['demont','Démontage'],['rien','Rien']];
 function patPl(k){const p=(state.patron&&state.patron[k])||DEF_PATRON[k]||[0,0,0,0,0];const r=[];for(let i=0;i<5;i++)if(p[i])r.push(i);return r;}
 function isSimpleDay(T){return SIMPLE_T.includes(T);}
 function autoComp(T,n){const c={};
@@ -1078,7 +1078,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v42';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v43';})();
 </script>
 </body>
 </html>
