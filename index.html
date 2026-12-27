@@ -49,6 +49,7 @@ body.viewonly input,body.viewonly select,body.viewonly textarea{background:var(-
 .relscope{white-space:nowrap}
 .reltog{font:inherit;font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;margin-right:6px}
 .reltog.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.evtimes{white-space:nowrap}.evtimes .evt{display:inline-block;min-width:78px;color:var(--ink);font-size:14px}.evtimes input{width:60px;margin-right:5px}
 .minibtn{font:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .minibtn:active{transform:translateY(1px)}.minibtn.danger{color:var(--warn)}
 .minibtn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -811,7 +812,7 @@ function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.
  else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
  out.sort((a,b)=>a.f-b.f);return out;}
 function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
-let calEdit=new Set();
+let calEdit=new Set();let evEdit=new Set();
 function calLineText(type,n,prevType){let slots=daySlots(type,n);if(ENT_T.includes(prevType)){const rg=ENT_T.includes(type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}slots.sort((a,b)=>a.f-b.f);return slots.length?slotsText(slots):labelOf(type);}
 function ovChips(srcKey){const a=state.act[srcKey]||{tot:{},perm:{}};return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>{const t=a.tot[d.key]||0,p=Math.min(a.perm[d.key]||0,t),i=effOf(srcKey,d.key);return `<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <span class="tp">${t}/${p}/</span><b>${i}</b></span>`;}).join('');}
 function tlItem(type,s,e,days,forceLabel){const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
@@ -988,11 +989,18 @@ function updateProd(){const r=prodRecap();const eccls=v=>v>0?'ec-pos':v<0?'ec-ne
   let rows=vis.map(x=>`<tr><td>${x.l}</td><td class="n">${eur.format(x.budget)}</td><td class="n">${eur.format(x.realise)}</td><td class="n ${eccls(x.ecart)}">${eur.format(x.ecart)}</td></tr>`).join('');
   rows+=`<tr class="grand"><td>Total Nouvelle Production</td><td class="n">${eur.format(r.budgetTot)}</td><td class="n">${eur.format(r.realiseTot)}</td><td class="n ${eccls(r.ecartTot)}">${eur.format(r.ecartTot)}</td></tr>`;prb.innerHTML=rows;}}
 function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
+function evHH(v){if(v===''||v==null)return '';const n=+v;return Number.isInteger(n)?n+'h':Math.floor(n)+'h'+String(Math.round((n%1)*60)).padStart(2,'0');}
 function buildEvents(){(state.plan.events||[]).forEach(e=>{if(e.type==='relache'&&!e._touched)relDefault(e);});
  document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>{
- const mid=(e.type==='relache')
-  ? `<td colspan="2" class="relscope"><button type="button" class="reltog${e.scene!==false?' on':''}" data-ev="${i}" data-relf="scene" aria-pressed="${e.scene!==false}">Scène</button><button type="button" class="reltog${e.studio!==false?' on':''}" data-ev="${i}" data-relf="studio" aria-pressed="${e.studio!==false}">Studio</button></td>`
-  : `<td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="—"></td><td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="—"></td>`;
+ let mid;
+ if(e.type==='relache'){
+  mid=`<td colspan="2" class="relscope"><button type="button" class="reltog${e.scene!==false?' on':''}" data-ev="${i}" data-relf="scene" aria-pressed="${e.scene!==false}">Scène</button><button type="button" class="reltog${e.studio!==false?' on':''}" data-ev="${i}" data-relf="studio" aria-pressed="${e.studio!==false}">Studio</button></td>`;
+ }else if(evEdit.has(i)){
+  mid=`<td colspan="2" class="evtimes"><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="déb."><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="fin"><button class="minibtn calvalid" type="button" data-evval="${i}">Valider</button></td>`;
+ }else{
+  const has=(e.deb!==''&&e.deb!=null&&e.fin!==''&&e.fin!=null);
+  mid=`<td colspan="2" class="evtimes"><span class="evt">${has?evHH(e.deb)+' – '+evHH(e.fin):'—'}</span><button class="minibtn calmod" type="button" data-evmod="${i}">Modifier</button></td>`;
+ }
  return `<tr><td class="tcol"><select data-ev="${i}" data-f="type">${EVTYPES.map(t=>`<option value="${t.key}"${t.key===e.type?' selected':''}>${t.label}</option>`).join('')}</select></td><td><input type="date" data-ev="${i}" data-f="date" value="${e.date||''}"></td>${mid}<td><button class="table-rm" type="button" data-rm="${i}" aria-label="Supprimer">×</button></td></tr>`;
 }).join('');}
 function buildExportSel(){const ex=store.settings.exportSel;document.getElementById('expsel').innerHTML=EXPORTS.map(e=>`<label class="chk${ex[e[0]]?' on':''}"><input type="checkbox" data-exp="${e[0]}"${ex[e[0]]?' checked':''}>${e[1]}</label>`).join('');}
@@ -1050,7 +1058,7 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const smf=document.getElementById('sm-frais');if(smf)smf.textContent=eur.format(r.ad.frais);
  buildStudioTable();buildTimeline();updateProd();
  persist();}
-function renderAll(){calEdit.clear();buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();renderDocs();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();updateCurrentOption();refresh();}
+function renderAll(){calEdit.clear();evEdit.clear();buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();renderDocs();buildTarifs();buildEvents();buildExportSel();syncPlan();syncMatSeg();updateCurrentOption();refresh();}
 
 /* ============ saisies ============ */
 document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.dept)return;const f=t.dataset.fld;const v=Math.max(0,parseFloat(t.value)||0);
@@ -1110,6 +1118,8 @@ document.getElementById('ev-body').addEventListener('change',e=>{const t=e.targe
  if(t.dataset.f==='type'){ev.type=t.value;if(ev.type==='relache')relDefault(ev);buildEvents();refresh();}});
 document.getElementById('ev-body').addEventListener('click',e=>{const tog=e.target.closest('[data-relf]');
  if(tog){const i=+tog.dataset.ev,ev=state.plan.events[i];if(!ev)return;const f=tog.dataset.relf,cur=ev[f]!==false;ev[f]=!cur;ev._touched=true;tog.classList.toggle('on',!cur);tog.setAttribute('aria-pressed',String(!cur));buildTimeline();refresh();persist();return;}
+ const mod=e.target.closest('[data-evmod]');if(mod){evEdit.add(+mod.dataset.evmod);buildEvents();return;}
+ const val=e.target.closest('[data-evval]');if(val){evEdit.delete(+val.dataset.evval);buildEvents();refresh();persist();return;}
  const rm=e.target.closest('[data-rm]');if(rm){state.plan.events.splice(+rm.dataset.rm,1);buildEvents();refresh();}});
 document.getElementById('ev-add').addEventListener('click',()=>{state.plan.events.push({type:'repr',date:'',deb:'',fin:''});buildEvents();refresh();});
 document.getElementById('ev-sort').addEventListener('click',()=>{state.plan.events.sort((a,b)=>{const na=dnum(a.date),nb=dnum(b.date);if(na==null&&nb==null)return 0;if(na==null)return 1;if(nb==null)return -1;if(na!==nb)return na-nb;const da=(a.deb===''||a.deb==null)?99:+a.deb,db=(b.deb===''||b.deb==null)?99:+b.deb;return da-db;});buildEvents();refresh();persist();});
@@ -1335,7 +1345,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v57';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v58';})();
 </script>
 </body>
 </html>
