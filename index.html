@@ -874,8 +874,9 @@ function buildMaq(){const m=state.maq||defMaq();['fenCho','fenSol','taux','hpj']
   <td><input inputmode="numeric" type="number" min="0" data-mc="${i}" data-f="duree" value="${c.duree||0}"></td>
   <td class="tot">${num.format((+c.nb||0)*(+c.duree||0))}</td>
   <td><button class="table-rm" type="button" data-mcrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');
- const r=computeMaq();
- document.getElementById('maq-syn').innerHTML=
+ renderMaqSyn();}
+function renderMaqSyn(){const r=computeMaq();const el=document.getElementById('maq-syn');if(!el)return;
+ el.innerHTML=
   `<div class="maqcell"><div class="k">Min. choristes</div><div class="v">${num.format(r.cho)}</div></div>`+
   `<div class="maqcell"><div class="k">Contrainte choristes</div><div class="v">${r.cCho}</div></div>`+
   `<div class="maqcell"><div class="k">Min. solistes/fig.</div><div class="v">${num.format(r.sol)}</div></div>`+
@@ -1011,11 +1012,11 @@ document.getElementById('tarif-grid').addEventListener('input',e=>{const t=e.tar
 document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
 const prod=document.getElementById('prod');prod.addEventListener('input',()=>{state.production=prod.value;updateCurrentOption();persist();});
 // maquillage
-document.getElementById('maq-cats').addEventListener('input',e=>{const t=e.target;if(t.dataset.mc==null)return;const i=+t.dataset.mc,f=t.dataset.f,c=state.maq.cats[i];if(!c)return;c[f]=(f==='label'||f==='group')?t.value:Math.max(0,parseFloat(t.value)||0);buildMaq();refresh();});
-document.getElementById('maq-cats').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='group'){const i=+t.dataset.mc;state.maq.cats[i].group=t.value;buildMaq();}});
+document.getElementById('maq-cats').addEventListener('input',e=>{const t=e.target;if(t.dataset.mc==null)return;const i=+t.dataset.mc,f=t.dataset.f,c=state.maq.cats[i];if(!c)return;c[f]=(f==='label'||f==='group')?t.value:Math.max(0,parseFloat(t.value)||0);const row=t.closest('tr');if(row){const tot=row.querySelector('.tot');if(tot)tot.textContent=num.format((+c.nb||0)*(+c.duree||0));}renderMaqSyn();persist();});
+document.getElementById('maq-cats').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='group'){const i=+t.dataset.mc;state.maq.cats[i].group=t.value;renderMaqSyn();persist();}});
 document.getElementById('maq-cats').addEventListener('click',e=>{const b=e.target.closest('[data-mcrm]');if(!b)return;state.maq.cats.splice(+b.dataset.mcrm,1);buildMaq();refresh();});
 document.getElementById('maq-add').addEventListener('click',()=>{state.maq.cats.push({label:'Nouvelle catégorie',group:'sol',nb:0,duree:15});buildMaq();});
-['fenCho','fenSol','taux','hpj'].forEach(k=>document.getElementById('mq-'+k).addEventListener('input',e=>{state.maq[k]=Math.max(0,parseFloat(e.target.value)||0);buildMaq();persist();}));
+['fenCho','fenSol','taux','hpj'].forEach(k=>document.getElementById('mq-'+k).addEventListener('input',e=>{state.maq[k]=Math.max(0,parseFloat(e.target.value)||0);renderMaqSyn();persist();}));
 document.getElementById('maq-apply').addEventListener('click',()=>{const ret=computeMaq().ret;['gepiano','prege','gen','repr'].forEach(k=>state.act[k].tot.maq=ret);if(store.settings.matMode==='tot')buildBody();refresh();setStatus('Maquilleuses retenues ('+ret+') appliquées aux générales et représentations.','ok');});
 // paramètres MSP studio
 document.getElementById('studio-params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
@@ -1219,7 +1220,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v48';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v49';})();
 </script>
 </body>
 </html>
