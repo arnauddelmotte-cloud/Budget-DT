@@ -270,7 +270,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <div class="sec-h"><h2>Frise de production</h2>
       <span class="seg" id="friseSeg"><button type="button" data-fm="v">Vertical</button><button type="button" data-fm="h">Horizontal</button></span>
     </div>
-    <p class="tl-help"><span class="dchip"><span class="ddot" style="background:var(--muted)"></span>Mach <span class="tp">14/8/</span><b>6</b></span> lecture : <span class="tp" style="font-style:italic">effectif total / permanents /</span> <b style="color:var(--primary)">intermittents à engager</b></p>
+    <p class="tl-help">Format des chips : <span class="tp" style="font-style:italic">effectif total / permanents /</span> <b style="color:var(--primary)">intermittents à engager</b></p>
     <div id="timeline"></div>
     <p class="note">Par période : par service, l'effectif total, les permanents et <b>les intermittents à engager</b> (chips). La piste « Studio ∥ » s'affiche en parallèle quand des répétitions studio ont lieu pendant les services au plateau.</p>
   </section>
@@ -1078,7 +1078,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v43';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v44';})();
 </script>
 </body>
 </html>
