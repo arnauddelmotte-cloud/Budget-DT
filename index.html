@@ -46,7 +46,9 @@ body.viewonly input,body.viewonly select,body.viewonly textarea{background:var(-
 .docrow .dt{font-size:14px;font-weight:600;color:var(--ink)}
 .docrow .ds{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .docrow .da{display:flex;gap:6px;flex:none}
-.relscope{font-size:13px;color:var(--ink)}.relscope label{margin-right:12px;white-space:nowrap}.relscope input{vertical-align:-1px;margin-right:4px}
+.relscope{white-space:nowrap}
+.reltog{font:inherit;font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;margin-right:6px}
+.reltog.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .minibtn{font:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .minibtn:active{transform:translateY(1px)}.minibtn.danger{color:var(--warn)}
 .minibtn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -984,7 +986,7 @@ function updateProd(){const r=prodRecap();const eccls=v=>v>0?'ec-pos':v<0?'ec-ne
 function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
 function buildEvents(){document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>{
  const mid=(e.type==='relache')
-  ? `<td colspan="2" class="relscope"><label><input type="checkbox" data-ev="${i}" data-relf="scene"${e.scene!==false?' checked':''}> Scène</label> <label><input type="checkbox" data-ev="${i}" data-relf="studio"${e.studio!==false?' checked':''}> Studio</label></td>`
+  ? `<td colspan="2" class="relscope"><button type="button" class="reltog${e.scene!==false?' on':''}" data-ev="${i}" data-relf="scene" aria-pressed="${e.scene!==false}">Scène</button><button type="button" class="reltog${e.studio!==false?' on':''}" data-ev="${i}" data-relf="studio" aria-pressed="${e.studio!==false}">Studio</button></td>`
   : `<td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="—"></td><td><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="—"></td>`;
  return `<tr><td class="tcol"><select data-ev="${i}" data-f="type">${EVTYPES.map(t=>`<option value="${t.key}"${t.key===e.type?' selected':''}>${t.label}</option>`).join('')}</select></td><td><input type="date" data-ev="${i}" data-f="date" value="${e.date||''}"></td>${mid}<td><button class="table-rm" type="button" data-rm="${i}" aria-label="Supprimer">×</button></td></tr>`;
 }).join('');}
@@ -1094,9 +1096,10 @@ document.getElementById('prep-add').addEventListener('click',()=>{state.prep.pus
 // événements
 document.getElementById('ev-body').addEventListener('input',e=>{const t=e.target;if(t.dataset.ev==null)return;const i=+t.dataset.ev,f=t.dataset.f,ev=state.plan.events[i];if(!ev||!f)return;if(f==='deb'||f==='fin')ev[f]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);else ev[f]=t.value;refresh();});
 document.getElementById('ev-body').addEventListener('change',e=>{const t=e.target,i=+t.dataset.ev,ev=state.plan.events[i];if(!ev)return;
- if(t.dataset.f==='type'){ev.type=t.value;if(ev.type==='relache'){if(ev.scene===undefined)ev.scene=true;if(ev.studio===undefined)ev.studio=true;}buildEvents();refresh();return;}
- if(t.dataset.relf){ev[t.dataset.relf]=t.checked;refresh();persist();}});
-document.getElementById('ev-body').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;state.plan.events.splice(+b.dataset.rm,1);buildEvents();refresh();});
+ if(t.dataset.f==='type'){ev.type=t.value;if(ev.type==='relache'){if(ev.scene===undefined)ev.scene=true;if(ev.studio===undefined)ev.studio=true;}buildEvents();refresh();}});
+document.getElementById('ev-body').addEventListener('click',e=>{const tog=e.target.closest('[data-relf]');
+ if(tog){const i=+tog.dataset.ev,ev=state.plan.events[i];if(!ev)return;const f=tog.dataset.relf,cur=ev[f]!==false;ev[f]=!cur;tog.classList.toggle('on',!cur);tog.setAttribute('aria-pressed',String(!cur));buildTimeline();refresh();persist();return;}
+ const rm=e.target.closest('[data-rm]');if(rm){state.plan.events.splice(+rm.dataset.rm,1);buildEvents();refresh();}});
 document.getElementById('ev-add').addEventListener('click',()=>{state.plan.events.push({type:'repr',date:'',deb:'',fin:''});buildEvents();refresh();});
 // arrondi + export sel
 document.getElementById('roundSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.roundStep=+b.dataset.step;syncRoundSeg();refresh();});
@@ -1320,7 +1323,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v53';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v54';})();
 </script>
 </body>
 </html>
