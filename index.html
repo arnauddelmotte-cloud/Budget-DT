@@ -643,7 +643,7 @@ function blankData(){const rates={};DEPTS.forEach(d=>rates[d.key]=d.rate);
   permanents,rates,patron,act,regie:0,persext:defPersext(),transports:defTransports(),frais:defFrais(),prep:defPrep(),maq:defMaq(),prod:defProd()};}
 function cleanData(s){const b=blankData();if(!s)return b;b.production=s.production||'';
  const sp=s.plan||{};b.plan.debut=sp.debut||'';['dech','montage','msp','demont','studioNb'].forEach(k=>b.plan[k]=+sp[k]||0);b.plan.studioDate=sp.studioDate||'';b.plan.studioHj=+sp.studioHj||8;
- if(Array.isArray(sp.events))b.plan.events=sp.events.map(e=>{const o={type:e.type||'repr',date:e.date||'',deb:(e.deb===''||e.deb==null)?'':+e.deb,fin:(e.fin===''||e.fin==null)?'':+e.fin};if(o.type==='relache'){o.scene=e.scene!==false;o.studio=e.studio!==false;}return o;});
+ if(Array.isArray(sp.events))b.plan.events=sp.events.map(e=>{const o={type:e.type||'repr',date:e.date||'',deb:(e.deb===''||e.deb==null)?'':+e.deb,fin:(e.fin===''||e.fin==null)?'':+e.fin};if(o.type==='relache'){o.scene=e.scene!==false;o.studio=e.studio!==false;if(e._touched)o._touched=true;}return o;});
  if(sp.overrides&&typeof sp.overrides==='object'){b.plan.overrides={};Object.keys(sp.overrides).forEach(k=>{if(typeof sp.overrides[k]==='string')b.plan.overrides[k]=sp.overrides[k];});}
  if(sp.slotOv&&typeof sp.slotOv==='object'){b.plan.slotOv={};Object.keys(sp.slotOv).forEach(k=>{const o=sp.slotOv[k];if(o&&typeof o==='object'){const m={};Object.keys(o).forEach(i=>{if(typeof o[i]==='string')m[i]=o[i];});if(Object.keys(m).length)b.plan.slotOv[k]=m;}});}
  DEPTS.forEach(d=>{if(typeof(s.rates||{})[d.key]==='number')b.rates[d.key]=s.rates[d.key];});
@@ -827,6 +827,8 @@ function studioPlan(){const sd=dnum(state.plan.studioDate),sn=state.plan.studioN
  const days=[];let n=sd,worked=0,guard=0;
  while(worked<sn&&guard++<sn+90){if(off.has(n)){days.push({n,off:true});}else{days.push({n,off:false});worked++;}n++;}
  return {days,start:sd,end:days.length?days[days.length-1].n:sd,nb:sn};}
+function inStudioWindow(n){if(n==null)return false;const sp=studioPlan();if(!sp)return false;return n>=sp.start&&n<=sp.end;}
+function relDefault(ev){if(ev._touched)return;ev.scene=true;ev.studio=inStudioWindow(dnum(ev.date));}
 function studioCards(){const sp=studioPlan();if(!sp)return '';let html='',i=0;const ds=sp.days;
  while(i<ds.length){if(ds[i].off){html+=tlItem('relache',ds[i].n,ds[i].n,1,'Relâche (studio)');i++;}
   else{let j=i;while(j<ds.length&&!ds[j].off)j++;html+=tlItem('mspstudio',ds[i].n,ds[j-1].n,j-i,'MSP studio');i=j;}}
@@ -1094,11 +1096,11 @@ document.getElementById('t-prep').addEventListener('input',e=>{const t=e.target;
 document.getElementById('t-prep').addEventListener('click',e=>{const b=e.target.closest('[data-prrm]');if(!b)return;state.prep.splice(+b.dataset.prrm,1);buildPrep();refresh();});
 document.getElementById('prep-add').addEventListener('click',()=>{state.prep.push({service:'Nouveau service',jours:0,perm:0,interm:0,hj:8,tarif:23});buildPrep();refresh();});
 // événements
-document.getElementById('ev-body').addEventListener('input',e=>{const t=e.target;if(t.dataset.ev==null)return;const i=+t.dataset.ev,f=t.dataset.f,ev=state.plan.events[i];if(!ev||!f)return;if(f==='deb'||f==='fin')ev[f]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);else ev[f]=t.value;refresh();});
+document.getElementById('ev-body').addEventListener('input',e=>{const t=e.target;if(t.dataset.ev==null)return;const i=+t.dataset.ev,f=t.dataset.f,ev=state.plan.events[i];if(!ev||!f)return;if(f==='deb'||f==='fin')ev[f]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);else{ev[f]=t.value;if(f==='date'&&ev.type==='relache'&&!ev._touched){relDefault(ev);buildEvents();}}refresh();});
 document.getElementById('ev-body').addEventListener('change',e=>{const t=e.target,i=+t.dataset.ev,ev=state.plan.events[i];if(!ev)return;
- if(t.dataset.f==='type'){ev.type=t.value;if(ev.type==='relache'){if(ev.scene===undefined)ev.scene=true;if(ev.studio===undefined)ev.studio=true;}buildEvents();refresh();}});
+ if(t.dataset.f==='type'){ev.type=t.value;if(ev.type==='relache')relDefault(ev);buildEvents();refresh();}});
 document.getElementById('ev-body').addEventListener('click',e=>{const tog=e.target.closest('[data-relf]');
- if(tog){const i=+tog.dataset.ev,ev=state.plan.events[i];if(!ev)return;const f=tog.dataset.relf,cur=ev[f]!==false;ev[f]=!cur;tog.classList.toggle('on',!cur);tog.setAttribute('aria-pressed',String(!cur));buildTimeline();refresh();persist();return;}
+ if(tog){const i=+tog.dataset.ev,ev=state.plan.events[i];if(!ev)return;const f=tog.dataset.relf,cur=ev[f]!==false;ev[f]=!cur;ev._touched=true;tog.classList.toggle('on',!cur);tog.setAttribute('aria-pressed',String(!cur));buildTimeline();refresh();persist();return;}
  const rm=e.target.closest('[data-rm]');if(rm){state.plan.events.splice(+rm.dataset.rm,1);buildEvents();refresh();}});
 document.getElementById('ev-add').addEventListener('click',()=>{state.plan.events.push({type:'repr',date:'',deb:'',fin:''});buildEvents();refresh();});
 // arrondi + export sel
@@ -1323,7 +1325,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v54';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v55';})();
 </script>
 </body>
 </html>
