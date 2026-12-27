@@ -576,6 +576,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
 <script>
 "use strict";
 
@@ -662,7 +663,10 @@ let store=loadStore();
 function current(){return store.projects.find(p=>p.id===store.currentId)||store.projects[0];}
 let state=current().data;
 let VIEWONLY=false;
-(function(){try{const h=location.hash||'';if(h.indexOf('#view=')===0){const o=JSON.parse(decodeURIComponent(escape(atob(h.slice(6)))));state=cleanData(o&&o.data?o.data:o);VIEWONLY=true;}}catch(e){}})();
+(function(){try{const h=location.hash||'';if(h.indexOf('#view=')!==0)return;const raw=h.slice(6);let json=null;
+ if(window.LZString){const dc=LZString.decompressFromEncodedURIComponent(raw);if(dc)json=dc;}
+ if(!json){try{json=decodeURIComponent(escape(atob(raw)));}catch(e){}}
+ if(json){const o=JSON.parse(json);state=cleanData(o&&o.data?o.data:o);VIEWONLY=true;}}catch(e){}})();
 function persist(){if(VIEWONLY)return;current().updatedAt=Date.now();try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}}
 
 /* ============ calendrier ============ */
@@ -1224,9 +1228,16 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 
 /* ===== Partage lecture seule ===== */
 function fallbackCopy(txt,done){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();}catch(e){window.prompt('Copiez ce lien lecture seule :',txt);}}
-function shareLink(){try{const json=JSON.stringify({v:1,data:state});const url=location.origin+location.pathname+'#view='+btoa(unescape(encodeURIComponent(json)));
+function shareURL(){const json=JSON.stringify({v:1,data:state});const enc=window.LZString?LZString.compressToEncodedURIComponent(json):btoa(unescape(encodeURIComponent(json)));return location.origin+location.pathname+'#view='+enc;}
+async function shareLink(){try{
+ const url=shareURL();const title=state.production||'Projet';
+ const dt=new Date(),ds=String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'/'+dt.getFullYear();
+ const label='Budget DT — '+title+' — '+ds+' (lecture seule)';
+ const html='<a href="'+url+'">'+esc(label)+'</a>';
  const btn=document.getElementById('projShare');const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Lien copié ✓';setTimeout(()=>{btn.textContent=o;},2500);}};
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>fallbackCopy(url,done));else fallbackCopy(url,done);
+ if(navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([url],{type:'text/plain'})})]);done();return;}catch(e){}}
+ if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(url);done();return;}catch(e){}}
+ fallbackCopy(url,done);
 }catch(e){setStatus('Impossible de générer le lien.','err');}}
 (function(){const b=document.getElementById('projShare');if(b)b.addEventListener('click',shareLink);})();
 function applyViewMode(){document.body.classList.add('viewonly');
@@ -1239,7 +1250,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v50';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v51';})();
 </script>
 </body>
 </html>
