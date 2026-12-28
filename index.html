@@ -706,9 +706,9 @@ function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settin
    if(p){p._seed=s.key;p.data=cleanData(s.data);p.updatedAt=Date.now();}store.settings.seededV[s.key]=ver;}});
  return added;}
 function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning',friseMode:'v',seasons:['2026/2027','2027/2028','2028/2029']};}
-const SEASON_OF={'nozze-figaro-2026-12':'2026/2027','a-trip-to-the-moon-2026-12':'2026/2027','trip-to-the-moon-2026-12':'2026/2027','hotel-moctezuma-2026-12':'2026/2027','orfeo-2026-12':'2026/2027','petit-prince-2027':'2026/2027','lucie-ref-2026-12':'2028/2029'};
+function seasonForDebut(iso){if(!iso||typeof iso!=='string')return '';const a=iso.split('-');const y=+a[0],m=+a[1];if(!y||!m)return '';const sy=(m>=9)?y:y-1;return sy+'/'+(sy+1);}
 function migrateSeasons(store){if(!Array.isArray(store.settings.seasons)||!store.settings.seasons.length)store.settings.seasons=['2026/2027','2027/2028','2028/2029'];
- store.projects.forEach(p=>{if(!p.data.season&&p._seed&&SEASON_OF[p._seed])p.data.season=SEASON_OF[p._seed];});
+ store.projects.forEach(p=>{if(!p.data.season){const s=seasonForDebut(p.data.plan&&p.data.plan.debut);if(s)p.data.season=s;}});
  store.projects.forEach(p=>{if(p.data.season&&!store.settings.seasons.includes(p.data.season))store.settings.seasons.push(p.data.season);});}
 function loadStore(){let store=null;
  try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));
@@ -1141,7 +1141,9 @@ document.getElementById('ptab').addEventListener('change',e=>{const t=e.target;i
 document.getElementById('pat-edit').addEventListener('click',()=>{patEdit=!patEdit;buildPatron();if(!patEdit){refresh();persist();}});
 document.getElementById('au-regie').addEventListener('input',e=>{state.regie=Math.max(0,parseFloat(e.target.value)||0);refresh();});
 document.getElementById('tarif-grid').addEventListener('input',e=>{const t=e.target;if(!t.dataset.rate)return;state.rates[t.dataset.rate]=Math.max(0,parseFloat(t.value)||0);refresh();});
-document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);refresh();});
+document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);
+ if(k==='debut'&&!state.season){const s=seasonForDebut(state.plan.debut);if(s){state.season=s;if(!store.settings.seasons.includes(s))store.settings.seasons.push(s);buildProjects();persist();}}
+ refresh();});
 const prod=document.getElementById('prod');prod.addEventListener('input',()=>{state.production=prod.value;updateCurrentOption();persist();});
 // maquillage
 document.getElementById('maq-cats').addEventListener('input',e=>{const t=e.target;if(t.dataset.mc==null)return;const i=+t.dataset.mc,f=t.dataset.f,c=state.maq.cats[i];if(!c)return;c[f]=(f==='label'||f==='group')?t.value:Math.max(0,parseFloat(t.value)||0);const row=t.closest('tr');if(row){const tot=row.querySelector('.tot');if(tot)tot.textContent=num.format((+c.nb||0)*(+c.duree||0));}renderMaqSyn();persist();});
@@ -1415,7 +1417,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v78';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v79';})();
 </script>
 </body>
 </html>
