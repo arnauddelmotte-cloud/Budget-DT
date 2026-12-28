@@ -263,6 +263,10 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <button class="minibtn" id="projDup" type="button">Dupliquer</button>
     <button class="minibtn danger" id="projDel" type="button">Supprimer</button>
     <span class="sp"></span>
+    <span class="pl">Saison</span>
+    <select id="projSeason" aria-label="Saison du projet"></select>
+    <button class="minibtn" id="season-add" type="button">+ saison</button>
+    <span class="sp"></span>
     <span class="pl">Décompte interm.</span>
     <span class="seg" id="hcountSeg"><button type="button" data-hc="plages">Plages</button><button type="button" data-hc="reel">Heures réelles</button></span>
     <span class="sp"></span>
@@ -658,9 +662,9 @@ function blankData(){const rates={};DEPTS.forEach(d=>rates[d.key]=d.rate);
  const permanents={};DEPTS.forEach(d=>permanents[d.key]=0);
  const act={};ACTS.forEach(a=>{const tot={},perm={};DEPTS.forEach(d=>{tot[d.key]=0;perm[d.key]=0;});act[a.key]={tot,perm};});
  const patron={};Object.keys(DEF_PATRON).forEach(k=>patron[k]=DEF_PATRON[k].slice());
- return {production:'',hcount:'plages',plan:{debut:'',dech:0,montage:0,msp:0,demont:0,studioDate:'',studioNb:0,studioHj:8,events:[],overrides:{},slotOv:{},passations:[]},
+ return {production:'',season:'',hcount:'plages',plan:{debut:'',dech:0,montage:0,msp:0,demont:0,studioDate:'',studioNb:0,studioHj:8,events:[],overrides:{},slotOv:{},passations:[]},
   permanents,rates,patron,act,regie:0,persext:defPersext(),transports:defTransports(),frais:defFrais(),prep:defPrep(),maq:defMaq(),prod:defProd()};}
-function cleanData(s){const b=blankData();if(!s)return b;b.production=s.production||'';b.hcount=(s.hcount==='reel')?'reel':'plages';
+function cleanData(s){const b=blankData();if(!s)return b;b.production=s.production||'';b.season=s.season||'';b.hcount=(s.hcount==='reel')?'reel':'plages';
  const sp=s.plan||{};b.plan.debut=sp.debut||'';['dech','montage','msp','demont','studioNb'].forEach(k=>b.plan[k]=+sp[k]||0);b.plan.studioDate=sp.studioDate||'';b.plan.studioHj=+sp.studioHj||8;
  if(Array.isArray(sp.events))b.plan.events=sp.events.map(e=>{const o={type:e.type||'repr',date:e.date||'',deb:(e.deb===''||e.deb==null)?'':+e.deb,fin:(e.fin===''||e.fin==null)?'':+e.fin};if(o.type==='relache'){o.scene=e.scene!==false;o.studio=e.studio!==false;if(e._touched)o._touched=true;}return o;});
  if(sp.overrides&&typeof sp.overrides==='object'){b.plan.overrides={};Object.keys(sp.overrides).forEach(k=>{if(typeof sp.overrides[k]==='string')b.plan.overrides[k]=sp.overrides[k];});}
@@ -701,14 +705,18 @@ function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settin
   else if(ver>prev){let p=store.projects.find(x=>x._seed===s.key)||store.projects.find(x=>!x._seed&&(x.data&&x.data.production)===(s.data&&s.data.production));
    if(p){p._seed=s.key;p.data=cleanData(s.data);p.updatedAt=Date.now();}store.settings.seededV[s.key]=ver;}});
  return added;}
-function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning',friseMode:'v'};}
+function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning',friseMode:'v',seasons:['2026/2027','2027/2028','2028/2029']};}
+const SEASON_OF={'nozze-figaro-2026-12':'2026/2027','a-trip-to-the-moon-2026-12':'2026/2027','trip-to-the-moon-2026-12':'2026/2027','hotel-moctezuma-2026-12':'2026/2027','orfeo-2026-12':'2026/2027','petit-prince-2027':'2026/2027','lucie-ref-2026-12':'2028/2029'};
+function migrateSeasons(store){if(!Array.isArray(store.settings.seasons)||!store.settings.seasons.length)store.settings.seasons=['2026/2027','2027/2028','2028/2029'];
+ store.projects.forEach(p=>{if(!p.data.season&&p._seed&&SEASON_OF[p._seed])p.data.season=SEASON_OF[p._seed];});
+ store.projects.forEach(p=>{if(p.data.season&&!store.settings.seasons.includes(p.data.season))store.settings.seasons.push(p.data.season);});}
 function loadStore(){let store=null;
  try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));
    if(!s.settings)s.settings=defSettings();if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;
    if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.tab)s.settings.tab='planning';if(!s.settings.friseMode)s.settings.friseMode='v';if(!s.settings.exportSel)s.settings.exportSel={};EXPORTS.forEach(e=>{if(s.settings.exportSel[e[0]]===undefined)s.settings.exportSel[e[0]]=true;});
    store=s;}}catch(e){}
  if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:defSettings(),currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
- const fs=applySeeds(store);if(fs)store.currentId=fs;else if(!store.currentId)store.currentId=(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
+ const fs=applySeeds(store);migrateSeasons(store);if(fs)store.currentId=fs;else if(!store.currentId)store.currentId=(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
 let store=loadStore();
 function current(){return store.projects.find(p=>p.id===store.currentId)||store.projects[0];}
 let state=current().data;
@@ -1043,7 +1051,15 @@ function buildEvents(){(state.plan.events||[]).forEach(e=>{if(e.type==='relache'
 }).join('');}
 function buildExportSel(){const ex=store.settings.exportSel;document.getElementById('expsel').innerHTML=EXPORTS.map(e=>`<label class="chk${ex[e[0]]?' on':''}"><input type="checkbox" data-exp="${e[0]}"${ex[e[0]]?' checked':''}>${e[1]}</label>`).join('');}
 function syncPlan(){document.querySelectorAll('[data-plan]').forEach(el=>{const k=el.dataset.plan;const v=state.plan[k];el.value=(el.type==='date')?(v||''):(v||v===0?v:'');if(el.type!=='date'&&!v)el.value='';});document.getElementById('prod').value=state.production;}
-function buildProjects(){const sel=document.getElementById('projSelect');sel.innerHTML=store.projects.map(p=>`<option value="${p.id}">${esc(p.data.production||'Sans titre')}</option>`).join('');sel.value=store.currentId;document.getElementById('projDel').disabled=store.projects.length<=1;}
+function buildProjects(){const sel=document.getElementById('projSelect');
+ const seasons=store.settings.seasons||[];const bySeason={};
+ store.projects.forEach(p=>{const s=p.data.season||'';(bySeason[s]=bySeason[s]||[]).push(p);});
+ const order=[...seasons.filter(s=>bySeason[s]),...Object.keys(bySeason).filter(s=>s&&!seasons.includes(s))];
+ const opt=p=>`<option value="${p.id}">${esc(p.data.production||'Sans titre')}</option>`;
+ let html='';order.forEach(s=>{html+=`<optgroup label="Saison ${esc(s)}">${bySeason[s].map(opt).join('')}</optgroup>`;});
+ if(bySeason[''])html+=`<optgroup label="Non classé">${bySeason[''].map(opt).join('')}</optgroup>`;
+ sel.innerHTML=html;sel.value=store.currentId;document.getElementById('projDel').disabled=store.projects.length<=1;
+ const ps=document.getElementById('projSeason');if(ps){ps.innerHTML='<option value="">(non classé)</option>'+seasons.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');ps.value=state.season||'';}}
 function updateCurrentOption(){const o=document.querySelector(`#projSelect option[value="${store.currentId}"]`);if(o)o.textContent=state.production||'Sans titre';}
 function syncRoundSeg(){document.querySelectorAll('#roundSeg button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.step===store.settings.roundStep)?'true':'false'));}
 function syncMatSeg(){document.querySelectorAll('#matSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode===store.settings.matMode)?'true':'false'));
@@ -1182,7 +1198,9 @@ document.getElementById('exp-none').addEventListener('click',()=>{EXPORTS.forEac
 /* ============ projets ============ */
 const sel=document.getElementById('projSelect');
 sel.addEventListener('change',()=>{store.currentId=sel.value;state=current().data;renderAll();persist();setStatus('Projet ouvert : '+(state.production||'Sans titre'),'ok');});
-document.getElementById('projNew').addEventListener('click',()=>{const p=newProject();store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();prod.focus();setStatus('Nouveau projet créé.','ok');});
+document.getElementById('projNew').addEventListener('click',()=>{const cs=state.season||'';const p=newProject();p.data.season=cs;store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();prod.focus();setStatus('Nouveau projet créé.','ok');});
+document.getElementById('projSeason').addEventListener('change',e=>{state.season=e.target.value||'';buildProjects();persist();setStatus('Saison : '+(state.season||'non classé'),'ok');});
+document.getElementById('season-add').addEventListener('click',()=>{const name=((window.prompt&&window.prompt('Nom de la nouvelle saison (ex. 2029/2030) :'))||'').trim();if(!name)return;if(!store.settings.seasons.includes(name))store.settings.seasons.push(name);state.season=name;buildProjects();persist();setStatus('Saison « '+name+' » ajoutée.','ok');});
 document.getElementById('projDup').addEventListener('click',()=>{const d=cleanData(JSON.parse(JSON.stringify(state)));d.production=(d.production||'Sans titre')+' (copie)';const p=newProject(d);store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet dupliqué.','ok');});
 const bDel=document.getElementById('projDel');let delArm=false,delT=null;
 bDel.addEventListener('click',()=>{if(store.projects.length<=1)return;if(!delArm){delArm=true;bDel.textContent='Confirmer ?';delT=setTimeout(()=>{delArm=false;bDel.textContent='Supprimer';},4000);return;}clearTimeout(delT);delArm=false;bDel.textContent='Supprimer';store.projects=store.projects.filter(p=>p.id!==store.currentId);store.currentId=store.projects[0].id;state=current().data;buildProjects();renderAll();persist();setStatus('Projet supprimé.','ok');});
@@ -1397,7 +1415,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v77';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v78';})();
 </script>
 </body>
 </html>
