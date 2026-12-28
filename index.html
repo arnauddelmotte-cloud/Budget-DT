@@ -281,27 +281,29 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 
   <div class="panel on" data-panel="planning">
   <section>
-    <div class="sec-h"><h2>Dates &amp; planning</h2><span class="hint">Le calendrier et les jours par service se calculent d'ici</span></div>
-    <div class="card">
-      <div class="params">
-        <div class="pf"><label for="p-debut">Date de début</label><input id="p-debut" type="date" data-plan="debut"></div>
-        <div class="pf"><label for="p-dech">Jours déchargement</label><input id="p-dech" inputmode="numeric" type="number" min="0" data-plan="dech"></div>
-        <div class="pf"><label for="p-montage">Jours montage</label><input id="p-montage" inputmode="numeric" type="number" min="0" data-plan="montage"></div>
-        <div class="pf"><label for="p-msp">Jours MSP</label><input id="p-msp" inputmode="numeric" type="number" min="0" data-plan="msp"></div>
-        <div class="pf"><label for="p-demont">Jours démontage</label><input id="p-demont" inputmode="numeric" type="number" min="0" data-plan="demont"></div>
-      </div>
-      <div class="evwrap">
-        <table class="ev">
-          <thead><tr><th class="tcol">Événement</th><th>Date</th><th>Début (h)</th><th>Fin (h)</th><th></th></tr></thead>
-          <tbody id="ev-body"></tbody>
-        </table>
-      </div>
-      <button class="minibtn addbtn" id="ev-add" type="button">+ Ajouter un événement</button>
-      <button class="minibtn" id="ev-sort" type="button">↑ Rafraîchir (ordre chronologique)</button>
-    </div>
-    <details class="block" id="cal-block">
-      <summary>Calendrier généré <span id="cal-count" style="color:var(--muted);font-weight:400"></span></summary>
+    <details class="block" id="cal-block" open>
+      <summary>Planning généré <span id="cal-count" style="color:var(--muted);font-weight:400"></span></summary>
       <div class="cal" id="cal-list"></div>
+    </details>
+    <details class="block" id="plan-block">
+      <summary>Dates &amp; planning <span style="color:var(--muted);font-weight:400">— paramètres & saisie des services</span></summary>
+      <div class="card">
+        <div class="params">
+          <div class="pf"><label for="p-debut">Date de début</label><input id="p-debut" type="date" data-plan="debut"></div>
+          <div class="pf"><label for="p-dech">Jours déchargement</label><input id="p-dech" inputmode="numeric" type="number" min="0" data-plan="dech"></div>
+          <div class="pf"><label for="p-montage">Jours montage</label><input id="p-montage" inputmode="numeric" type="number" min="0" data-plan="montage"></div>
+          <div class="pf"><label for="p-msp">Jours MSP</label><input id="p-msp" inputmode="numeric" type="number" min="0" data-plan="msp"></div>
+          <div class="pf"><label for="p-demont">Jours démontage</label><input id="p-demont" inputmode="numeric" type="number" min="0" data-plan="demont"></div>
+        </div>
+        <div class="evwrap">
+          <table class="ev">
+            <thead><tr><th class="tcol">Événement</th><th>Date</th><th>Début (h)</th><th>Fin (h)</th><th></th></tr></thead>
+            <tbody id="ev-body"></tbody>
+          </table>
+        </div>
+        <button class="minibtn addbtn" id="ev-add" type="button">+ Ajouter un événement</button>
+        <button class="minibtn" id="ev-sort" type="button">↑ Rafraîchir (ordre chronologique)</button>
+      </div>
     </details>
   </section>
   </div>
@@ -1373,7 +1375,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v69';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v70';})();
 </script>
 </body>
 </html>
