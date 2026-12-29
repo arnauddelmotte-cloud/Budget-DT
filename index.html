@@ -147,6 +147,41 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .cloudbtns{display:flex;gap:8px;justify-content:flex-end}
 .cloudshow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:0 0 6px;cursor:pointer}
 .cloudshow input{width:auto;min-height:0;margin:0}
+/* ===== Page d'accueil / portail d'accès ===== */
+.welcome{display:none;position:fixed;inset:0;z-index:200;background:var(--bg);overflow:auto;padding:24px;box-sizing:border-box}
+.welcome.on{display:flex;align-items:center;justify-content:center}
+.wcard{display:grid;grid-template-columns:1.05fr .95fr;max-width:960px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.whero{background:linear-gradient(160deg,var(--accent-soft),var(--surface-2));padding:26px 26px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.whero .wtag{font-family:var(--fdisp);font-size:15px;color:var(--accent);line-height:1.4}
+.whero svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12))}
+.wform{padding:34px 32px;display:flex;flex-direction:column}
+.wform .wk{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.wform h2{font-family:var(--fdisp);margin:4px 0 2px;font-size:25px;color:var(--ink);line-height:1.15}
+.wform .wsub{color:var(--muted);font-size:13.5px;margin:0 0 18px;line-height:1.55}
+.wseg{display:flex;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}
+.wseg button{flex:1;border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);padding:9px;border-radius:999px;cursor:pointer;min-height:40px}
+.wseg button.on{background:var(--primary);color:var(--on-primary)}
+.wform input{width:100%;font:inherit;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);min-height:46px;box-sizing:border-box;margin-bottom:10px}
+.wrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wshow{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin:2px 0 12px;cursor:pointer}
+.wshow input{width:auto;min-height:0;margin:0}
+.wbtn{width:100%;font:inherit;font-size:15px;font-weight:600;padding:13px;border:0;border-radius:10px;background:var(--primary);color:var(--on-primary);cursor:pointer;min-height:48px}
+.wlink{background:0;border:0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;margin-top:14px;align-self:flex-start;padding:4px 0;text-decoration:underline}
+.wmsg{min-height:18px;margin:12px 0 0;font-size:13px;color:var(--accent);line-height:1.5}
+.wmsg.err{color:var(--warn)}.wmsg.ok{color:var(--good)}
+.hide{display:none!important}
+@media(max-width:760px){.wcard{grid-template-columns:1fr}.whero{display:none}}
+.greet{margin:14px 0 2px;font-family:var(--fdisp);font-size:16px;color:var(--ink)}
+.greet b{color:var(--accent)}
+/* ===== Onglet Autorisations ===== */
+#tab-autorisations{display:none}
+.acc-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px}
+.acc-add input{font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:42px}
+.acc-person{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--surface)}
+.acc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-top h4{margin:0;font-size:15px;color:var(--ink)}
+.acc-top .em{color:var(--muted);font-size:13px;font-weight:400}
+.acc-secs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
 .calday.editing{align-items:flex-start;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:8px}
 .calday.edited .d{color:var(--accent);font-weight:500}
 .calday.edited .calmod{color:var(--accent);border-color:var(--accent)}
@@ -265,6 +300,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <button class="tab" type="button" data-tab="recap" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12.5h6M9 16h6"/></svg>Récap</button>
   <button class="tab" type="button" data-tab="regles" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18v16H5.5A1.5 1.5 0 0 0 4 21.5z"/><path d="M8 8h7M8 11h7"/></svg>Règles</button>
   <button class="tab" type="button" data-tab="docs" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Docs</button>
+  <button class="tab" type="button" id="tab-autorisations" data-tab="autorisations" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.5" r="1.3"/></svg>Autorisations</button>
 </div></nav>
 <div class="stickwrap">
   <div class="projbar">
@@ -284,6 +320,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <input id="fileInput" type="file" accept="application/json,.json" hidden>
   </div>
   <div class="meta">
+    <div class="greet" id="greet" style="display:none"></div>
     <div class="field prod"><label for="prod">Titre de l'ouvrage (= nom du projet)</label><input id="prod" type="text" placeholder="ex. Lucie de Lammermoor" autocomplete="off"></div>
   </div>
 </div>
@@ -634,22 +671,118 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   </section>
   </div>
 
+  <div class="panel" data-panel="autorisations">
+    <section class="card">
+      <h2>Autorisations d'accès</h2>
+      <p class="note">Donnez un accès <b>en lecture seule</b> à vos collègues (DG, DP, DAF, collaboratrice…). Chaque personne crée son mot de passe elle-même ; vous autorisez son e-mail et cochez les sections qu'elle peut consulter. <b>Vous seul</b> pouvez modifier les valeurs. Pensez à « Publier pour les invités » après vos mises à jour.</p>
+      <div class="acc-add">
+        <input id="acc-email" type="email" placeholder="email@exemple.fr de la personne" autocomplete="off">
+        <button class="btn" id="acc-add-btn" type="button">+ Autoriser cette personne</button>
+        <span class="sp"></span>
+        <button class="minibtn calvalid" id="acc-publish" type="button">⤴ Publier pour les invités</button>
+      </div>
+      <div class="status" id="acc-status" role="status" aria-live="polite" style="margin:0 0 10px"></div>
+      <div id="acc-list"></div>
+    </section>
+  </div>
+
   <div class="foot">Réplique complète du classeur Excel : dates → calendrier → heures par service (plage par plage) → budget intermittent par département, identique à l'Excel. Modèle permanents/intermittents, patron de service éditable, module maquillage, postes détaillés (personnel extérieur, frais, transports, préparation) et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json avant toute grosse mise à jour. <span id="build" style="color:var(--accent);font-weight:600"></span></div>
 </div>
 
-<div id="cloudLogin" class="cloudlogin">
-  <form id="cloudForm" class="cloudcard">
-    <h3>Synchronisation cloud</h3>
-    <p>Connecte-toi avec ton e-mail et un mot de passe. La première fois, cela crée ton compte ; ensuite tu te reconnectes avec les mêmes identifiants, sur tous tes appareils.</p>
-    <input id="cloudEmail" type="email" placeholder="ton.email@exemple.fr" autocomplete="email" required>
-    <input id="cloudPass" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" required>
-    <label class="cloudshow"><input type="checkbox" id="cloudShow"> Afficher le mot de passe</label>
-    <div class="cloudmsg" id="cloudMsg"></div>
-    <div class="cloudbtns">
-      <button type="button" class="minibtn" id="cloudCancel">Annuler</button>
-      <button type="submit" class="minibtn calvalid">Se connecter</button>
+<div id="welcome" class="welcome">
+  <div class="wcard">
+    <div class="whero">
+      <div class="wtag">Opéra Orchestre National<br>Montpellier Occitanie</div>
+      <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Théâtre, opéra, dessin technique, budget et planning">
+        <rect x="24" y="20" width="372" height="200" rx="10" fill="#efe7d6" stroke="#c9b48e" stroke-width="2"/>
+        <rect x="40" y="36" width="340" height="150" fill="#e4d7bd"/>
+        <path d="M40 186 L380 186 L396 220 L24 220 Z" fill="#d8c295"/>
+        <path d="M40 36 q28 10 26 75 q-2 65 14 75 l-40 0 Z" fill="#9c4f3c"/>
+        <path d="M380 36 q-28 10 -26 75 q2 65 -14 75 l40 0 Z" fill="#9c4f3c"/>
+        <path d="M40 36 h340 v12 q-28 20 -56 0 q-28 20 -57 0 q-28 20 -57 0 q-28 20 -57 0 q-28 20 -56 0 q-4 -3 -4 -12 Z" fill="#823f30"/>
+        <g transform="translate(150,96)">
+          <path d="M4 0 q34 -6 44 18 q6 40 -20 56 q-28 10 -34 -22 q-6 -46 10 -52 Z" fill="#efe7d6" stroke="#3a362f" stroke-width="2"/>
+          <path d="M14 22 q8 -6 14 0M30 22 q8 -6 14 0" stroke="#3a362f" stroke-width="2" fill="none"/>
+          <path d="M14 44 q16 14 32 0" stroke="#3a362f" stroke-width="2.4" fill="none"/>
+        </g>
+        <g transform="translate(198,104)">
+          <path d="M4 0 q34 -6 44 18 q6 40 -20 56 q-28 10 -34 -22 q-6 -46 10 -52 Z" fill="#e4d2ad" stroke="#3a362f" stroke-width="2"/>
+          <path d="M14 20 q8 6 14 0M30 20 q8 6 14 0" stroke="#3a362f" stroke-width="2" fill="none"/>
+          <path d="M14 48 q16 -12 32 0" stroke="#3a362f" stroke-width="2.4" fill="none"/>
+        </g>
+        <g transform="translate(60,236)">
+          <rect x="-14" y="-4" width="92" height="54" rx="9" fill="#efe7d6" stroke="#c9b48e" stroke-width="1.5"/>
+          <path d="M2 38 L2 8 L34 38 Z" fill="none" stroke="#9e7a53" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M48 8 L58 38 M48 8 L38 38 M43 24 h10" stroke="#3a362f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(164,236)">
+          <rect x="-14" y="-4" width="92" height="54" rx="9" fill="#efe7d6" stroke="#c9b48e" stroke-width="1.5"/>
+          <path d="M2 38 h50" stroke="#3a362f" stroke-width="2"/>
+          <rect x="6" y="20" width="9" height="18" fill="#9e7a53"/><rect x="21" y="12" width="9" height="26" fill="#c9a24b"/><rect x="36" y="24" width="9" height="14" fill="#9e7a53"/>
+          <text x="55" y="22" font-family="Georgia,serif" font-size="22" fill="#823f30">€</text>
+        </g>
+        <g transform="translate(272,236)">
+          <rect x="-14" y="-4" width="92" height="54" rx="9" fill="#efe7d6" stroke="#c9b48e" stroke-width="1.5"/>
+          <rect x="2" y="6" width="54" height="36" rx="4" fill="none" stroke="#3a362f" stroke-width="2"/>
+          <path d="M2 17 h54 M16 6 v-5 M42 6 v-5" stroke="#3a362f" stroke-width="2"/>
+          <g fill="#9e7a53"><rect x="9" y="23" width="8" height="6"/><rect x="23" y="23" width="8" height="6"/><rect x="37" y="23" width="8" height="6"/><rect x="9" y="33" width="8" height="6"/><rect x="23" y="33" width="8" height="6" fill="#c9a24b"/></g>
+        </g>
+      </svg>
+      <div class="wtag" style="font-size:13px;color:var(--muted)">Budget prévisionnel — Direction technique</div>
     </div>
-  </form>
+    <div class="wform">
+      <div id="wauth">
+        <div class="wk">Accès sécurisé</div>
+        <h2 id="wtitle">Bienvenue</h2>
+        <p class="wsub" id="wsub">Connectez-vous pour accéder au budget prévisionnel.</p>
+        <div class="wseg">
+          <button type="button" id="wseg-login" class="on">Se connecter</button>
+          <button type="button" id="wseg-signup">Créer un accès</button>
+        </div>
+        <form id="wform-el" autocomplete="on">
+          <div class="wrow2 hide" id="wnames">
+            <input id="w-first" type="text" placeholder="Prénom" autocomplete="given-name">
+            <input id="w-last" type="text" placeholder="Nom" autocomplete="family-name">
+          </div>
+          <input id="w-email" type="email" placeholder="email@exemple.fr" autocomplete="email" required>
+          <input id="w-pass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password" required>
+          <label class="wshow"><input type="checkbox" id="w-show"> Afficher le mot de passe</label>
+          <button type="submit" class="wbtn" id="w-submit">Se connecter</button>
+        </form>
+        <button type="button" class="wlink" id="w-forgot">Mot de passe oublié ?</button>
+        <div class="wmsg" id="w-msg" role="status" aria-live="polite"></div>
+      </div>
+      <div id="wreset" class="hide">
+        <div class="wk">Mot de passe oublié</div>
+        <h2>Réinitialiser</h2>
+        <p class="wsub">Entrez votre e-mail : vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+        <form id="wreset-el">
+          <input id="wr-email" type="email" placeholder="email@exemple.fr" autocomplete="email" required>
+          <button type="submit" class="wbtn">Envoyer le lien</button>
+        </form>
+        <button type="button" class="wlink" id="wr-back">← Retour à la connexion</button>
+        <div class="wmsg" id="wr-msg" role="status" aria-live="polite"></div>
+      </div>
+      <div id="wnew" class="hide">
+        <div class="wk">Nouveau mot de passe</div>
+        <h2>Choisir un mot de passe</h2>
+        <p class="wsub">Saisissez votre nouveau mot de passe.</p>
+        <form id="wnew-el">
+          <input id="wn-pass" type="password" placeholder="Nouveau mot de passe (6 caractères min.)" autocomplete="new-password" required>
+          <label class="wshow"><input type="checkbox" id="wn-show"> Afficher le mot de passe</label>
+          <button type="submit" class="wbtn">Enregistrer</button>
+        </form>
+        <div class="wmsg" id="wn-msg" role="status" aria-live="polite"></div>
+      </div>
+      <div id="wpending" class="hide">
+        <div class="wk">Accès en attente</div>
+        <h2>Bonjour <span id="wp-name"></span></h2>
+        <p class="wsub">Votre compte est bien créé, mais l'accès n'a pas encore été autorisé. Transmettez votre e-mail à Arnaud pour qu'il vous ouvre l'accès en lecture.</p>
+        <button type="button" class="wbtn" id="wp-logout">Se déconnecter</button>
+        <div class="wmsg" id="wp-msg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -1472,7 +1605,11 @@ if(VIEWONLY)applyViewMode();
   if(VIEWONLY) return;
   if(!window.supabase||!window.supabase.createClient||!SUPA_URL||!SUPA_KEY){ if(btn){btn.textContent='☁︎ —';btn.title='Synchronisation indisponible (hors ligne)';} return; }
   let sb; try{ sb=window.supabase.createClient(SUPA_URL,SUPA_KEY); }catch(e){ return; }
-  let user=null, pushTimer=null, applyingRemote=false;
+  let user=null, pushTimer=null, applyingRemote=false, role=null, CLOUDVIEW=false, recovering=(location.hash||'').indexOf('type=recovery')>=0;
+  const OWNER_UID='d5a77db4-ac2f-4698-9daf-4a9539dcddeb';
+  const VIEW_SECTIONS=[['planning','Planning'],['frise','Frise'],['effectifs','Équipes'],['maquillage','Maquillage'],['studio','Studio'],['budget','Budget'],['prod','Production'],['recap','Récap'],['regles','Règles'],['docs','Docs']];
+  const _renderAllCV=renderAll; renderAll=function(){_renderAllCV.apply(this,arguments);if(CLOUDVIEW)lockInputs();};
+  const _setTabCV=setTab; setTab=function(){_setTabCV.apply(this,arguments);if(CLOUDVIEW)lockInputs();};
 
   function keyOf(p){return p._seed||p.id;}
   function mergeStores(L,R){
@@ -1516,50 +1653,135 @@ if(VIEWONLY)applyViewMode();
     } else { if(store.settings)store.settings.cloudSyncedOnce=true; pushNow(); }
     pulling=false;
   }
-  function pushNow(){if(!user)return;try{sb.from('budget_state').upsert({user_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(){},function(){});}catch(e){}}
-  function pushSoon(){if(!user)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,1200);}
+  function pushNow(){if(!user||role!=='owner')return;try{sb.from('budget_state').upsert({user_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(){},function(){});}catch(e){}publishShared();}
+  function pushSoon(){if(!user||role!=='owner')return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,1200);}
+  function publishShared(cb){if(!user||user.id!==OWNER_UID){if(cb)cb('notowner');return;}try{sb.from('shared_budget').upsert({owner_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'owner_id'}).then(function(r){if(cb)cb(r&&r.error?r.error.message:null);},function(e){if(cb)cb(String(e&&e.message||e));});}catch(e){if(cb)cb(String(e));}}
 
   const _persist=persist;
-  persist=function(){_persist.apply(this,arguments);if(!applyingRemote&&user)pushSoon();};
+  persist=function(){_persist.apply(this,arguments);if(!applyingRemote&&user&&role==='owner')pushSoon();};
 
-  function overlay(s){const o=document.getElementById('cloudLogin');if(o)o.style.display=s?'flex':'none';}
-  async function onAuth(u){user=u||null;setBtn(user);if(user){overlay(false);await pull();}}
+  /* ---- Lecture seule (invités) ---- */
+  function lockInputs(){document.querySelectorAll('.wrap input,.wrap select,.wrap textarea,.meta input,#prod').forEach(function(el){if(el.id==='projSelect')return;el.disabled=true;});}
+  function applyCloudView(sections){
+    VIEWONLY=true;CLOUDVIEW=true;document.body.classList.add('viewonly','cloudview');
+    ['projNew','projDup','projDel','projShare','projExport','projImport','btn-pdf','btn-xlsx'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});
+    document.querySelectorAll('#tabs .tab').forEach(function(b){var t=b.dataset.tab;var ok=(t!=='autorisations')&&sections.indexOf(t)>=0;b.style.display=ok?'':'none';});
+    var pb=document.querySelector('.projbar');
+    if(pb&&!document.getElementById('cloudban')){var ban=document.createElement('div');ban.id='cloudban';ban.className='viewban';ban.innerHTML='Accès en lecture seule — consultation uniquement, les valeurs ne sont pas modifiables.';pb.parentNode.insertBefore(ban,pb);}
+    reloadUI();lockInputs();
+    var first=sections.indexOf('recap')>=0?'recap':(sections[0]||'recap');setTab(first);lockInputs();
+  }
 
-  sb.auth.getSession().then(function(r){onAuth(r&&r.data&&r.data.session&&r.data.session.user);}).catch(function(){setBtn(null);});
-  sb.auth.onAuthStateChange(function(_e,session){onAuth(session&&session.user);});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&user)pull();});
-  window.addEventListener('focus',function(){if(user)pull();});
-  function isEditing(){const a=document.activeElement;if(!a)return false;const t=(a.tagName||'').toLowerCase();return t==='input'||t==='textarea'||t==='select'||a.isContentEditable;}
-  setInterval(function(){if(user&&!document.hidden&&!isEditing())pull();},20000);
+  /* ---- Accueil / portail ---- */
+  function greeting(name){var g=document.getElementById('greet');if(g){if(name){g.innerHTML='Bonjour <b>'+esc(name)+'</b> 👋';g.style.display='block';}else{g.style.display='none';}}}
+  function showGate(which){var w=document.getElementById('welcome');if(!w)return;['wauth','wreset','wnew','wpending'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.toggle('hide',id!==which);});w.classList.add('on');}
+  function hideGate(){var w=document.getElementById('welcome');if(w)w.classList.remove('on');}
+  function showPending(msg){var nm=(user&&user.user_metadata&&user.user_metadata.first_name)||((user&&user.email||'').split('@')[0]);var e=document.getElementById('wp-name');if(e)e.textContent=nm||'';if(msg){var s=document.querySelector('#wpending .wsub');if(s)s.textContent=msg;}showGate('wpending');}
 
-  if(btn)btn.addEventListener('click',function(){
-    if(user){if(confirm('Se déconnecter de la synchronisation ? Tes données restent sur cet appareil.'))sb.auth.signOut().then(function(){user=null;setBtn(null);});}
-    else overlay(true);
+  var vpulling=false;
+  async function pullViewer(){if(vpulling)return;vpulling=true;try{var r=await sb.from('shared_budget').select('data').eq('owner_id',OWNER_UID).maybeSingle();if(!r.error&&r.data&&r.data.data){var nd=r.data.data;if(JSON.stringify(store)!==JSON.stringify(nd)){store=nd;reloadUI();lockInputs();}}}catch(e){}vpulling=false;}
+  function pullActive(){if(role==='owner')pull();else if(role==='viewer')pullViewer();}
+
+  async function onAuth(u){
+    user=u||null;setBtn(user);
+    if(recovering){showGate('wnew');return;}
+    if(!user){role=null;showGate('wauth');return;}
+    if(user.id===OWNER_UID){role='owner';var tb=document.getElementById('tab-autorisations');if(tb)tb.style.display='inline-flex';greeting((user.user_metadata&&user.user_metadata.first_name)||'Arnaud');hideGate();accLoad();await pull();publishShared();return;}
+    role='viewer';
+    var ac=null;try{var r=await sb.from('access_control').select('sections,first_name,last_name').eq('email',(user.email||'').toLowerCase()).maybeSingle();if(!r.error)ac=r.data;}catch(e){}
+    if(!ac){showPending('Votre compte est bien créé, mais l\'accès n\'a pas encore été autorisé. Transmettez votre e-mail à Arnaud pour qu\'il vous ouvre l\'accès en lecture.');return;}
+    var sections=Array.isArray(ac.sections)?ac.sections:[];
+    greeting(ac.first_name||((user.email||'').split('@')[0]));
+    var data=null;try{var r2=await sb.from('shared_budget').select('data').eq('owner_id',OWNER_UID).maybeSingle();if(!r2.error&&r2.data)data=r2.data.data;}catch(e){}
+    if(!data||!Array.isArray(data.projects)||!data.projects.length){showPending('Les données ne sont pas encore publiées par l\'administrateur. Réessayez un peu plus tard.');return;}
+    store=data;applyCloudView(sections.length?sections:['recap']);hideGate();
+  }
+
+  /* ---- Autorisations (propriétaire) ---- */
+  function accStatus(t,cls){var s=document.getElementById('acc-status');if(s){s.textContent=t||'';s.className='status '+(cls||'');if(t)setTimeout(function(){if(s&&s.textContent===t)s.textContent='';},4500);}}
+  function accLoad(){if(!user||user.id!==OWNER_UID)return;sb.from('access_control').select('email,first_name,last_name,sections').eq('owner_id',user.id).then(function(r){if(r.error){accStatus('Erreur de chargement : '+r.error.message,'err');return;}accRender(r.data||[]);});}
+  function accRender(rows){var el=document.getElementById('acc-list');if(!el)return;
+    rows.sort(function(a,b){return (a.email||'').localeCompare(b.email||'');});
+    if(!rows.length){el.innerHTML='<p class="note">Aucune personne autorisée pour l\'instant. Ajoutez un e-mail ci-dessus, puis cochez les sections qu\'elle pourra consulter.</p>';return;}
+    el.innerHTML=rows.map(function(p){var nm=((p.first_name||'')+' '+(p.last_name||'')).trim();var secs=Array.isArray(p.sections)?p.sections:[];
+      var chks=VIEW_SECTIONS.map(function(s){var on=secs.indexOf(s[0])>=0;return '<label class="chk'+(on?' on':'')+'"><input type="checkbox" data-accsec="'+s[0]+'" data-email="'+esc(p.email)+'"'+(on?' checked':'')+'>'+esc(s[1])+'</label>';}).join('');
+      var head=nm?('<h4>'+esc(nm)+' <span class="em">· '+esc(p.email)+'</span></h4>'):('<h4><span class="em">'+esc(p.email)+'</span> <span class="em">(inscription en attente)</span></h4>');
+      return '<div class="acc-person"><div class="acc-top">'+head+'<button class="minibtn danger" type="button" data-accdel="'+esc(p.email)+'">Retirer l\'accès</button></div><div class="acc-secs">'+chks+'</div></div>';
+    }).join('');
+  }
+
+  /* ---- Session + écouteurs ---- */
+  var hasTok=false;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>=0){hasTok=true;break;}}}catch(e){}
+  if(recovering)showGate('wnew');else if(!hasTok)showGate('wauth');
+  sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;onAuth(s&&s.user);}).catch(function(){showGate('wauth');});
+  sb.auth.onAuthStateChange(function(ev,session){if(ev==='PASSWORD_RECOVERY'){recovering=true;showGate('wnew');return;}onAuth(session&&session.user);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&user)pullActive();});
+  window.addEventListener('focus',function(){if(user)pullActive();});
+  function isEditing(){var a=document.activeElement;if(!a)return false;var t=(a.tagName||'').toLowerCase();return t==='input'||t==='textarea'||t==='select'||a.isContentEditable;}
+  setInterval(function(){if(user&&!document.hidden&&!isEditing())pullActive();},20000);
+
+  if(btn)btn.addEventListener('click',function(){if(user){if(confirm('Se déconnecter ?'))sb.auth.signOut().then(function(){try{location.reload();}catch(e){}});}else showGate('wauth');});
+
+  /* ---- Portail : connexion / inscription ---- */
+  var mode='login';
+  function wmsg(t,cls){var m=document.getElementById('w-msg');if(m){m.textContent=t||'';m.className='wmsg'+(cls?' '+cls:'');}}
+  function setMode(m){mode=m;
+    var a=document.getElementById('wseg-login'),b2=document.getElementById('wseg-signup');if(a)a.classList.toggle('on',m==='login');if(b2)b2.classList.toggle('on',m==='signup');
+    var nm=document.getElementById('wnames');if(nm)nm.classList.toggle('hide',m!=='signup');
+    var sub=document.getElementById('w-submit');if(sub)sub.textContent=(m==='signup')?'Créer mon accès':'Se connecter';
+    var p=document.getElementById('w-pass');if(p)p.setAttribute('autocomplete',m==='signup'?'new-password':'current-password');
+    var ws=document.getElementById('wsub');if(ws)ws.textContent=(m==='signup')?"Créez votre accès en lecture seule (votre e-mail doit avoir été autorisé).":'Connectez-vous pour accéder au budget prévisionnel.';
+    wmsg('');
+  }
+  var segL=document.getElementById('wseg-login'),segS=document.getElementById('wseg-signup');
+  if(segL)segL.addEventListener('click',function(){setMode('login');});
+  if(segS)segS.addEventListener('click',function(){setMode('signup');});
+  var wshow=document.getElementById('w-show');if(wshow)wshow.addEventListener('change',function(){var p=document.getElementById('w-pass');if(p)p.type=this.checked?'text':'password';});
+  var wfe=document.getElementById('wform-el');
+  if(wfe)wfe.addEventListener('submit',function(e){e.preventDefault();
+    var em=(document.getElementById('w-email').value||'').trim();var pw=document.getElementById('w-pass').value||'';if(!em||!pw)return;
+    if(mode==='signup'){
+      var fn=(document.getElementById('w-first').value||'').trim();var ln=(document.getElementById('w-last').value||'').trim();
+      if(!fn){wmsg('Veuillez indiquer votre prénom.','err');return;}
+      if(pw.length<6){wmsg('Mot de passe : 6 caractères minimum.','err');return;}
+      wmsg('Création du compte…');
+      sb.auth.signUp({email:em,password:pw,options:{data:{first_name:fn,last_name:ln}}}).then(function(r){
+        if(r&&r.error){var m=r.error.message||'';if(/already registered|already exists|User already/i.test(m))wmsg('Un compte existe déjà avec cet e-mail. Utilisez « Se connecter ».','err');else wmsg('Erreur : '+m,'err');}
+        else wmsg('Compte créé ✓','ok');
+      });
+    } else {
+      wmsg('Connexion…');
+      sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r&&r.error)wmsg('E-mail ou mot de passe incorrect.','err');else wmsg('Connexion réussie ✓','ok');});
+    }
   });
-  const cf=document.getElementById('cloudForm');
-  if(cf)cf.addEventListener('submit',function(e){
-    e.preventDefault();
-    const em=(document.getElementById('cloudEmail').value||'').trim();
-    const pw=(document.getElementById('cloudPass').value||'');
-    if(!em||!pw)return;
-    const msg=document.getElementById('cloudMsg');msg.textContent='Connexion…';
-    sb.auth.signUp({email:em,password:pw}).then(function(r){
-      if(r&&r.error){
-        const m=r.error.message||'';
-        if(/already registered|already exists|User already/i.test(m)){
-          sb.auth.signInWithPassword({email:em,password:pw}).then(function(r2){
-            msg.textContent=(r2&&r2.error)?'Mot de passe incorrect pour ce compte.':'Connexion réussie ✓';
-          });
-        } else { msg.textContent='Erreur : '+m; }
-      } else { msg.textContent='Compte créé et connecté ✓'; }
-    });
+  var wf=document.getElementById('w-forgot');if(wf)wf.addEventListener('click',function(){var e=document.getElementById('wr-email'),s=document.getElementById('w-email');if(e&&s)e.value=s.value||'';showGate('wreset');});
+  var wrb=document.getElementById('wr-back');if(wrb)wrb.addEventListener('click',function(){showGate('wauth');});
+  var wre=document.getElementById('wreset-el');
+  if(wre)wre.addEventListener('submit',function(e){e.preventDefault();var em=(document.getElementById('wr-email').value||'').trim();if(!em)return;var m=document.getElementById('wr-msg');m.className='wmsg';m.textContent='Envoi…';
+    sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(function(r){if(r&&r.error){m.className='wmsg err';m.textContent='Erreur : '+(r.error.message||'');}else{m.className='wmsg ok';m.textContent='Si un compte existe, un e-mail de réinitialisation vient d\'être envoyé. Vérifiez votre boîte (et les spams).';}});
   });
-  const cs=document.getElementById('cloudShow');if(cs)cs.addEventListener('change',function(){const p=document.getElementById('cloudPass');if(p)p.type=cs.checked?'text':'password';});
-  const cc=document.getElementById('cloudCancel');if(cc)cc.addEventListener('click',function(){overlay(false);});
+  var wns=document.getElementById('wn-show');if(wns)wns.addEventListener('change',function(){var p=document.getElementById('wn-pass');if(p)p.type=this.checked?'text':'password';});
+  var wne=document.getElementById('wnew-el');
+  if(wne)wne.addEventListener('submit',function(e){e.preventDefault();var pw=document.getElementById('wn-pass').value||'';var m=document.getElementById('wn-msg');if(pw.length<6){m.className='wmsg err';m.textContent='6 caractères minimum.';return;}m.className='wmsg';m.textContent='Enregistrement…';
+    sb.auth.updateUser({password:pw}).then(function(r){if(r&&r.error){m.className='wmsg err';m.textContent='Erreur : '+(r.error.message||'');}else{m.className='wmsg ok';m.textContent='Mot de passe mis à jour ✓';recovering=false;setTimeout(function(){showGate('wauth');},1300);}});
+  });
+  var wpl=document.getElementById('wp-logout');if(wpl)wpl.addEventListener('click',function(){sb.auth.signOut().then(function(){try{location.reload();}catch(e){}});});
+
+  /* ---- Autorisations : actions ---- */
+  var accAddBtn=document.getElementById('acc-add-btn');
+  if(accAddBtn)accAddBtn.addEventListener('click',function(){var em=(document.getElementById('acc-email').value||'').trim().toLowerCase();if(!em||em.indexOf('@')<1){accStatus('E-mail invalide.','err');return;}sb.from('access_control').upsert({email:em,owner_id:user.id,sections:['recap']},{onConflict:'email'}).then(function(r){if(r.error){accStatus('Erreur : '+r.error.message,'err');return;}document.getElementById('acc-email').value='';accStatus('Accès autorisé pour '+em+' — section « Récap » par défaut, ajustez les cases ci-dessous.','ok');accLoad();});});
+  var accPub=document.getElementById('acc-publish');
+  if(accPub)accPub.addEventListener('click',function(){accStatus('Publication…');publishShared(function(err){accStatus(err?('Erreur : '+err):'Données publiées pour les invités ✓',err?'err':'ok');});});
+  var accListEl=document.getElementById('acc-list');
+  if(accListEl){
+    accListEl.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.accsec)return;var em=t.dataset.email;var secs=[];document.querySelectorAll('#acc-list input[data-accsec]').forEach(function(c){if(c.dataset.email===em&&c.checked)secs.push(c.dataset.accsec);});var lab=t.closest('.chk');if(lab)lab.classList.toggle('on',t.checked);sb.from('access_control').update({sections:secs}).eq('email',em).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else accStatus('Sections mises à jour pour '+em+'.','ok');});});
+    accListEl.addEventListener('click',function(e){var b=e.target.closest('[data-accdel]');if(!b)return;var em=b.dataset.accdel;if(b.dataset.arm){sb.from('access_control').delete().eq('email',em).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else{accStatus('Accès retiré pour '+em+'.','ok');accLoad();}});}else{var o=b.textContent;b.dataset.arm='1';b.textContent='Confirmer ?';setTimeout(function(){if(b){b.textContent=o;delete b.dataset.arm;}},4000);}});
+  }
+
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v95';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v96';})();
 </script>
 </body>
 </html>
