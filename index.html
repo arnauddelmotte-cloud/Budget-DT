@@ -1114,7 +1114,7 @@ function renderHsup(){const el=document.getElementById('hsup-body');if(!el)retur
  el.innerHTML=w+s+note;}
 
 /* ============ rendu ============ */
-function buildHead(){let h='<th class="act">Service</th>';DEPTS.forEach(d=>h+=`<th>${d.short}</th>`);h+='<th>Jours</th><th style="text-align:right;padding-right:10px">Coût</th>';document.getElementById('head-row').innerHTML=h;}
+function buildHead(){let h='<th class="act">Service</th>';DEPTS.forEach(d=>h+=`<th>${d.short}</th>`);h+='<th>Jours</th><th style="text-align:center">Coût</th>';document.getElementById('head-row').innerHTML=h;}
 function buildBody(){const mode=store.settings.matMode;document.getElementById('mx-body').innerHTML=ACTS.map(a=>{const st=state.act[a.key];
  let c=`<td class="act"><div class="nm">${a.label}</div><div class="src">${a.src}</div></td>`;
  DEPTS.forEach(d=>{let cell;
@@ -1817,7 +1817,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v116';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v117';})();
 </script>
 </body>
 </html>
