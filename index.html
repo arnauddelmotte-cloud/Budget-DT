@@ -853,7 +853,7 @@ function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.
  else if(SHOWSET.has(T))planEvents().filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>out.push({f:+e.deb,t:+e.fin,label:labelOf(e.type),src:e.type==='mise'?miseKeyFor(n):e.type}));
  else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
  out.sort((a,b)=>a.f-b.f);return out;}
-function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
+function slotsText(slots){const by=[];slots.forEach(s=>{const L=by[by.length-1];const r=`${s.f}h–${s.t}h`;if(L&&L.label===s.label)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
 let calEdit=new Set();let evEdit=new Set();let patEdit=false;let peEdit=false,trEdit=false,frEdit=false;
 function calLineText(type,n,prevType){let slots=daySlots(type,n);if(ENT_T.includes(prevType)){const rg=ENT_T.includes(type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}slots.sort((a,b)=>a.f-b.f);return slots.length?slotsText(slots):labelOf(type);}
 function ovChips(srcKey){return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>{const t=totOf(srcKey,d.key),p=Math.min(permOf(srcKey,d.key),t),i=effOf(srcKey,d.key);return `<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <span class="tp">${t}/${p}/</span><b>${i}</b></span>`;}).join('');}
@@ -861,7 +861,7 @@ function tlItem(type,s,e,days,forceLabel){const col=TLCOL[type]||'#b2801f';const
  const dr=(s===e)?frShort(s):(frShort(s)+' – '+frShort(e));let body='';
  if(type==='relache'){}
  else if(type==='mspstudio'){const c=ovChips('mspstudio'),o=tlInt('mspstudio');body=`<div class="tl-slot"><span class="hr">journée (${state.plan.studioHj||8} h)</span>${c?`<div class="tl-depts">${c}</div>`:'<span class="tl-sum" style="margin:0">—</span>'}</div><div class="tl-sum">${o.tot} au total · ${o.perm} permanents</div>`;}
- else{const slots=daySlots(type,s);
+ else{const slots=daySlots(type,s);slots.sort((a,b)=>a.f-b.f);
   body=slots.map(sl=>{const c=ovChips(sl.src);return `<div class="tl-slot"><span class="hr">${sl.f}h–${sl.t}h</span><span class="slab">${esc(sl.label)}</span>${c?`<div class="tl-depts">${c}</div>`:'<span class="tl-sum" style="margin:2px 0 0">couvert par les permanents</span>'}</div>`;}).join('');
   const o=tlInt(type);body+=`<div class="tl-sum">${o.tot} au total · ${o.perm} permanents mobilisés</div>`;
   if(ENT_T.includes(type)){const c=ovChips('entretien');if(c)body+=`<div class="tl-ovl"><span class="ov-lbl">+ Entretien costumes le lendemain (8h–12h, 14h–18h)</span>${c}</div>`;}}
@@ -1426,7 +1426,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v86';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v87';})();
 </script>
 </body>
 </html>
