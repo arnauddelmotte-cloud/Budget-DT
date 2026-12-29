@@ -326,7 +326,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <button class="tab" type="button" data-tab="frise" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h16M4 18h6"/><circle cx="16" cy="6" r="1.3"/><circle cx="21" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/></svg>Frise</button>
   <button class="tab" type="button" data-tab="effectifs" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.6a3 3 0 0 1 0 4.8M20.5 20c0-2.4-1.6-4-3.6-4.6"/></svg>Équipes</button>
   <button class="tab" type="button" data-tab="maquillage" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 9.5 10 19H5v-5z"/><path d="M12.5 6.5 17.5 11.5"/></svg>Maquillage</button>
-  <button class="tab" type="button" data-tab="studio" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5l-2 4M13 5l-2 4M18 5l-2 4"/></svg>Studio</button>
+  <button class="tab" type="button" data-tab="studio" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5l-2 4M13 5l-2 4M18 5l-2 4"/></svg>Studio / Prépa</button>
   <button class="tab" type="button" data-tab="budget" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7.5a5 5 0 1 0 0 9"/><path d="M4 11h8M4 14h8"/></svg>Budget</button>
   <button class="tab" type="button" data-tab="prod" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12H3z"/><path d="M3 7l2-3h14l2 3M12 11v4M9 13h6"/></svg>Production</button>
   <button class="tab" type="button" data-tab="recap" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12.5h6M9 16h6"/></svg>Récap</button>
@@ -573,7 +573,8 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
       <span class="round-ctl">Budget arrondi au supérieur
         <span class="seg" id="roundSeg"><button type="button" data-step="500">500 €</button><button type="button" data-step="1000">1000 €</button></span></span>
     </div>
-    <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Prépa</th><th style="text-align:right">Budget</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
+    <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Prépa</th><th style="text-align:right">Budget DT</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
+    <p class="hint" style="margin:10px 2px 0;line-height:1.5"><b>Budget DT</b> : estimation du coût technique par la Direction technique (prévisionnel arrondi au supérieur, préparation incluse). Ces montants peuvent différer de ceux de la Production ; la colonne Écart sert à discuter ces différences.</p>
   </section>
 
   <section id="prodrecap-sec">
@@ -1413,7 +1414,7 @@ document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspd
  function hbody(lc){return function(d){if(d.section!=='head')return;d.cell.styles.halign=(lc.indexOf(d.column.index)>=0)?'left':'right';};}
  // récap
  if(ex.recap){let y=title(newPage(),'Récapitulatif budgétaire');let budI=0;const PD=prepDist();const body=DEPTS.map(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,b=ceilTo(dd.cost+prep,step);budI+=b;return [d.label,d.forfaitJour?numP(dd.hours)+' j':numP(dd.hours),eurP(dd.cost),prep?eurP(prep):'—',eurP(b)];});
-  doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Prépa','Budget']],body,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}},didParseCell:hr(1,2,3,4),margin:{left:M,right:M},foot:[['Total intermittent','',eurP(r.interm),PD.intermSum?eurP(PD.intermSum):'—',eurP(budI)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
+  doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Prépa','Budget DT']],body,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}},didParseCell:hr(1,2,3,4),margin:{left:M,right:M},foot:[['Total intermittent','',eurP(r.interm),PD.intermSum?eurP(PD.intermSum):'—',eurP(budI)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
   const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie]];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT]);}ab.push(['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports]);if(PD.other>0)ab.push(['Préparation (autre)',PD.other]);
   doc.autoTable({startY:doc.lastAutoTable.finalY+14,head:[['Autres postes','Montant']],body:ab.map(x=>[x[0],eurP(x[1])]),styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},didParseCell:hr(1),margin:{left:M,right:M}});
   let y3=doc.lastAutoTable.finalY+18,gBud=budI+ab.reduce((s,x)=>s+x[1],0);doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
@@ -1503,7 +1504,7 @@ document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLS
   XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));any=true;};
  const ed=frDate(new Date().toISOString().slice(0,10));
  if(ex.pagedegarde)add('Page de garde',[['Opéra Orchestre National Montpellier'],[state.production||''],['Budget prévisionnel — Direction technique'],[],['Représentations',datesLabel()],['Édité le',ed]],[{wch:34},{wch:24}]);
- if(ex.recap){let budI=0;const PD=prepDist();const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Arrondi',step+' € (supérieur)'],[],['Poste','Heures','Prévi (€)','Prépa (€)','Budget (€)','Écart (€)']];
+ if(ex.recap){let budI=0;const PD=prepDist();const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Arrondi',step+' € (supérieur)'],[],['Poste','Heures','Prévi (€)','Prépa (€)','Budget DT (€)','Écart (€)']];
   DEPTS.forEach(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,b=ceilTo(dd.cost+prep,step);budI+=b;rc.push([d.label,d.forfaitJour?Math.round(dd.hours)+' j':Math.round(dd.hours),Math.round(dd.cost),Math.round(prep),b,b-Math.round(dd.cost)-Math.round(prep)]);});
   rc.push(['Total intermittent','',Math.round(r.interm),Math.round(PD.intermSum),budI,budI-Math.round(r.interm)-Math.round(PD.intermSum)]);rc.push([]);
   const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie]];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT]);}ab.push(['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports]);
@@ -1807,7 +1808,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v109';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v110';})();
 </script>
 </body>
 </html>
