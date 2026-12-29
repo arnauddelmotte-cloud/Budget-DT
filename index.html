@@ -142,7 +142,7 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .cloudcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .cloudcard h3{margin:0 0 8px}
 .cloudcard p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
-.cloudcard input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:44px;box-sizing:border-box}
+.cloudcard input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:44px;box-sizing:border-box;margin-bottom:8px}
 .cloudmsg{min-height:18px;margin:10px 0;font-size:13px;color:var(--accent)}
 .cloudbtns{display:flex;gap:8px;justify-content:flex-end}
 .calday.editing{align-items:flex-start;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:8px}
@@ -638,12 +638,13 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 <div id="cloudLogin" class="cloudlogin">
   <form id="cloudForm" class="cloudcard">
     <h3>Synchronisation cloud</h3>
-    <p>Saisis ton adresse e-mail : tu recevras un lien de connexion. Tes budgets seront alors sauvegardés et synchronisés sur tous tes appareils.</p>
+    <p>Connecte-toi avec ton e-mail et un mot de passe. La première fois, cela crée ton compte ; ensuite tu te reconnectes avec les mêmes identifiants, sur tous tes appareils.</p>
     <input id="cloudEmail" type="email" placeholder="ton.email@exemple.fr" autocomplete="email" required>
+    <input id="cloudPass" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" required>
     <div class="cloudmsg" id="cloudMsg"></div>
     <div class="cloudbtns">
       <button type="button" class="minibtn" id="cloudCancel">Annuler</button>
-      <button type="submit" class="minibtn calvalid">Recevoir le lien</button>
+      <button type="submit" class="minibtn calvalid">Se connecter</button>
     </div>
   </form>
 </div>
@@ -1526,17 +1527,26 @@ if(VIEWONLY)applyViewMode();
   const cf=document.getElementById('cloudForm');
   if(cf)cf.addEventListener('submit',function(e){
     e.preventDefault();
-    const em=(document.getElementById('cloudEmail').value||'').trim();if(!em)return;
-    const msg=document.getElementById('cloudMsg');msg.textContent='Envoi du lien…';
-    sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
-      msg.textContent=(r&&r.error)?('Erreur : '+r.error.message):'Lien envoyé ✓ Ouvre ta boîte mail sur cet appareil et clique le lien.';
+    const em=(document.getElementById('cloudEmail').value||'').trim();
+    const pw=(document.getElementById('cloudPass').value||'');
+    if(!em||!pw)return;
+    const msg=document.getElementById('cloudMsg');msg.textContent='Connexion…';
+    sb.auth.signUp({email:em,password:pw}).then(function(r){
+      if(r&&r.error){
+        const m=r.error.message||'';
+        if(/already registered|already exists|User already/i.test(m)){
+          sb.auth.signInWithPassword({email:em,password:pw}).then(function(r2){
+            msg.textContent=(r2&&r2.error)?'Mot de passe incorrect pour ce compte.':'Connexion réussie ✓';
+          });
+        } else { msg.textContent='Erreur : '+m; }
+      } else { msg.textContent='Compte créé et connecté ✓'; }
     });
   });
   const cc=document.getElementById('cloudCancel');if(cc)cc.addEventListener('click',function(){overlay(false);});
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v91';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v92';})();
 </script>
 </body>
 </html>
