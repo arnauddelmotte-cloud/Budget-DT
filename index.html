@@ -1501,12 +1501,16 @@ if(VIEWONLY)applyViewMode();
     let row;
     try{const r=await sb.from('budget_state').select('data').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;row=r.data;}catch(e){return;}
     if(row&&row.data){
-      const merged=mergeStores(store,row.data);
+      const remote=row.data;
+      const onlySeeds=(store.projects||[]).every(function(p){return !!p._seed;});
+      const firstSync=!(store.settings&&store.settings.cloudSyncedOnce);
+      let merged=(firstSync&&onlySeeds&&remote.projects&&remote.projects.length)?remote:mergeStores(store,remote);
+      merged.settings=merged.settings||{};merged.settings.cloudSyncedOnce=true;
       store=merged;
       applyingRemote=true;try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}applyingRemote=false;
       reloadUI();
       pushSoon();
-    } else { pushNow(); }
+    } else { if(store.settings)store.settings.cloudSyncedOnce=true; pushNow(); }
   }
   function pushNow(){if(!user)return;try{sb.from('budget_state').upsert({user_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(){},function(){});}catch(e){}}
   function pushSoon(){if(!user)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,1200);}
@@ -1549,7 +1553,7 @@ if(VIEWONLY)applyViewMode();
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v93';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v94';})();
 </script>
 </body>
 </html>
