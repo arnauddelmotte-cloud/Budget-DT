@@ -756,6 +756,9 @@ function totOf(t,d){const a=actRef(t);if(!a)return 0;if(t==='mise_mso'&&(d==='ha
 function permOf(t,d){const a=actRef(t);if(!a)return 0;if(t==='mise_mso'&&(d==='hab'||d==='maq'))return 0;return a.perm[d]||0;}
 const effOf=(k,d)=>Math.max(0,totOf(k,d)-permOf(k,d));
 function miseKeyFor(n){const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache');return (evs.some(e=>e.type==='mso')&&!evs.some(e=>['repr','gepiano','prege','gen'].includes(e.type)))?'mise_mso':'mise';}
+const MISE_BEFORE=new Set(['gepiano','mso','prege','gen','repr']);
+function autoMises(events){const out=events.slice();events.forEach(e=>{if(!MISE_BEFORE.has(e.type)||e.deb===''||e.deb==null)return;const t=+e.deb;if(events.some(m=>m.type==='mise'&&m.date===e.date&&+m.deb<=t-1&&+m.fin>=t))return;out.push({type:'mise',date:e.date,deb:t-1,fin:t,_auto:true});});return out;}
+function planEvents(){return autoMises(state.plan.events||[]);}
 const peLine=l=>(+l.salJ||0)*(+l.nbJ||0)+(+l.transport||0)+(+l.defJ||0)*(+l.nbJDef||0)+(+l.tarifNuit||0)*(+l.nbNuit||0);
 const prepLine=l=>(+l.interm||0)*(+l.hj||0)*(+l.jours||0)*(+l.tarif||0);
 function autresDetail(){
@@ -779,7 +782,7 @@ function computeEngine(){
  function addEff(srcKey,plist,chargeKey){const hh=hoursOf(plist);if(!hh)return;DK.forEach(d=>{const add=effOf(srcKey,d)*hh;if(!add)return;dept[d].hours+=add;dept[d].cost+=add*rate(d);actC[chargeKey]+=add*rate(d);});}
  function addMaq(srcKey,hours,chargeKey){const add=effOf(srcKey,'maq')*hours;if(!add)return;dept.maq.hours+=add;dept.maq.cost+=add*rate('maq');actC[chargeKey]+=add*rate('maq');}
  const REAL=(state.hcount==='reel'),EVSET=new Set([...SHOWSET,...GENSET,'mise_mso']);
- const evServices=n=>{const evs=(plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null&&EVSET.has(e.type)).map(e=>({k:e.type==='mise'?miseKeyFor(n):e.type,s:+e.deb,f:+e.fin})).sort((a,b)=>a.s-b.s);const svc=[];evs.forEach(e=>{const L=svc[svc.length-1];if(L&&L.k===e.k&&e.s<=L.f){L.f=Math.max(L.f,e.f);}else svc.push({k:e.k,s:e.s,f:e.f});});return svc.map(x=>({k:x.k,hours:Math.max(0,x.f-x.s)}));};
+ const evServices=n=>{const evs=planEvents().filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null&&EVSET.has(e.type)).map(e=>({k:e.type==='mise'?miseKeyFor(n):e.type,s:+e.deb,f:+e.fin})).sort((a,b)=>a.s-b.s);const svc=[];evs.forEach(e=>{const L=svc[svc.length-1];if(L&&L.k===e.k&&e.s<=L.f){L.f=Math.max(L.f,e.f);}else svc.push({k:e.k,s:e.s,f:e.f});});return svc.map(x=>({k:x.k,hours:Math.max(0,x.f-x.s)}));};
  cal.days.forEach(day=>{const n=day.n,T=day.type,c=compOf(dstr(n),T,n),seen=new Set();const CK=A=>(A==='mise'||A==='mise_mso')?'repr':A;
   for(let i=0;i<5;i++){const A=c[i];if(!A)continue;if(!(REAL&&EVSET.has(A)))addEff(A,[i],CK(A));seen.add(A);}
   const jmk=new Set();seen.forEach(A=>jmk.add(CK(A)));jmk.forEach(K=>{jm[K]=(jm[K]||0)+1;});
@@ -831,8 +834,8 @@ function autoComp(T,n){const c={};
  if(T==='dech'||T==='mont'||T==='demont')patPl(T).forEach(i=>c[i]=T);
  else if(T==='svclum')patPl('svclum').forEach(i=>c[i]='svclum');
  else if(T==='msp'){patPl('svclum').forEach(i=>c[i]='svclum');patPl('msp').filter(i=>i>=2).forEach(i=>c[i]='msp');}
- else if(GENSET.has(T)){patPl('svclum').forEach(i=>c[i]='svclum');(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>{const k=e.type==='mise'?miseKeyFor(n):e.type;plagesOf(+e.deb,+e.fin).forEach(i=>c[i]=k);});}
- else if(SHOWSET.has(T))(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>{const k=e.type==='mise'?miseKeyFor(n):e.type;plagesOf(+e.deb,+e.fin).forEach(i=>c[i]=k);});
+ else if(GENSET.has(T)){patPl('svclum').forEach(i=>c[i]='svclum');planEvents().filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>{const k=e.type==='mise'?miseKeyFor(n):e.type;plagesOf(+e.deb,+e.fin).forEach(i=>c[i]=k);});}
+ else if(SHOWSET.has(T))planEvents().filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>{const k=e.type==='mise'?miseKeyFor(n):e.type;plagesOf(+e.deb,+e.fin).forEach(i=>c[i]=k);});
  else if(T==='present'){evUnionIdx(n).forEach(i=>c[i]='present');const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)patPl('msp').filter(i=>i>=2).forEach(i=>c[i]='msp');}
  return c;}
 function compOf(iso,T,n){const c=autoComp(T,n);const ov=(state.plan.slotOv||{})[iso]||{};Object.keys(ov).forEach(k=>{const i=+k;if(ov[k]==='rien')delete c[i];else c[i]=ov[k];});return c;}
@@ -841,8 +844,8 @@ function evUnionIdx(n){const set=new Set();(state.plan.events||[]).forEach(e=>{i
 function evSlots(n,label,src){return (state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).map(e=>({f:+e.deb,t:+e.fin,label,src}));}
 function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.push({f:r.f,t:r.t,label,src}));
  if(isSimpleDay(T)){const c=compOf(dstr(n),T,n);for(let i=0;i<5;i++){const A=c[i];if(!A)continue;const[f,t]=PLAGES[i];const L=out[out.length-1];if(L&&L.src===A&&L.t===f)L.t=t;else out.push({f,t,label:labelOf(A),src:A});}}
- else if(GENSET.has(T)){add(mergeRanges(patPl('svclum')),'Service lumière','svclum');(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>out.push({f:+e.deb,t:+e.fin,label:labelOf(e.type),src:e.type==='mise'?miseKeyFor(n):e.type}));}
- else if(SHOWSET.has(T))(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>out.push({f:+e.deb,t:+e.fin,label:labelOf(e.type),src:e.type==='mise'?miseKeyFor(n):e.type}));
+ else if(GENSET.has(T)){add(mergeRanges(patPl('svclum')),'Service lumière','svclum');planEvents().filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>out.push({f:+e.deb,t:+e.fin,label:labelOf(e.type),src:e.type==='mise'?miseKeyFor(n):e.type}));}
+ else if(SHOWSET.has(T))planEvents().filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null).forEach(e=>out.push({f:+e.deb,t:+e.fin,label:labelOf(e.type),src:e.type==='mise'?miseKeyFor(n):e.type}));
  else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
  out.sort((a,b)=>a.f-b.f);return out;}
 function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
@@ -1410,7 +1413,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v82';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v83';})();
 </script>
 </body>
 </html>
