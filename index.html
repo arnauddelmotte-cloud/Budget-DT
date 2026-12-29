@@ -138,6 +138,13 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .calmod,.calvalid{margin-left:auto;flex:0 0 auto;font-size:12px;padding:6px 12px;min-height:34px}
 .calvalid{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
 .blkbar{display:flex;justify-content:flex-end;margin-bottom:10px}
+.cloudlogin{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px}
+.cloudcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.cloudcard h3{margin:0 0 8px}
+.cloudcard p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.cloudcard input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:44px;box-sizing:border-box}
+.cloudmsg{min-height:18px;margin:10px 0;font-size:13px;color:var(--accent)}
+.cloudbtns{display:flex;gap:8px;justify-content:flex-end}
 .calday.editing{align-items:flex-start;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:8px}
 .calday.edited .d{color:var(--accent);font-weight:500}
 .calday.edited .calmod{color:var(--accent);border-color:var(--accent)}
@@ -271,6 +278,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <button class="minibtn" id="projShare" type="button">Partager (lecture seule)</button>
     <button class="minibtn" id="projExport" type="button">Sauvegarde .json</button>
     <button class="minibtn" id="projImport" type="button">Importer</button>
+    <button class="minibtn" id="cloudBtn" type="button">☁︎ Se connecter</button>
     <input id="fileInput" type="file" accept="application/json,.json" hidden>
   </div>
   <div class="meta">
@@ -627,10 +635,23 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <div class="foot">Réplique complète du classeur Excel : dates → calendrier → heures par service (plage par plage) → budget intermittent par département, identique à l'Excel. Modèle permanents/intermittents, patron de service éditable, module maquillage, postes détaillés (personnel extérieur, frais, transports, préparation) et export à la carte. Chaque projet est enregistré sur cet appareil ; pensez à une Sauvegarde .json avant toute grosse mise à jour. <span id="build" style="color:var(--accent);font-weight:600"></span></div>
 </div>
 
+<div id="cloudLogin" class="cloudlogin">
+  <form id="cloudForm" class="cloudcard">
+    <h3>Synchronisation cloud</h3>
+    <p>Saisis ton adresse e-mail : tu recevras un lien de connexion. Tes budgets seront alors sauvegardés et synchronisés sur tous tes appareils.</p>
+    <input id="cloudEmail" type="email" placeholder="ton.email@exemple.fr" autocomplete="email" required>
+    <div class="cloudmsg" id="cloudMsg"></div>
+    <div class="cloudbtns">
+      <button type="button" class="minibtn" id="cloudCancel">Annuler</button>
+      <button type="submit" class="minibtn calvalid">Recevoir le lien</button>
+    </div>
+  </form>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 
@@ -702,11 +723,11 @@ const SEEDS=[{key:'lucie-ref-2026-12',ver:3,data:Object.assign({},LUCIE_SEED,{pr
 function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settings.seeded=[];
  if(!store.settings.seededV||typeof store.settings.seededV!=='object')store.settings.seededV={};let added=null;
  SEEDS.forEach(s=>{const ver=s.ver||1,prev=store.settings.seededV[s.key]||0,already=store.settings.seeded.includes(s.key);
-  if(!already){const p=newProject(s.data);p._seed=s.key;store.projects.push(p);store.settings.seeded.push(s.key);store.settings.seededV[s.key]=ver;if(!added&&/lucie/.test(s.key))added=p.id;}
+  if(!already){const p=newProject(s.data);p._seed=s.key;p.updatedAt=1;store.projects.push(p);store.settings.seeded.push(s.key);store.settings.seededV[s.key]=ver;if(!added&&/lucie/.test(s.key))added=p.id;}
   else if(ver>prev){let p=store.projects.find(x=>x._seed===s.key)||store.projects.find(x=>!x._seed&&(x.data&&x.data.production)===(s.data&&s.data.production));
    if(p){p._seed=s.key;p.data=cleanData(s.data);p.updatedAt=Date.now();}store.settings.seededV[s.key]=ver;}});
  return added;}
-function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning',friseMode:'v',seasons:['2026/2027','2027/2028','2028/2029']};}
+function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning',friseMode:'v',seasons:['2026/2027','2027/2028','2028/2029'],deleted:{}};}
 function seasonForDebut(iso){if(!iso||typeof iso!=='string')return '';const a=iso.split('-');const y=+a[0],m=+a[1];if(!y||!m)return '';const sy=(m>=9)?y:y-1;return sy+'/'+(sy+1);}
 function migrateSeasons(store){if(!Array.isArray(store.settings.seasons)||!store.settings.seasons.length)store.settings.seasons=['2026/2027','2027/2028','2028/2029'];
  store.projects.forEach(p=>{const s=seasonForDebut(p.data.plan&&p.data.plan.debut);if(s)p.data.season=s;});
@@ -714,7 +735,7 @@ function migrateSeasons(store){if(!Array.isArray(store.settings.seasons)||!store
 function loadStore(){let store=null;
  try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.projects)){s.projects.forEach(p=>p.data=cleanData(p.data));
    if(!s.settings)s.settings=defSettings();if(s.settings.roundStep!==500&&s.settings.roundStep!==1000)s.settings.roundStep=1000;
-   if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.tab)s.settings.tab='planning';if(!s.settings.friseMode)s.settings.friseMode='v';if(!s.settings.exportSel)s.settings.exportSel={};EXPORTS.forEach(e=>{if(s.settings.exportSel[e[0]]===undefined)s.settings.exportSel[e[0]]=true;});
+   if(!s.settings.matMode)s.settings.matMode='interm';if(!s.settings.tab)s.settings.tab='planning';if(!s.settings.friseMode)s.settings.friseMode='v';if(!s.settings.exportSel)s.settings.exportSel={};EXPORTS.forEach(e=>{if(s.settings.exportSel[e[0]]===undefined)s.settings.exportSel[e[0]]=true;});if(!s.settings.deleted)s.settings.deleted={};
    store=s;}}catch(e){}
  if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:defSettings(),currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
  const fs=applySeeds(store);migrateSeasons(store);if(fs)store.currentId=fs;else if(!store.currentId)store.currentId=(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
@@ -1226,7 +1247,7 @@ sel.addEventListener('change',()=>{store.currentId=sel.value;state=current().dat
 document.getElementById('projNew').addEventListener('click',()=>{const cs=state.season||'';const p=newProject();p.data.season=cs;store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();prod.focus();setStatus('Nouveau projet créé.','ok');});
 document.getElementById('projDup').addEventListener('click',()=>{const d=cleanData(JSON.parse(JSON.stringify(state)));d.production=(d.production||'Sans titre')+' (copie)';const p=newProject(d);store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet dupliqué.','ok');});
 const bDel=document.getElementById('projDel');let delArm=false,delT=null;
-bDel.addEventListener('click',()=>{if(store.projects.length<=1)return;if(!delArm){delArm=true;bDel.textContent='Confirmer ?';delT=setTimeout(()=>{delArm=false;bDel.textContent='Supprimer';},4000);return;}clearTimeout(delT);delArm=false;bDel.textContent='Supprimer';store.projects=store.projects.filter(p=>p.id!==store.currentId);store.currentId=store.projects[0].id;state=current().data;buildProjects();renderAll();persist();setStatus('Projet supprimé.','ok');});
+bDel.addEventListener('click',()=>{if(store.projects.length<=1)return;if(!delArm){delArm=true;bDel.textContent='Confirmer ?';delT=setTimeout(()=>{delArm=false;bDel.textContent='Supprimer';},4000);return;}clearTimeout(delT);delArm=false;bDel.textContent='Supprimer';const _dp=current();if(_dp){store.settings.deleted=store.settings.deleted||{};store.settings.deleted[_dp._seed||_dp.id]=Date.now();}store.projects=store.projects.filter(p=>p.id!==store.currentId);store.currentId=store.projects[0].id;state=current().data;buildProjects();renderAll();persist();setStatus('Projet supprimé.','ok');});
 
 /* ============ statut ============ */
 const statusEl=document.getElementById('status');let stT=null;
@@ -1438,7 +1459,84 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v90';})();
+
+/* ============ Synchronisation cloud (Supabase) ============ */
+(function(){
+  const SUPA_URL='https://wgqgkkgqvzpnzhupopqx.supabase.co';
+  const SUPA_KEY='sb_publishable_F4EVEkpEVcdoq0jQhZWQGg_p70IvFQ4';
+  const btn=document.getElementById('cloudBtn');
+  function setBtn(u){if(!btn)return;if(u){btn.textContent='☁︎ '+(u.email||'connecté');btn.title='Synchronisé sur vos appareils — cliquer pour se déconnecter';btn.classList.add('calvalid');}else{btn.textContent='☁︎ Se connecter';btn.title='Synchroniser les budgets sur tous vos appareils';btn.classList.remove('calvalid');}}
+  if(VIEWONLY) return;
+  if(!window.supabase||!window.supabase.createClient||!SUPA_URL||!SUPA_KEY){ if(btn){btn.textContent='☁︎ —';btn.title='Synchronisation indisponible (hors ligne)';} return; }
+  let sb; try{ sb=window.supabase.createClient(SUPA_URL,SUPA_KEY); }catch(e){ return; }
+  let user=null, pushTimer=null, applyingRemote=false;
+
+  function keyOf(p){return p._seed||p.id;}
+  function mergeStores(L,R){
+    if(!R||!Array.isArray(R.projects)) return L;
+    if(!L||!Array.isArray(L.projects)) return R;
+    const tomb={};
+    [R,L].forEach(S=>{const d=(S.settings&&S.settings.deleted)||{};Object.keys(d).forEach(k=>{tomb[k]=Math.max(tomb[k]||0,d[k]||0);});});
+    const by={};
+    function take(p){const k=keyOf(p);const ex=by[k];if(!ex||(p.updatedAt||0)>(ex.updatedAt||0))by[k]=p;}
+    (L.projects||[]).forEach(take);(R.projects||[]).forEach(take);
+    let projects=Object.keys(by).map(k=>by[k]).filter(p=>{const t=tomb[keyOf(p)]||0;return !(t&&t>=(p.updatedAt||0));});
+    const settings=Object.assign({},R.settings||{},L.settings||{});
+    settings.deleted=tomb;
+    settings.seeded=Array.from(new Set([].concat((R.settings&&R.settings.seeded)||[],(L.settings&&L.settings.seeded)||[])));
+    settings.seededV=Object.assign({},(R.settings&&R.settings.seededV)||{},(L.settings&&L.settings.seededV)||{});
+    settings.seasons=Array.from(new Set([].concat((R.settings&&R.settings.seasons)||[],(L.settings&&L.settings.seasons)||[])));
+    let cur=L.currentId;
+    if(!projects.find(p=>p.id===cur))cur=R.currentId;
+    if(!projects.find(p=>p.id===cur))cur=projects[0]&&projects[0].id;
+    return {settings:settings,currentId:cur,projects:projects};
+  }
+  function reloadUI(){try{if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0]&&store.projects[0].id;state=current().data;buildProjects();renderAll();}catch(e){}}
+
+  async function pull(){
+    if(!user)return;
+    let row;
+    try{const r=await sb.from('budget_state').select('data').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;row=r.data;}catch(e){return;}
+    if(row&&row.data){
+      const merged=mergeStores(store,row.data);
+      store=merged;
+      applyingRemote=true;try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}applyingRemote=false;
+      reloadUI();
+      pushSoon();
+    } else { pushNow(); }
+  }
+  function pushNow(){if(!user)return;try{sb.from('budget_state').upsert({user_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(){},function(){});}catch(e){}}
+  function pushSoon(){if(!user)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,1200);}
+
+  const _persist=persist;
+  persist=function(){_persist.apply(this,arguments);if(!applyingRemote&&user)pushSoon();};
+
+  function overlay(s){const o=document.getElementById('cloudLogin');if(o)o.style.display=s?'flex':'none';}
+  async function onAuth(u){user=u||null;setBtn(user);if(user){overlay(false);await pull();}}
+
+  sb.auth.getSession().then(function(r){onAuth(r&&r.data&&r.data.session&&r.data.session.user);}).catch(function(){setBtn(null);});
+  sb.auth.onAuthStateChange(function(_e,session){onAuth(session&&session.user);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&user)pull();});
+  window.addEventListener('focus',function(){if(user)pull();});
+
+  if(btn)btn.addEventListener('click',function(){
+    if(user){if(confirm('Se déconnecter de la synchronisation ? Tes données restent sur cet appareil.'))sb.auth.signOut().then(function(){user=null;setBtn(null);});}
+    else overlay(true);
+  });
+  const cf=document.getElementById('cloudForm');
+  if(cf)cf.addEventListener('submit',function(e){
+    e.preventDefault();
+    const em=(document.getElementById('cloudEmail').value||'').trim();if(!em)return;
+    const msg=document.getElementById('cloudMsg');msg.textContent='Envoi du lien…';
+    sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
+      msg.textContent=(r&&r.error)?('Erreur : '+r.error.message):'Lien envoyé ✓ Ouvre ta boîte mail sur cet appareil et clique le lien.';
+    });
+  });
+  const cc=document.getElementById('cloudCancel');if(cc)cc.addEventListener('click',function(){overlay(false);});
+  setBtn(null);
+})();
+
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v91';})();
 </script>
 </body>
 </html>
