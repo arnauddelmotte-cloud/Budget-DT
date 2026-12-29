@@ -137,6 +137,7 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .plsel{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink);min-height:32px;max-width:120px}
 .calmod,.calvalid{margin-left:auto;flex:0 0 auto;font-size:12px;padding:6px 12px;min-height:34px}
 .calvalid{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
+.blkbar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .calday.editing{align-items:flex-start;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:8px}
 .calday.edited .d{color:var(--accent);font-weight:500}
 .calday.edited .calmod{color:var(--accent);border-color:var(--accent)}
@@ -433,6 +434,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     </div>
     <details class="block" id="blk-persext"><summary>Personnel technique extérieur <span class="sm-tot" id="sm-persext"></span></summary>
       <div class="blockpad dtab">
+        <div class="blkbar"><button class="minibtn" id="pe-edit" type="button">Modifier</button></div>
         <table class="dt" id="t-persext">
           <thead><tr><th>Poste</th><th>Sal. journalier</th><th>Nb jours</th><th>Salaire période</th><th>Transport</th><th>Déf. journalier</th><th>Nb jours</th><th>S-total déf.</th><th>Tarif nuit</th><th>Nb nuitées</th><th>S-total logt</th><th>Total</th><th></th></tr></thead>
           <tbody id="persext-body"></tbody>
@@ -442,12 +444,14 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     </details>
     <details class="block" id="blk-transports"><summary>Transports / Logistique <span class="sm-tot" id="sm-transports"></span></summary>
       <div class="blockpad dtab">
+        <div class="blkbar"><button class="minibtn" id="tr-edit" type="button">Modifier</button></div>
         <table class="dt" id="t-transports"><thead><tr><th>Ligne</th><th>Montant (€)</th><th></th></tr></thead><tbody id="transports-body"></tbody></table>
         <button class="minibtn addbtn" id="transports-add" type="button">+ Ajouter une ligne</button>
       </div>
     </details>
     <details class="block" id="blk-frais"><summary>Frais techniques <span class="sm-tot" id="sm-frais"></span></summary>
       <div class="blockpad">
+        <div class="blkbar"><button class="minibtn" id="fr-edit" type="button">Modifier</button></div>
         <div id="frais-groups"></div>
         <button class="minibtn addbtn" id="frais-addcat" type="button">+ Ajouter une catégorie</button>
       </div>
@@ -849,7 +853,7 @@ function daySlots(T,n){const out=[];const add=(rg,label,src)=>rg.forEach(r=>out.
  else if(T==='present'){evSlots(n,'Présentation','present').forEach(sl=>out.push(sl));const evs=(state.plan.events||[]).filter(e=>dnum(e.date)===n&&e.fin!==''&&e.fin!=null);const morning=evs.length&&Math.max(...evs.map(e=>+e.fin))<=12;if(morning)add(mergeRanges(patPl('msp').filter(i=>i>=2)),'MSP (service technique)','msp');}
  out.sort((a,b)=>a.f-b.f);return out;}
 function slotsText(slots){const by=[];slots.forEach(s=>{const L=by.find(x=>x.label===s.label);const r=`${s.f}h–${s.t}h`;if(L)L.rngs.push(r);else by.push({label:s.label,rngs:[r]});});return by.map(x=>`${x.label} ${x.rngs.join(', ')}`).join(' · ');}
-let calEdit=new Set();let evEdit=new Set();let patEdit=false;
+let calEdit=new Set();let evEdit=new Set();let patEdit=false;let peEdit=false,trEdit=false,frEdit=false;
 function calLineText(type,n,prevType){let slots=daySlots(type,n);if(ENT_T.includes(prevType)){const rg=ENT_T.includes(type)?[{f:8,t:12}]:mergeRanges(patPl('entretien'));rg.forEach(r2=>slots.push({f:r2.f,t:r2.t,label:'Entretien costumes',src:'entretien'}));}slots.sort((a,b)=>a.f-b.f);return slots.length?slotsText(slots):labelOf(type);}
 function ovChips(srcKey){return DEPTS.filter(d=>effOf(srcKey,d.key)>0).map(d=>{const t=totOf(srcKey,d.key),p=Math.min(permOf(srcKey,d.key),t),i=effOf(srcKey,d.key);return `<span class="dchip"><span class="ddot" style="background:${DEPTCOL[d.key]||'var(--muted)'}"></span>${d.short} <span class="tp">${t}/${p}/</span><b>${i}</b></span>`;}).join('');}
 function tlItem(type,s,e,days,forceLabel){const col=TLCOL[type]||'#b2801f';const lab=forceLabel||labelOf(type);
@@ -980,27 +984,32 @@ function renderMaqSyn(){const r=computeMaq();const el=document.getElementById('m
   `<div class="maqcell"><div class="k">Coût / journée</div><div class="v">${eur.format(r.coutJour)}</div></div>`;}
 function buildAutres(){const rg=document.getElementById('au-regie');if(rg)rg.value=state.regie||'';buildPersext();buildTransports();buildFrais();}
 function peComputed(l){return {sal:(+l.salJ||0)*(+l.nbJ||0),def:(+l.defJ||0)*(+l.nbJDef||0),logt:(+l.tarifNuit||0)*(+l.nbNuit||0),total:peLine(l)};}
-function buildPersext(){const b=document.getElementById('persext-body');if(!b)return;b.innerHTML=(state.persext||[]).map((l,i)=>{const c=peComputed(l);return `<tr>
-  <td><input class="lbl" type="text" data-pe="${i}" data-f="poste" value="${esc(l.poste)}"></td>
-  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="salJ" value="${l.salJ||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="nbJ" value="${l.nbJ||0}"></td>
+function syncBlk(p){const ed={pe:peEdit,tr:trEdit,fr:frEdit}[p];const add={pe:'persext-add',tr:'transports-add',fr:'frais-addcat'}[p];
+ const btn=document.getElementById(p+'-edit');if(btn){btn.textContent=ed?'✓ Valider':'Modifier';btn.classList.toggle('calvalid',ed);}
+ const a=document.getElementById(add);if(a)a.style.display=ed?'':'none';}
+function buildPersext(){const b=document.getElementById('persext-body');if(!b)return;const ed=peEdit;
+ const N=(i,f,v)=>ed?`<input inputmode="numeric" type="number" data-pe="${i}" data-f="${f}" value="${+v||0}">`:num.format(+v||0);
+ b.innerHTML=(state.persext||[]).map((l,i)=>{const c=peComputed(l);return `<tr>
+  <td>${ed?`<input class="lbl" type="text" data-pe="${i}" data-f="poste" value="${esc(l.poste)}">`:esc(l.poste)}</td>
+  <td>${N(i,'salJ',l.salJ)}</td>
+  <td>${N(i,'nbJ',l.nbJ)}</td>
   <td class="tot" data-c="sal">${eur.format(c.sal)}</td>
-  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="transport" value="${l.transport||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="defJ" value="${l.defJ||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="nbJDef" value="${l.nbJDef||0}"></td>
+  <td>${N(i,'transport',l.transport)}</td>
+  <td>${N(i,'defJ',l.defJ)}</td>
+  <td>${N(i,'nbJDef',l.nbJDef)}</td>
   <td class="tot" data-c="def">${eur.format(c.def)}</td>
-  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="tarifNuit" value="${l.tarifNuit||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pe="${i}" data-f="nbNuit" value="${l.nbNuit||0}"></td>
+  <td>${N(i,'tarifNuit',l.tarifNuit)}</td>
+  <td>${N(i,'nbNuit',l.nbNuit)}</td>
   <td class="tot" data-c="logt">${eur.format(c.logt)}</td>
   <td class="tot" data-c="total">${eur.format(c.total)}</td>
-  <td><button class="table-rm" type="button" data-perm="${i}" aria-label="Supprimer">×</button></td></tr>`;}).join('');}
-function buildTransports(){const b=document.getElementById('transports-body');if(!b)return;b.innerHTML=(state.transports||[]).map((l,i)=>`<tr>
-  <td><input class="lbl" type="text" data-tr="${i}" data-f="label" value="${esc(l.label)}"></td>
-  <td><input inputmode="numeric" type="number" data-tr="${i}" data-f="montant" value="${l.montant||0}"></td>
-  <td><button class="table-rm" type="button" data-trrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
-function buildFrais(){const wrap=document.getElementById('frais-groups');if(!wrap)return;wrap.innerHTML=(state.frais||[]).map((c,ci)=>{const sub=(c.lines||[]).reduce((s,l)=>s+(+l.montant||0),0);
-  const lines=(c.lines||[]).map((l,li)=>`<tr><td><input class="lbl" type="text" data-fr="${ci}" data-li="${li}" data-f="label" value="${esc(l.label)}"></td><td><input inputmode="numeric" type="number" data-fr="${ci}" data-li="${li}" data-f="montant" value="${l.montant||0}"></td><td><button class="table-rm" type="button" data-frrm="${ci}:${li}" aria-label="Supprimer">×</button></td></tr>`).join('');
-  return `<div class="fcat"><div class="fcat-h"><input class="catname" type="text" data-frc="${ci}" value="${esc(c.cat)}" aria-label="Catégorie"><span class="fcat-tot">${eur.format(sub)}</span></div><table class="dt"><tbody>${lines}</tbody></table><button class="minibtn addbtn" type="button" data-fradd="${ci}">+ Ligne</button></div>`;}).join('');}
+  <td>${ed?`<button class="table-rm" type="button" data-perm="${i}" aria-label="Supprimer">×</button>`:''}</td></tr>`;}).join('');syncBlk('pe');}
+function buildTransports(){const b=document.getElementById('transports-body');if(!b)return;const ed=trEdit;b.innerHTML=(state.transports||[]).map((l,i)=>`<tr>
+  <td>${ed?`<input class="lbl" type="text" data-tr="${i}" data-f="label" value="${esc(l.label)}">`:esc(l.label)}</td>
+  <td>${ed?`<input inputmode="numeric" type="number" data-tr="${i}" data-f="montant" value="${+l.montant||0}">`:eur.format(+l.montant||0)}</td>
+  <td>${ed?`<button class="table-rm" type="button" data-trrm="${i}" aria-label="Supprimer">×</button>`:''}</td></tr>`).join('');syncBlk('tr');}
+function buildFrais(){const wrap=document.getElementById('frais-groups');if(!wrap)return;const ed=frEdit;wrap.innerHTML=(state.frais||[]).map((c,ci)=>{const sub=(c.lines||[]).reduce((s,l)=>s+(+l.montant||0),0);
+  const lines=(c.lines||[]).map((l,li)=>`<tr><td>${ed?`<input class="lbl" type="text" data-fr="${ci}" data-li="${li}" data-f="label" value="${esc(l.label)}">`:esc(l.label)}</td><td>${ed?`<input inputmode="numeric" type="number" data-fr="${ci}" data-li="${li}" data-f="montant" value="${+l.montant||0}">`:eur.format(+l.montant||0)}</td><td>${ed?`<button class="table-rm" type="button" data-frrm="${ci}:${li}" aria-label="Supprimer">×</button>`:''}</td></tr>`).join('');
+  return `<div class="fcat"><div class="fcat-h">${ed?`<input class="catname" type="text" data-frc="${ci}" value="${esc(c.cat)}" aria-label="Catégorie">`:`<span class="catname">${esc(c.cat)}</span>`}<span class="fcat-tot">${eur.format(sub)}</span></div><table class="dt"><tbody>${lines}</tbody></table>${ed?`<button class="minibtn addbtn" type="button" data-fradd="${ci}">+ Ligne</button>`:''}</div>`;}).join('');syncBlk('fr');}
 function buildPrep(){const b=document.getElementById('prep-body');if(!b)return;b.innerHTML=(state.prep||[]).map((l,i)=>`<tr>
   <td><input class="lbl" type="text" data-pr="${i}" data-f="service" value="${esc(l.service)}"></td>
   <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="jours" value="${l.jours||0}"></td>
@@ -1104,7 +1113,7 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const arow=(lab,v,h)=>{autresSum+=v;rows+=`<tr class="${v?'':'muted-row'}"><td>${lab}</td><td class="n">${h||''}</td><td class="n">${eur.format(v)}</td><td class="n">${eur.format(v)}</td><td class="n">—</td></tr>`;};
  arow('MSP studio',r.studio);
  arow('Régie technique',r.ad.regie);
- (state.persext||[]).forEach(l=>{const c=peComputed(l);if(c.total<=0)return;const pure=(+l.transport||0)===0&&c.def===0&&c.logt===0;const h=(pure&&(+l.nbJ||0)>0)?`${l.nbJ} j × ${eur.format(+l.salJ||0)}`:'';arow('Pers. ext. — '+(l.poste||'—'),c.total,h);});
+ {const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)arow('Personnel technique extérieur',peT,'');}
  arow('Frais techniques',r.ad.frais);
  arow('Transports / Logistique',r.ad.transports);
  arow('Préparation',r.ad.prep);
@@ -1117,7 +1126,7 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const smf=document.getElementById('sm-frais');if(smf)smf.textContent=eur.format(r.ad.frais);
  buildStudioTable();buildTimeline();updateProd();
  persist();}
-function renderAll(){calEdit.clear();evEdit.clear();patEdit=false;buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();renderDocs();buildTarifs();buildEvents();buildPassations();buildExportSel();syncPlan();syncMatSeg();syncHcount();updateCurrentOption();refresh();}
+function renderAll(){calEdit.clear();evEdit.clear();patEdit=false;peEdit=false;trEdit=false;frEdit=false;buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();renderDocs();buildTarifs();buildEvents();buildPassations();buildExportSel();syncPlan();syncMatSeg();syncHcount();updateCurrentOption();refresh();}
 
 /* ============ saisies ============ */
 document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.dept)return;const f=t.dataset.fld;const v=Math.max(0,parseFloat(t.value)||0);
@@ -1137,6 +1146,9 @@ document.getElementById('prodline-add').addEventListener('click',()=>{state.prod
 document.getElementById('perm0').addEventListener('input',e=>{const t=e.target;if(!t.dataset.perm0)return;state.permanents[t.dataset.perm0]=Math.max(0,parseFloat(t.value)||0);persist();});
 document.getElementById('ptab').addEventListener('change',e=>{const t=e.target;if(t.dataset.pat==null)return;state.patron[t.dataset.pat][+t.dataset.pl]=t.checked?1:0;refresh();});
 document.getElementById('pat-edit').addEventListener('click',()=>{patEdit=!patEdit;buildPatron();if(!patEdit){refresh();persist();}});
+document.getElementById('pe-edit').addEventListener('click',()=>{peEdit=!peEdit;buildPersext();if(!peEdit){refresh();persist();}});
+document.getElementById('tr-edit').addEventListener('click',()=>{trEdit=!trEdit;buildTransports();if(!trEdit){refresh();persist();}});
+document.getElementById('fr-edit').addEventListener('click',()=>{frEdit=!frEdit;buildFrais();if(!frEdit){refresh();persist();}});
 document.getElementById('au-regie').addEventListener('input',e=>{state.regie=Math.max(0,parseFloat(e.target.value)||0);refresh();});
 document.getElementById('tarif-grid').addEventListener('input',e=>{const t=e.target;if(!t.dataset.rate)return;state.rates[t.dataset.rate]=Math.max(0,parseFloat(t.value)||0);refresh();});
 document.querySelector('.params').addEventListener('input',e=>{const t=e.target;if(!t.dataset.plan)return;const k=t.dataset.plan;state.plan[k]=(t.type==='date')?t.value:Math.max(0,parseFloat(t.value)||0);
@@ -1234,7 +1246,7 @@ document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspd
  // récap
  if(ex.recap){let y=title(newPage(),'Récapitulatif budgétaire');let budI=0;const body=DEPTS.map(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;return [d.label,d.forfaitJour?'forfait':numP(dd.hours),eurP(dd.cost),eurP(b)];});
   doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Budget']],body,styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},didParseCell:hr(1,2,3),margin:{left:M,right:M},foot:[['Total intermittent','',eurP(r.interm),eurP(budI)]],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
-  const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie]];(state.persext||[]).forEach(l=>{const c=peComputed(l);if(c.total>0)ab.push(['Pers. ext. — '+(l.poste||'—'),c.total]);});ab.push(['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]);
+  const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie]];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT]);}ab.push(['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]);
   doc.autoTable({startY:doc.lastAutoTable.finalY+14,head:[['Autres postes','Montant']],body:ab.map(x=>[x[0],eurP(x[1])]),styles:{font:'helvetica',fontSize:10,cellPadding:5,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'}},didParseCell:hr(1),margin:{left:M,right:M}});
   let y3=doc.lastAutoTable.finalY+18,gBud=budI+ab.reduce((s,x)=>s+x[1],0);doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,46,'F');doc.setTextColor(...navy);
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL GÉNÉRAL — prévisionnel',M+12,y3+18);const gt=eurP(r.grand);doc.text(gt,W-M-12-doc.getTextWidth(gt),y3+18);
@@ -1326,7 +1338,7 @@ document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLS
  if(ex.recap){let budI=0;const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Arrondi',step+' € (supérieur)'],[],['Poste','Heures','Prévi (€)','Budget (€)','Écart (€)']];
   DEPTS.forEach(d=>{const dd=r.dept[d.key],b=ceilTo(dd.cost,step);budI+=b;rc.push([d.label,d.forfaitJour?'forfait':Math.round(dd.hours),Math.round(dd.cost),b,b-Math.round(dd.cost)]);});
   rc.push(['Total intermittent','',Math.round(r.interm),budI,budI-Math.round(r.interm)]);rc.push([]);
-  const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie]];(state.persext||[]).forEach(l=>{const c=peComputed(l);if(c.total>0)ab.push(['Pers. ext. — '+(l.poste||'—'),c.total]);});ab.push(['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]);
+  const ab=[['MSP studio',r.studio],['Régie technique',r.ad.regie]];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT]);}ab.push(['Frais techniques',r.ad.frais],['Transports / Logistique',r.ad.transports],['Préparation',r.ad.prep]);
   ab.forEach(x=>rc.push([x[0],'',Math.round(x[1]),Math.round(x[1]),0]));
   const gBud=budI+ab.reduce((s,x)=>s+Math.round(x[1]),0);rc.push(['TOTAL GÉNÉRAL PRODUCTION','',Math.round(r.grand),gBud,gBud-Math.round(r.grand)]);
   add('Récapitulatif',rc,[{wch:30},{wch:10},{wch:12},{wch:12},{wch:11}],[2,3,4]);}
@@ -1413,7 +1425,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v84';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v85';})();
 </script>
 </body>
 </html>
