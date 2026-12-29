@@ -1691,7 +1691,10 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
     if(user.id===OWNER_UID){role='owner';var tb=document.getElementById('tab-autorisations');if(tb)tb.style.display='inline-flex';greeting((user.user_metadata&&user.user_metadata.first_name)||'Arnaud');hideGate();accLoad();reqLoad();await pull();publishShared();return;}
     role='viewer';
     var ac=null;try{var r=await sb.from('access_control').select('sections,first_name,last_name').eq('email',(user.email||'').toLowerCase()).maybeSingle();if(!r.error)ac=r.data;}catch(e){}
-    if(!ac){try{sb.from('access_requests').upsert({email:(user.email||'').toLowerCase(),owner_id:OWNER_UID,first_name:(user.user_metadata&&user.user_metadata.first_name)||null,last_name:(user.user_metadata&&user.user_metadata.last_name)||null},{onConflict:'email',ignoreDuplicates:true}).then(function(){},function(){});}catch(e){}showPending('Votre compte est bien créé, mais l\'accès n\'a pas encore été autorisé. Transmettez votre e-mail à Arnaud pour qu\'il vous ouvre l\'accès en lecture.');return;}
+    if(!ac){var fn=(user.user_metadata&&user.user_metadata.first_name)||null,ln=(user.user_metadata&&user.user_metadata.last_name)||null;var rqOk=false,rqMsg='';try{var rq=await sb.rpc('request_access',{p_first:fn,p_last:ln});if(rq.error)rqMsg=rq.error.message;else rqOk=true;}catch(e){rqMsg=String((e&&e.message)||e);}
+      if(rqOk)showPending('Votre demande d\'accès a bien été envoyée à Arnaud. Vous recevrez l\'accès en lecture dès qu\'il l\'aura validée.');
+      else showPending('Votre compte est créé, mais l\'envoi de la demande a rencontré un souci'+(rqMsg?' ('+rqMsg+')':'')+'. Transmettez votre e-mail à Arnaud pour qu\'il vous ouvre l\'accès.');
+      return;}
     var sections=Array.isArray(ac.sections)?ac.sections:[];
     greeting(ac.first_name||((user.email||'').split('@')[0]));
     var data=null;try{var r2=await sb.from('shared_budget').select('data').eq('owner_id',OWNER_UID).maybeSingle();if(!r2.error&&r2.data)data=r2.data.data;}catch(e){}
@@ -1808,7 +1811,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v110';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v111';})();
 </script>
 </body>
 </html>
