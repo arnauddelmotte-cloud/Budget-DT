@@ -190,22 +190,24 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .acc-reqs-h{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:4px 0 8px}
 /* ===== Affichage compact sur ordinateur (souris), tablette inchangée ===== */
 @media (pointer:fine) and (min-width:820px){
-  .bar-in{padding:5px 16px;align-items:center}
+  .bar-in,.tabs-in,.stickwrap,.wrap{max-width:1280px}
+  .bar-in{padding:3px 16px;align-items:center}
   .brand{gap:0}
-  .brand h1{font-size:16px}
-  .brand .k{font-size:9px}
-  .total-chip .lbl{font-size:9px}
-  .total-chip .val{font-size:18px}
-  .total-chip .sub{font-size:10px;margin-top:0}
+  .brand h1{font-size:15px;line-height:1.05}
+  .brand .k{font-size:9px;line-height:1.2}
+  .total-chip .lbl{font-size:9px;line-height:1.1}
+  .total-chip .val{font-size:17px}
+  .total-chip .sub{font-size:9px;margin-top:0}
   .tabs-in{padding:0 10px 4px;gap:4px}
-  .tab{min-height:29px;padding:4px 9px;font-size:12.5px;gap:5px}
+  .tab{min-height:28px;padding:3px 9px;font-size:12.5px;gap:5px}
   .tab svg{width:14px;height:14px}
-  .projbar{padding:5px 9px;margin:4px 0 3px;gap:6px}
-  .projbar .minibtn,.projbar .seg button{min-height:29px}
-  .projbar select{min-height:30px}
-  .meta{margin:0 0 4px;gap:6px}
-  .field.prod label{font-size:10px}
-  #prod{min-height:30px;padding:5px 9px;font-size:14px}
+  .projbar{padding:4px 8px;margin:4px 0 3px;gap:5px}
+  .projbar .pl{font-size:11px}
+  .projbar .minibtn,.projbar .seg button{min-height:26px;padding:3px 8px;font-size:12px}
+  .projbar select{min-height:27px;font-size:12px}
+  .meta{margin:0 0 3px;gap:6px}
+  .field.prod label{font-size:9px;letter-spacing:.04em}
+  #prod{min-height:27px;padding:4px 9px;font-size:13px}
   .greet{margin:4px 0 0;font-size:14px}
   .viewban{margin:7px 0 2px;padding:7px 12px;font-size:12.5px}
 }
@@ -1801,7 +1803,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v104';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v105';})();
 </script>
 </body>
 </html>
