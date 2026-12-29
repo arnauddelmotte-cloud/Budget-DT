@@ -1794,7 +1794,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   var accListEl=document.getElementById('acc-list');
   if(accListEl){
     accListEl.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.accsec)return;var em=t.dataset.email;var secs=[];document.querySelectorAll('#acc-list input[data-accsec]').forEach(function(c){if(c.dataset.email===em&&c.checked)secs.push(c.dataset.accsec);});var lab=t.closest('.chk');if(lab)lab.classList.toggle('on',t.checked);sb.from('access_control').update({sections:secs}).eq('email',em).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else accStatus('Sections mises à jour pour '+em+'.','ok');});});
-    accListEl.addEventListener('click',function(e){var b=e.target.closest('[data-accdel]');if(!b)return;var em=b.dataset.accdel;if(b.dataset.arm){sb.from('access_control').delete().eq('email',em).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else{accStatus('Accès retiré pour '+em+'.','ok');accLoad();}});}else{var o=b.textContent;b.dataset.arm='1';b.textContent='Confirmer ?';setTimeout(function(){if(b){b.textContent=o;delete b.dataset.arm;}},4000);}});
+    accListEl.addEventListener('click',function(e){var b=e.target.closest('[data-accdel]');if(!b)return;var em=b.dataset.accdel;if(b.dataset.arm){sb.rpc('owner_reject_request',{p_email:em}).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else{accStatus('Accès retiré, compte et adresse supprimés ('+em+').','ok');accLoad();reqLoad();}});}else{var o=b.textContent;b.dataset.arm='1';b.textContent='Confirmer ?';setTimeout(function(){if(b){b.textContent=o;delete b.dataset.arm;}},4000);}});
   }
 
   var accReqEl=document.getElementById('acc-requests');
@@ -1806,12 +1806,12 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
         sb.from('access_requests').delete().eq('email',em).eq('owner_id',user.id).then(function(){},function(){});
         accStatus('Accès autorisé pour '+em+' — section « Récap » par défaut, cliquez « Modifier » pour ajuster les sections.','ok');accLoad();reqLoad();
       });
-    } else if(ig){var em2=ig.dataset.accign;sb.from('access_requests').delete().eq('email',em2).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else{accStatus('Demande ignorée ('+em2+').','ok');reqLoad();}});}
+    } else if(ig){var em2=ig.dataset.accign;sb.rpc('owner_reject_request',{p_email:em2}).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else{accStatus('Demande refusée, compte et adresse supprimés ('+em2+').','ok');reqLoad();accLoad();}});}
   });
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v111';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v112';})();
 </script>
 </body>
 </html>
