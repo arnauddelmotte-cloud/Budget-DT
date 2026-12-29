@@ -145,6 +145,8 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .cloudcard input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);min-height:44px;box-sizing:border-box;margin-bottom:8px}
 .cloudmsg{min-height:18px;margin:10px 0;font-size:13px;color:var(--accent)}
 .cloudbtns{display:flex;gap:8px;justify-content:flex-end}
+.cloudshow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:0 0 6px;cursor:pointer}
+.cloudshow input{width:auto;min-height:0;margin:0}
 .calday.editing{align-items:flex-start;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:8px}
 .calday.edited .d{color:var(--accent);font-weight:500}
 .calday.edited .calmod{color:var(--accent);border-color:var(--accent)}
@@ -641,6 +643,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <p>Connecte-toi avec ton e-mail et un mot de passe. La première fois, cela crée ton compte ; ensuite tu te reconnectes avec les mêmes identifiants, sur tous tes appareils.</p>
     <input id="cloudEmail" type="email" placeholder="ton.email@exemple.fr" autocomplete="email" required>
     <input id="cloudPass" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" required>
+    <label class="cloudshow"><input type="checkbox" id="cloudShow"> Afficher le mot de passe</label>
     <div class="cloudmsg" id="cloudMsg"></div>
     <div class="cloudbtns">
       <button type="button" class="minibtn" id="cloudCancel">Annuler</button>
@@ -725,8 +728,7 @@ function applySeeds(store){if(!Array.isArray(store.settings.seeded))store.settin
  if(!store.settings.seededV||typeof store.settings.seededV!=='object')store.settings.seededV={};let added=null;
  SEEDS.forEach(s=>{const ver=s.ver||1,prev=store.settings.seededV[s.key]||0,already=store.settings.seeded.includes(s.key);
   if(!already){const p=newProject(s.data);p._seed=s.key;p.updatedAt=1;store.projects.push(p);store.settings.seeded.push(s.key);store.settings.seededV[s.key]=ver;if(!added&&/lucie/.test(s.key))added=p.id;}
-  else if(ver>prev){let p=store.projects.find(x=>x._seed===s.key)||store.projects.find(x=>!x._seed&&(x.data&&x.data.production)===(s.data&&s.data.production));
-   if(p){p._seed=s.key;p.data=cleanData(s.data);p.updatedAt=Date.now();}store.settings.seededV[s.key]=ver;}});
+  else if(ver>prev){store.settings.seededV[s.key]=ver;}});
  return added;}
 function defSettings(){const ex={};EXPORTS.forEach(e=>ex[e[0]]=true);return {roundStep:1000,seeded:[],matMode:'tot',exportSel:ex,tab:'planning',friseMode:'v',seasons:['2026/2027','2027/2028','2028/2029'],deleted:{}};}
 function seasonForDebut(iso){if(!iso||typeof iso!=='string')return '';const a=iso.split('-');const y=+a[0],m=+a[1];if(!y||!m)return '';const sy=(m>=9)?y:y-1;return sy+'/'+(sy+1);}
@@ -1542,11 +1544,12 @@ if(VIEWONLY)applyViewMode();
       } else { msg.textContent='Compte créé et connecté ✓'; }
     });
   });
+  const cs=document.getElementById('cloudShow');if(cs)cs.addEventListener('change',function(){const p=document.getElementById('cloudPass');if(p)p.type=cs.checked?'text':'password';});
   const cc=document.getElementById('cloudCancel');if(cc)cc.addEventListener('click',function(){overlay(false);});
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v92';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v93';})();
 </script>
 </body>
 </html>
