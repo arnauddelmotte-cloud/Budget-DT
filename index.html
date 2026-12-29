@@ -181,6 +181,25 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .acc-top h4{margin:0;font-size:15px;color:var(--ink)}
 .acc-top .em{color:var(--muted);font-size:13px;font-weight:400}
 .acc-secs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.acc-req{border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.acc-req .acc-top h4{color:var(--ink)}
+.acc-reqs-h{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:4px 0 8px}
+/* ===== Affichage compact sur ordinateur (souris), tablette inchangée ===== */
+@media (pointer:fine) and (min-width:820px){
+  .bar-in{padding:7px 16px;align-items:center}
+  .brand h1{font-size:17px}
+  .brand .k{font-size:10px}
+  .total-chip .val{font-size:20px}
+  .total-chip .sub{font-size:11px;margin-top:1px}
+  .tabs-in{padding:2px 10px 6px;gap:5px}
+  .tab{min-height:33px;padding:6px 11px}
+  .projbar{padding:6px 10px;margin:7px 0 3px;gap:7px}
+  .projbar .minibtn,.projbar .seg button{min-height:33px}
+  .projbar select,#prod{min-height:36px}
+  .meta{margin:0 0 7px}
+  .greet{margin:7px 0 0;font-size:15px}
+  .viewban{margin:9px 0 2px;padding:8px 13px;font-size:13px}
+}
 .calday.editing{align-items:flex-start;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:8px}
 .calday.edited .d{color:var(--accent);font-weight:500}
 .calday.edited .calmod{color:var(--accent);border-color:var(--accent)}
@@ -674,6 +693,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <section class="card">
       <h2>Autorisations d'accès</h2>
       <p class="note">Donnez un accès <b>en lecture seule</b> à vos collègues (DG, DP, DAF, collaboratrice…). Chaque personne crée son mot de passe elle-même ; vous autorisez son e-mail et cochez les sections qu'elle peut consulter. <b>Vous seul</b> pouvez modifier les valeurs. Pensez à « Publier pour les invités » après vos mises à jour.</p>
+      <div id="acc-requests"></div>
       <div class="blkbar" style="justify-content:space-between;align-items:center;gap:8px">
         <button class="minibtn calvalid" id="acc-publish" type="button">⤴ Publier pour les invités</button>
         <button class="minibtn" id="acc-edit" type="button">Modifier</button>
@@ -1649,10 +1669,10 @@ if(VIEWONLY)applyViewMode();
     user=u||null;setBtn(user);
     if(recovering){showGate('wnew');return;}
     if(!user){role=null;showGate('wauth');return;}
-    if(user.id===OWNER_UID){role='owner';var tb=document.getElementById('tab-autorisations');if(tb)tb.style.display='inline-flex';greeting((user.user_metadata&&user.user_metadata.first_name)||'Arnaud');hideGate();accLoad();await pull();publishShared();return;}
+    if(user.id===OWNER_UID){role='owner';var tb=document.getElementById('tab-autorisations');if(tb)tb.style.display='inline-flex';greeting((user.user_metadata&&user.user_metadata.first_name)||'Arnaud');hideGate();accLoad();reqLoad();await pull();publishShared();return;}
     role='viewer';
     var ac=null;try{var r=await sb.from('access_control').select('sections,first_name,last_name').eq('email',(user.email||'').toLowerCase()).maybeSingle();if(!r.error)ac=r.data;}catch(e){}
-    if(!ac){showPending('Votre compte est bien créé, mais l\'accès n\'a pas encore été autorisé. Transmettez votre e-mail à Arnaud pour qu\'il vous ouvre l\'accès en lecture.');return;}
+    if(!ac){try{sb.from('access_requests').upsert({email:(user.email||'').toLowerCase(),owner_id:OWNER_UID,first_name:(user.user_metadata&&user.user_metadata.first_name)||null,last_name:(user.user_metadata&&user.user_metadata.last_name)||null},{onConflict:'email',ignoreDuplicates:true}).then(function(){},function(){});}catch(e){}showPending('Votre compte est bien créé, mais l\'accès n\'a pas encore été autorisé. Transmettez votre e-mail à Arnaud pour qu\'il vous ouvre l\'accès en lecture.');return;}
     var sections=Array.isArray(ac.sections)?ac.sections:[];
     greeting(ac.first_name||((user.email||'').split('@')[0]));
     var data=null;try{var r2=await sb.from('shared_budget').select('data').eq('owner_id',OWNER_UID).maybeSingle();if(!r2.error&&r2.data)data=r2.data.data;}catch(e){}
@@ -1662,8 +1682,18 @@ if(VIEWONLY)applyViewMode();
 
   /* ---- Autorisations (propriétaire) ---- */
   function accStatus(t,cls){var s=document.getElementById('acc-status');if(s){s.textContent=t||'';s.className='status '+(cls||'');if(t)setTimeout(function(){if(s&&s.textContent===t)s.textContent='';},4500);}}
-  var accEdit=false, accRows=[];
-  function accLoad(){if(!user||user.id!==OWNER_UID)return;sb.from('access_control').select('email,first_name,last_name,sections').eq('owner_id',user.id).then(function(r){if(r.error){accStatus('Erreur de chargement : '+r.error.message,'err');return;}accRows=r.data||[];accRender();});}
+  var accEdit=false, accRows=[], reqRows=[];
+  function accLoad(){if(!user||user.id!==OWNER_UID)return;sb.from('access_control').select('email,first_name,last_name,sections').eq('owner_id',user.id).then(function(r){if(r.error){accStatus('Erreur de chargement : '+r.error.message,'err');return;}accRows=r.data||[];accRender();reqRender();});}
+  function reqLoad(){if(!user||user.id!==OWNER_UID)return;sb.from('access_requests').select('email,first_name,last_name,created_at').eq('owner_id',user.id).order('created_at',{ascending:true}).then(function(r){if(r.error)return;reqRows=r.data||[];reqRender();});}
+  function reqRender(){var el=document.getElementById('acc-requests');if(!el)return;
+    var authed={};accRows.forEach(function(p){authed[(p.email||'').toLowerCase()]=1;});
+    var pend=reqRows.filter(function(p){return !authed[(p.email||'').toLowerCase()];});
+    if(!pend.length){el.innerHTML='';return;}
+    el.innerHTML='<div class="acc-reqs-h">Demandes en attente ('+pend.length+')</div>'+pend.map(function(p){var nm=((p.first_name||'')+' '+(p.last_name||'')).trim();
+      var head=nm?('<h4>'+esc(nm)+' <span class="em">· '+esc(p.email)+'</span></h4>'):('<h4><span class="em">'+esc(p.email)+'</span></h4>');
+      return '<div class="acc-req"><div class="acc-top">'+head+'<span style="display:flex;gap:6px"><button class="minibtn calvalid" type="button" data-accok="'+esc(p.email)+'">Autoriser</button><button class="minibtn" type="button" data-accign="'+esc(p.email)+'">Ignorer</button></span></div></div>';
+    }).join('');
+  }
   function accRender(){var el=document.getElementById('acc-list');if(!el)return;
     accRows.sort(function(a,b){return (a.email||'').localeCompare(b.email||'');});
     if(!accRows.length){el.innerHTML='<p class="note">Aucune personne autorisée pour l\'instant. Cliquez sur « Modifier » pour ajouter un e-mail et cocher ses sections.</p>';return;}
@@ -1745,10 +1775,21 @@ if(VIEWONLY)applyViewMode();
     accListEl.addEventListener('click',function(e){var b=e.target.closest('[data-accdel]');if(!b)return;var em=b.dataset.accdel;if(b.dataset.arm){sb.from('access_control').delete().eq('email',em).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else{accStatus('Accès retiré pour '+em+'.','ok');accLoad();}});}else{var o=b.textContent;b.dataset.arm='1';b.textContent='Confirmer ?';setTimeout(function(){if(b){b.textContent=o;delete b.dataset.arm;}},4000);}});
   }
 
+  var accReqEl=document.getElementById('acc-requests');
+  if(accReqEl)accReqEl.addEventListener('click',function(e){
+    var ok=e.target.closest('[data-accok]'),ig=e.target.closest('[data-accign]');
+    if(ok){var em=ok.dataset.accok;var row=reqRows.filter(function(p){return p.email===em;})[0]||{};
+      sb.from('access_control').upsert({email:em,owner_id:user.id,first_name:row.first_name||null,last_name:row.last_name||null,sections:['recap']},{onConflict:'email'}).then(function(r){
+        if(r.error){accStatus('Erreur : '+r.error.message,'err');return;}
+        sb.from('access_requests').delete().eq('email',em).eq('owner_id',user.id).then(function(){},function(){});
+        accStatus('Accès autorisé pour '+em+' — section « Récap » par défaut, cliquez « Modifier » pour ajuster les sections.','ok');accLoad();reqLoad();
+      });
+    } else if(ig){var em2=ig.dataset.accign;sb.from('access_requests').delete().eq('email',em2).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else{accStatus('Demande ignorée ('+em2+').','ok');reqLoad();}});}
+  });
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v100';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v101';})();
 </script>
 </body>
 </html>
