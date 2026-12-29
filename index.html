@@ -1661,7 +1661,7 @@ if(VIEWONLY)applyViewMode();
   persist=function(){_persist.apply(this,arguments);if(!applyingRemote&&user&&role==='owner')pushSoon();};
 
   /* ---- Lecture seule (invités) ---- */
-  function lockInputs(){document.querySelectorAll('.wrap input,.wrap select,.wrap textarea,.meta input,#prod').forEach(function(el){if(el.id==='projSelect')return;el.disabled=true;});}
+  function lockInputs(){document.querySelectorAll('.wrap input,.wrap select,.wrap textarea,.meta input,#prod').forEach(function(el){if(el.id==='projSelect')return;el.disabled=true;});document.querySelectorAll('.wrap button').forEach(function(b){if(b.closest('.seg'))return;b.style.display='none';});}
   function applyCloudView(sections){
     VIEWONLY=true;CLOUDVIEW=true;document.body.classList.add('viewonly','cloudview');
     ['projNew','projDup','projDel','projShare','projExport','projImport','btn-pdf','btn-xlsx'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});
@@ -1781,7 +1781,7 @@ if(VIEWONLY)applyViewMode();
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v96';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v97';})();
 </script>
 </body>
 </html>
