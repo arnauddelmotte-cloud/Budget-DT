@@ -265,7 +265,6 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <span class="sp"></span>
     <span class="pl">Saison</span>
     <select id="projSeason" aria-label="Saison du projet"></select>
-    <button class="minibtn" id="season-add" type="button">+ saison</button>
     <span class="sp"></span>
     <span class="pl">Décompte interm.</span>
     <span class="seg" id="hcountSeg"><button type="button" data-hc="plages">Plages</button><button type="button" data-hc="reel">Heures réelles</button></span>
@@ -1059,7 +1058,7 @@ function buildProjects(){const sel=document.getElementById('projSelect');
  let html='';order.forEach(s=>{html+=`<optgroup label="Saison ${esc(s)}">${bySeason[s].map(opt).join('')}</optgroup>`;});
  if(bySeason[''])html+=`<optgroup label="Non classé">${bySeason[''].map(opt).join('')}</optgroup>`;
  sel.innerHTML=html;sel.value=store.currentId;document.getElementById('projDel').disabled=store.projects.length<=1;
- const ps=document.getElementById('projSeason');if(ps){ps.innerHTML='<option value="">(non classé)</option>'+seasons.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');ps.value=state.season||'';}}
+ const ps=document.getElementById('projSeason');if(ps){ps.innerHTML='<option value="">(non classé)</option>'+seasons.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'<option value="__add__">➕ Nouvelle saison…</option>';ps.value=state.season||'';}}
 function updateCurrentOption(){const o=document.querySelector(`#projSelect option[value="${store.currentId}"]`);if(o)o.textContent=state.production||'Sans titre';}
 function syncRoundSeg(){document.querySelectorAll('#roundSeg button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.step===store.settings.roundStep)?'true':'false'));}
 function syncMatSeg(){document.querySelectorAll('#matSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode===store.settings.matMode)?'true':'false'));
@@ -1201,8 +1200,9 @@ document.getElementById('exp-none').addEventListener('click',()=>{EXPORTS.forEac
 const sel=document.getElementById('projSelect');
 sel.addEventListener('change',()=>{store.currentId=sel.value;state=current().data;renderAll();persist();setStatus('Projet ouvert : '+(state.production||'Sans titre'),'ok');});
 document.getElementById('projNew').addEventListener('click',()=>{const cs=state.season||'';const p=newProject();p.data.season=cs;store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();prod.focus();setStatus('Nouveau projet créé.','ok');});
-document.getElementById('projSeason').addEventListener('change',e=>{state.season=e.target.value||'';buildProjects();persist();setStatus('Saison : '+(state.season||'non classé'),'ok');});
-document.getElementById('season-add').addEventListener('click',()=>{const name=((window.prompt&&window.prompt('Nom de la nouvelle saison (ex. 2029/2030) :'))||'').trim();if(!name)return;if(!store.settings.seasons.includes(name))store.settings.seasons.push(name);state.season=name;buildProjects();persist();setStatus('Saison « '+name+' » ajoutée.','ok');});
+document.getElementById('projSeason').addEventListener('change',e=>{const v=e.target.value;
+ if(v==='__add__'){const name=((window.prompt&&window.prompt('Nom de la nouvelle saison (ex. 2029/2030) :'))||'').trim();if(!name){buildProjects();return;}if(!store.settings.seasons.includes(name))store.settings.seasons.push(name);state.season=name;buildProjects();persist();setStatus('Saison « '+name+' » ajoutée.','ok');return;}
+ state.season=v||'';buildProjects();persist();setStatus('Saison : '+(state.season||'non classé'),'ok');});
 document.getElementById('projDup').addEventListener('click',()=>{const d=cleanData(JSON.parse(JSON.stringify(state)));d.production=(d.production||'Sans titre')+' (copie)';const p=newProject(d);store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet dupliqué.','ok');});
 const bDel=document.getElementById('projDel');let delArm=false,delT=null;
 bDel.addEventListener('click',()=>{if(store.projects.length<=1)return;if(!delArm){delArm=true;bDel.textContent='Confirmer ?';delT=setTimeout(()=>{delArm=false;bDel.textContent='Supprimer';},4000);return;}clearTimeout(delT);delArm=false;bDel.textContent='Supprimer';store.projects=store.projects.filter(p=>p.id!==store.currentId);store.currentId=store.projects[0].id;state=current().data;buildProjects();renderAll();persist();setStatus('Projet supprimé.','ok');});
@@ -1417,7 +1417,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v79';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v80';})();
 </script>
 </body>
 </html>
