@@ -92,7 +92,8 @@ td.act .src{font-size:10px;color:var(--muted);letter-spacing:.02em}
 .cellro b{font-size:15px;font-weight:600}
 .deriv{display:block;font-size:10px;color:var(--muted);font-weight:400}
 .jrbadge{display:inline-block;min-width:24px;font-weight:600;font-size:14px;color:var(--primary)}
-td.cost{font-size:13px;font-weight:500;padding:0 10px;white-space:nowrap;min-width:90px}tr.z td.cost{color:var(--muted)}
+td.cost{font-size:13px;font-weight:500;padding:0 10px;white-space:nowrap;min-width:90px;text-align:right}tr.z td.cost{color:var(--muted)}
+table.mx thead th:last-child{text-align:right}
 td:not(.act):not(.cost){border-left:1px solid var(--line)}
 tr:focus-within td.act{background:var(--accent-soft)}
 tfoot td{padding:10px;font-weight:600;border-top:2px solid var(--line);background:var(--surface-2)}tfoot td.cost{font-size:14px}
@@ -231,6 +232,9 @@ table.dt th:first-child{text-align:left}
 table.dt td{padding:3px 6px;border-bottom:1px solid var(--line)}
 table.dt input{font:inherit;font-size:14px;padding:6px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink);min-height:38px;text-align:right;width:92px}
 table.dt input.lbl{text-align:left;width:100%;min-width:150px}
+table.dt td{text-align:right}
+table.dt td:first-child{text-align:left}
+#maq-cats td:nth-child(2),#maq-cats th:nth-child(2),#t-prodlines td:nth-child(2),#t-prodlines th:nth-child(2){text-align:left}
 table.dt td.tot{font-weight:600;text-align:right;white-space:nowrap}
 table.dt tfoot td{border-top:2px solid var(--line);font-weight:700;padding-top:8px}
 .fcat{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--surface-2);overflow:hidden}
@@ -1811,7 +1815,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v112';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v113';})();
 </script>
 </body>
 </html>
