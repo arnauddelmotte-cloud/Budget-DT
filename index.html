@@ -674,11 +674,13 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <section class="card">
       <h2>Autorisations d'accès</h2>
       <p class="note">Donnez un accès <b>en lecture seule</b> à vos collègues (DG, DP, DAF, collaboratrice…). Chaque personne crée son mot de passe elle-même ; vous autorisez son e-mail et cochez les sections qu'elle peut consulter. <b>Vous seul</b> pouvez modifier les valeurs. Pensez à « Publier pour les invités » après vos mises à jour.</p>
-      <div class="acc-add">
+      <div class="blkbar" style="justify-content:space-between;align-items:center;gap:8px">
+        <button class="minibtn calvalid" id="acc-publish" type="button">⤴ Publier pour les invités</button>
+        <button class="minibtn" id="acc-edit" type="button">Modifier</button>
+      </div>
+      <div class="acc-add" id="acc-addwrap" style="display:none">
         <input id="acc-email" type="email" placeholder="email@exemple.fr de la personne" autocomplete="off">
         <button class="btn" id="acc-add-btn" type="button">+ Autoriser cette personne</button>
-        <span class="sp"></span>
-        <button class="minibtn calvalid" id="acc-publish" type="button">⤴ Publier pour les invités</button>
       </div>
       <div class="status" id="acc-status" role="status" aria-live="polite" style="margin:0 0 10px"></div>
       <div id="acc-list"></div>
@@ -1660,14 +1662,16 @@ if(VIEWONLY)applyViewMode();
 
   /* ---- Autorisations (propriétaire) ---- */
   function accStatus(t,cls){var s=document.getElementById('acc-status');if(s){s.textContent=t||'';s.className='status '+(cls||'');if(t)setTimeout(function(){if(s&&s.textContent===t)s.textContent='';},4500);}}
-  function accLoad(){if(!user||user.id!==OWNER_UID)return;sb.from('access_control').select('email,first_name,last_name,sections').eq('owner_id',user.id).then(function(r){if(r.error){accStatus('Erreur de chargement : '+r.error.message,'err');return;}accRender(r.data||[]);});}
-  function accRender(rows){var el=document.getElementById('acc-list');if(!el)return;
-    rows.sort(function(a,b){return (a.email||'').localeCompare(b.email||'');});
-    if(!rows.length){el.innerHTML='<p class="note">Aucune personne autorisée pour l\'instant. Ajoutez un e-mail ci-dessus, puis cochez les sections qu\'elle pourra consulter.</p>';return;}
-    el.innerHTML=rows.map(function(p){var nm=((p.first_name||'')+' '+(p.last_name||'')).trim();var secs=Array.isArray(p.sections)?p.sections:[];
-      var chks=VIEW_SECTIONS.map(function(s){var on=secs.indexOf(s[0])>=0;return '<label class="chk'+(on?' on':'')+'"><input type="checkbox" data-accsec="'+s[0]+'" data-email="'+esc(p.email)+'"'+(on?' checked':'')+'>'+esc(s[1])+'</label>';}).join('');
+  var accEdit=false, accRows=[];
+  function accLoad(){if(!user||user.id!==OWNER_UID)return;sb.from('access_control').select('email,first_name,last_name,sections').eq('owner_id',user.id).then(function(r){if(r.error){accStatus('Erreur de chargement : '+r.error.message,'err');return;}accRows=r.data||[];accRender();});}
+  function accRender(){var el=document.getElementById('acc-list');if(!el)return;
+    accRows.sort(function(a,b){return (a.email||'').localeCompare(b.email||'');});
+    if(!accRows.length){el.innerHTML='<p class="note">Aucune personne autorisée pour l\'instant. Cliquez sur « Modifier » pour ajouter un e-mail et cocher ses sections.</p>';return;}
+    el.innerHTML=accRows.map(function(p){var nm=((p.first_name||'')+' '+(p.last_name||'')).trim();var secs=Array.isArray(p.sections)?p.sections:[];
+      var chks=VIEW_SECTIONS.map(function(s){var on=secs.indexOf(s[0])>=0;return '<label class="chk'+(on?' on':'')+'"><input type="checkbox" data-accsec="'+s[0]+'" data-email="'+esc(p.email)+'"'+(on?' checked':'')+(accEdit?'':' disabled')+'>'+esc(s[1])+'</label>';}).join('');
       var head=nm?('<h4>'+esc(nm)+' <span class="em">· '+esc(p.email)+'</span></h4>'):('<h4><span class="em">'+esc(p.email)+'</span> <span class="em">(inscription en attente)</span></h4>');
-      return '<div class="acc-person"><div class="acc-top">'+head+'<button class="minibtn danger" type="button" data-accdel="'+esc(p.email)+'">Retirer l\'accès</button></div><div class="acc-secs">'+chks+'</div></div>';
+      var rm=accEdit?'<button class="minibtn danger" type="button" data-accdel="'+esc(p.email)+'">Retirer l\'accès</button>':'';
+      return '<div class="acc-person"><div class="acc-top">'+head+rm+'</div><div class="acc-secs">'+chks+'</div></div>';
     }).join('');
   }
 
@@ -1731,6 +1735,8 @@ if(VIEWONLY)applyViewMode();
   /* ---- Autorisations : actions ---- */
   var accAddBtn=document.getElementById('acc-add-btn');
   if(accAddBtn)accAddBtn.addEventListener('click',function(){var em=(document.getElementById('acc-email').value||'').trim().toLowerCase();if(!em||em.indexOf('@')<1){accStatus('E-mail invalide.','err');return;}sb.from('access_control').upsert({email:em,owner_id:user.id,sections:['recap']},{onConflict:'email'}).then(function(r){if(r.error){accStatus('Erreur : '+r.error.message,'err');return;}document.getElementById('acc-email').value='';accStatus('Accès autorisé pour '+em+' — section « Récap » par défaut, ajustez les cases ci-dessous.','ok');accLoad();});});
+  var accEditBtn=document.getElementById('acc-edit');
+  if(accEditBtn)accEditBtn.addEventListener('click',function(){accEdit=!accEdit;accEditBtn.textContent=accEdit?'Valider':'Modifier';accEditBtn.classList.toggle('calvalid',accEdit);var aw=document.getElementById('acc-addwrap');if(aw)aw.style.display=accEdit?'flex':'none';accRender();if(!accEdit)accStatus('Modifications enregistrées.','ok');});
   var accPub=document.getElementById('acc-publish');
   if(accPub)accPub.addEventListener('click',function(){accStatus('Publication…');publishShared(function(err){accStatus(err?('Erreur : '+err):'Données publiées pour les invités ✓',err?'err':'ok');});});
   var accListEl=document.getElementById('acc-list');
@@ -1742,7 +1748,7 @@ if(VIEWONLY)applyViewMode();
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v99';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v100';})();
 </script>
 </body>
 </html>
