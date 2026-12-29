@@ -1496,21 +1496,25 @@ if(VIEWONLY)applyViewMode();
   }
   function reloadUI(){try{if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0]&&store.projects[0].id;state=current().data;buildProjects();renderAll();}catch(e){}}
 
+  let pulling=false;
   async function pull(){
-    if(!user)return;
+    if(!user||pulling)return;
+    pulling=true;
     let row;
-    try{const r=await sb.from('budget_state').select('data').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;row=r.data;}catch(e){return;}
+    try{const r=await sb.from('budget_state').select('data').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;row=r.data;}catch(e){pulling=false;return;}
     if(row&&row.data){
       const remote=row.data;
       const onlySeeds=(store.projects||[]).every(function(p){return !!p._seed;});
       const firstSync=!(store.settings&&store.settings.cloudSyncedOnce);
       let merged=(firstSync&&onlySeeds&&remote.projects&&remote.projects.length)?remote:mergeStores(store,remote);
       merged.settings=merged.settings||{};merged.settings.cloudSyncedOnce=true;
+      const before=JSON.stringify(store);
       store=merged;
-      applyingRemote=true;try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}applyingRemote=false;
-      reloadUI();
-      pushSoon();
+      const after=JSON.stringify(store);
+      applyingRemote=true;try{localStorage.setItem(STORE,after);}catch(e){}applyingRemote=false;
+      if(before!==after){reloadUI();pushSoon();}
     } else { if(store.settings)store.settings.cloudSyncedOnce=true; pushNow(); }
+    pulling=false;
   }
   function pushNow(){if(!user)return;try{sb.from('budget_state').upsert({user_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(){},function(){});}catch(e){}}
   function pushSoon(){if(!user)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,1200);}
@@ -1525,6 +1529,8 @@ if(VIEWONLY)applyViewMode();
   sb.auth.onAuthStateChange(function(_e,session){onAuth(session&&session.user);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&user)pull();});
   window.addEventListener('focus',function(){if(user)pull();});
+  function isEditing(){const a=document.activeElement;if(!a)return false;const t=(a.tagName||'').toLowerCase();return t==='input'||t==='textarea'||t==='select'||a.isContentEditable;}
+  setInterval(function(){if(user&&!document.hidden&&!isEditing())pull();},20000);
 
   if(btn)btn.addEventListener('click',function(){
     if(user){if(confirm('Se déconnecter de la synchronisation ? Tes données restent sur cet appareil.'))sb.auth.signOut().then(function(){user=null;setBtn(null);});}
@@ -1553,7 +1559,7 @@ if(VIEWONLY)applyViewMode();
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v94';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v95';})();
 </script>
 </body>
 </html>
