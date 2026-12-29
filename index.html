@@ -147,6 +147,10 @@ details.block>summary::after{content:"＋";color:var(--muted)}details.block[open
 .cloudbtns{display:flex;gap:8px;justify-content:flex-end}
 .cloudshow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:0 0 6px;cursor:pointer}
 .cloudshow input{width:auto;min-height:0;margin:0}
+/* ===== Écran de chargement (anti-flash) ===== */
+.boot{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.boot-dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:bootspin .8s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}
 /* ===== Page d'accueil / portail d'accès ===== */
 .welcome{display:none;position:fixed;inset:0;z-index:200;background:var(--bg);overflow:auto;padding:24px;box-sizing:border-box}
 .welcome.on{display:flex;align-items:center;justify-content:center}
@@ -300,6 +304,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 .panel>section:first-child{margin-top:14px}
 </style>
 
+<div id="boot" class="boot"><div class="boot-dot" role="status" aria-label="Chargement"></div></div>
 <div class="topstick">
 <header class="bar">
   <div class="bar-in">
@@ -1578,6 +1583,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
+setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.display='none';},5000);
 
 /* ============ Synchronisation cloud (Supabase) ============ */
 (function(){
@@ -1585,8 +1591,8 @@ if(VIEWONLY)applyViewMode();
   const SUPA_KEY='sb_publishable_F4EVEkpEVcdoq0jQhZWQGg_p70IvFQ4';
   const btn=document.getElementById('cloudBtn');
   function setBtn(u){if(!btn)return;if(u){btn.textContent='☁︎ '+(u.email||'connecté');btn.title='Synchronisé sur vos appareils — cliquer pour se déconnecter';btn.classList.add('calvalid');}else{btn.textContent='☁︎ Se connecter';btn.title='Synchroniser les budgets sur tous vos appareils';btn.classList.remove('calvalid');}}
-  if(VIEWONLY) return;
-  if(!window.supabase||!window.supabase.createClient||!SUPA_URL||!SUPA_KEY){ if(btn){btn.textContent='☁︎ —';btn.title='Synchronisation indisponible (hors ligne)';} return; }
+  if(VIEWONLY){hideBoot();return;}
+  if(!window.supabase||!window.supabase.createClient||!SUPA_URL||!SUPA_KEY){ if(btn){btn.textContent='☁︎ —';btn.title='Synchronisation indisponible (hors ligne)';} hideBoot(); return; }
   let sb; try{ sb=window.supabase.createClient(SUPA_URL,SUPA_KEY); }catch(e){ return; }
   let user=null, pushTimer=null, applyingRemote=false, role=null, CLOUDVIEW=false, recovering=(location.hash||'').indexOf('type=recovery')>=0;
   const OWNER_UID='d5a77db4-ac2f-4698-9daf-4a9539dcddeb';
@@ -1657,8 +1663,9 @@ if(VIEWONLY)applyViewMode();
 
   /* ---- Accueil / portail ---- */
   function greeting(name){var g=document.getElementById('greet');if(g){if(name){g.innerHTML='Bonjour <b>'+esc(name)+'</b> 👋';g.style.display='block';}else{g.style.display='none';}}}
-  function showGate(which){var w=document.getElementById('welcome');if(!w)return;['wauth','wreset','wnew','wpending'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.toggle('hide',id!==which);});w.classList.add('on');}
-  function hideGate(){var w=document.getElementById('welcome');if(w)w.classList.remove('on');}
+  function hideBoot(){var b=document.getElementById('boot');if(b)b.style.display='none';}
+  function showGate(which){var w=document.getElementById('welcome');if(!w){hideBoot();return;}['wauth','wreset','wnew','wpending'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.toggle('hide',id!==which);});w.classList.add('on');hideBoot();}
+  function hideGate(){var w=document.getElementById('welcome');if(w)w.classList.remove('on');hideBoot();}
   function showPending(msg){var nm=(user&&user.user_metadata&&user.user_metadata.first_name)||((user&&user.email||'').split('@')[0]);var e=document.getElementById('wp-name');if(e)e.textContent=nm||'';if(msg){var s=document.querySelector('#wpending .wsub');if(s)s.textContent=msg;}showGate('wpending');}
 
   var vpulling=false;
@@ -1789,7 +1796,7 @@ if(VIEWONLY)applyViewMode();
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v101';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v102';})();
 </script>
 </body>
 </html>
