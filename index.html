@@ -779,7 +779,7 @@ function computeEngine(){
  function addEff(srcKey,plist,chargeKey){const hh=hoursOf(plist);if(!hh)return;DK.forEach(d=>{const add=effOf(srcKey,d)*hh;if(!add)return;dept[d].hours+=add;dept[d].cost+=add*rate(d);actC[chargeKey]+=add*rate(d);});}
  function addMaq(srcKey,hours,chargeKey){const add=effOf(srcKey,'maq')*hours;if(!add)return;dept.maq.hours+=add;dept.maq.cost+=add*rate('maq');actC[chargeKey]+=add*rate('maq');}
  const REAL=(state.hcount==='reel'),EVSET=new Set([...SHOWSET,...GENSET,'mise_mso']);
- const evServices=n=>{const evs=(plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null&&EVSET.has(e.type)).map(e=>({k:e.type==='mise'?miseKeyFor(n):e.type,s:+e.deb,f:+e.fin})).sort((a,b)=>a.s-b.s);const svc=[];evs.forEach(e=>{const L=svc[svc.length-1];if(L&&L.k===e.k&&e.s<=L.f){L.f=Math.max(L.f,e.f);}else svc.push({k:e.k,s:e.s,f:e.f});});return svc.map(x=>({k:x.k,hours:Math.max(4,x.f-x.s)}));};
+ const evServices=n=>{const evs=(plan.events||[]).filter(e=>dnum(e.date)===n&&e.type!=='relache'&&e.deb!==''&&e.deb!=null&&EVSET.has(e.type)).map(e=>({k:e.type==='mise'?miseKeyFor(n):e.type,s:+e.deb,f:+e.fin})).sort((a,b)=>a.s-b.s);const svc=[];evs.forEach(e=>{const L=svc[svc.length-1];if(L&&L.k===e.k&&e.s<=L.f){L.f=Math.max(L.f,e.f);}else svc.push({k:e.k,s:e.s,f:e.f});});return svc.map(x=>({k:x.k,hours:Math.max(0,x.f-x.s)}));};
  cal.days.forEach(day=>{const n=day.n,T=day.type,c=compOf(dstr(n),T,n),seen=new Set();const CK=A=>(A==='mise'||A==='mise_mso')?'repr':A;
   for(let i=0;i<5;i++){const A=c[i];if(!A)continue;if(!(REAL&&EVSET.has(A)))addEff(A,[i],CK(A));seen.add(A);}
   const jmk=new Set();seen.forEach(A=>jmk.add(CK(A)));jmk.forEach(K=>{jm[K]=(jm[K]||0)+1;});
@@ -894,7 +894,7 @@ function friseSvg(){const cal=genCalendar(state.plan);if(!cal.days.length)return
    else if(b.n!=null)body+=`<text x="${x+w/2}" y="${y-3}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${b.n}</text>`;});});
  return `<svg width="100%" viewBox="0 0 680 ${H}" role="img" style="min-width:600px">${ticks}${body}</svg>`;}
 function syncFriseSeg(){document.querySelectorAll('#friseSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fm===(store.settings.friseMode||'v'))?'true':'false'));}
-function syncHcount(){const hc=(state.hcount==='reel')?'reel':'plages';document.querySelectorAll('#hcountSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.hc===hc)?'true':'false'));const seg=document.getElementById('hcountSeg');if(seg)seg.title=hc==='reel'?'Intermittents comptés aux heures réellement planifiées, minimum 4 h par service (au-delà, à l\'heure réelle) ; mises et services contigus d\'une même équipe fusionnés. Les permanents restent comptés à la plage.':'Intermittents comptés comme les permanents, à la plage (un service occupe la plage entière). Cohérent avec le modèle Excel validé — mode par défaut.';const n=document.getElementById('hcount-note');if(n)n.textContent='';}
+function syncHcount(){const hc=(state.hcount==='reel')?'reel':'plages';document.querySelectorAll('#hcountSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.hc===hc)?'true':'false'));const seg=document.getElementById('hcountSeg');if(seg)seg.title=hc==='reel'?'Intermittents comptés aux heures réellement réalisées (sans interservice : 16h–21h = 5h, pas 14h–23h) ; mises et services contigus d\'une même équipe fusionnés. Les permanents restent comptés à la plage.':'Intermittents comptés comme les permanents, à la plage (un service occupe la plage entière). Cohérent avec le modèle Excel validé — mode par défaut.';const n=document.getElementById('hcount-note');if(n)n.textContent='';}
 function buildTimeline(){const el=document.getElementById('timeline');if(!el)return;syncFriseSeg();
  if(!datesSet()){el.innerHTML='<p class="note">Renseignez la date de début (onglet Planning) pour générer la frise.</p>';return;}
  const per=tlPeriods(),sp=studioPlan();
@@ -1410,7 +1410,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 /* ============ init ============ */
 buildHead();buildProjects();syncRoundSeg();renderAll();setTab(store.settings.tab||'planning');
 if(VIEWONLY)applyViewMode();
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v81';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v82';})();
 </script>
 </body>
 </html>
