@@ -581,7 +581,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
       <span class="round-ctl">Budget arrondi au supérieur
         <span class="seg" id="roundSeg"><button type="button" data-step="500">500 €</button><button type="button" data-step="1000">1000 €</button></span></span>
     </div>
-    <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Prépa</th><th style="text-align:right">Budget DT</th><th style="text-align:right">Budget Prod</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
+    <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Prépa</th><th style="text-align:right">Studio</th><th style="text-align:right">Budget DT</th><th style="text-align:right">Budget Prod</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
     <p class="hint" style="margin:10px 2px 0;line-height:1.5"><b>Budget DT</b> : estimation du coût technique par la Direction technique (prévisionnel arrondi au supérieur, préparation incluse). Ces montants peuvent différer de ceux de la Production ; la colonne Écart sert à discuter ces différences.</p>
   </section>
 
@@ -967,13 +967,13 @@ function computeEngine(){
   if(ENTTRIG.has(typeOf(n-1))){const hrs=ENTTRIG.has(T)?PW[0]:hoursOf(pat('entretien'));const add=effOf('entretien','hab')*hrs;if(add){dept.hab.hours+=add;dept.hab.cost+=add*rate('hab');actC.entretien+=add*rate('hab');}entCount++;}
  });
  (plan.passations||[]).forEach(p=>{const d=p.dept,n=+p.n||0;if(!n||!dept[d])return;const r=rate(d);const forf=(d==='video');const hrs=forf?n:n*8,cost=forf?n*r:n*8*r;dept[d].hours+=hrs;dept[d].cost+=cost;actC.passation=(actC.passation||0)+cost;});
- const sn=plan.studioNb||0,shj=plan.studioHj||8;let studio=0;
- if(sn>0){['mach','elec','son','acc','hab'].forEach(d=>studio+=effOf('mspstudio',d)*shj*sn*rate(d));studio+=effOf('mspstudio','maq')*shj*sn*rate('maq');studio+=effOf('mspstudio','video')*sn*rate('video');actC.mspstudio=studio;jm.mspstudio=sn;}
+ const sn=plan.studioNb||0,shj=plan.studioHj||8;let studio=0;const studioBy={};
+ if(sn>0){['mach','elec','son','acc','hab'].forEach(function(d){const c=effOf('mspstudio',d)*shj*sn*rate(d);if(c){studioBy[d]=(studioBy[d]||0)+c;studio+=c;}});const cm=effOf('mspstudio','maq')*shj*sn*rate('maq');if(cm){studioBy.maq=(studioBy.maq||0)+cm;studio+=cm;}const cv=effOf('mspstudio','video')*sn*rate('video');if(cv){studioBy.video=(studioBy.video||0)+cv;studio+=cv;}actC.mspstudio=studio;jm.mspstudio=sn;}
  jm.entretien=entCount;
  let interm=0;DEPTS.forEach(d=>interm+=dept[d.key].cost);
  const ad=autresDetail();
- return {cal,dept,actC,jm,interm,studio,autres:ad.total,ad,grand:interm+studio+ad.total};}
-function computeSimple(){const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});const actC={},jm={};ACTS.forEach(a=>{actC[a.key]=0;jm[a.key]=0;});const ad=autresDetail();return {cal:{days:[],counts:{}},dept,actC,jm,interm:0,studio:0,autres:ad.total,ad,grand:ad.total};}
+ return {cal,dept,actC,jm,interm,studio,studioBy,autres:ad.total,ad,grand:interm+studio+ad.total};}
+function computeSimple(){const dept={};DEPTS.forEach(d=>dept[d.key]={hours:0,cost:0});const actC={},jm={};ACTS.forEach(a=>{actC[a.key]=0;jm[a.key]=0;});const ad=autresDetail();return {cal:{days:[],counts:{}},dept,actC,jm,interm:0,studio:0,studioBy:{},autres:ad.total,ad,grand:ad.total};}
 function computeAll(){return datesSet()?computeEngine():computeSimple();}
 function computeMaq(){const m=state.maq||defMaq();let cho=0,sol=0;(m.cats||[]).forEach(c=>{const min=(+c.nb||0)*(+c.duree||0);if(c.group==='cho')cho+=min;else sol+=min;});
  const cCho=m.fenCho>0?Math.ceil(cho/m.fenCho):0,cSol=m.fenSol>0?Math.ceil(sol/m.fenSol):0;return {cho,sol,cCho,cSol,ret:Math.max(cCho,cSol),coutJour:(+m.taux||0)*(+m.hpj||0)};}
@@ -1274,25 +1274,24 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  document.getElementById('cal-count').textContent=r.cal.days.length?'· '+r.cal.days.filter(d=>d.type!=='gap').length+' jours actifs':'';
  // récap
  const eccls=v=>v>0?'ec-pos':v<0?'ec-neg':'',ecd=v=>v===0?'—':(v>0?'+':'')+eur.format(v);
- let budInterm=0,rows='';const PD=prepDist();
+ let budInterm=0,rows='';const PD=prepDist();const SD=r.studioBy||{};const studioTot=r.studio||0;
  const PB=state.prodBudget||{};
  const pv=function(k){const x=PB[k];return (x!=null&&String(x).trim()!=='')?(+x||0):null;};
  const prodCell=function(key,dtBud){const p=pv(key);const inp=VIEWONLY?(p!=null?eur.format(p):'—'):('<input class="prodin" data-prodkey="'+key+'" inputmode="numeric" value="'+(p!=null?p:'')+'">');var ecCell;if(p==null){ecCell='<td class="n">—</td>';}else{var ec=p-dtBud;ecCell='<td class="n '+eccls(ec)+'">'+ecd(ec)+'</td>';}return '<td class="n">'+inp+'</td>'+ecCell;};
  let prodInterm=0,prodIntermAny=false;DEPTS.forEach(function(d){var p=pv(d.key);if(p!=null){prodInterm+=p;prodIntermAny=true;}});
- DEPTS.forEach(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,bud=ceilTo(dd.cost+prep,step);budInterm+=bud;const z=dd.cost===0&&prep===0;const hc=d.forfaitJour?`${num.format(dd.hours)} j`:num.format(dd.hours);
-  rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${prep?eur.format(prep):'—'}</td><td class="n">${eur.format(bud)}</td>${prodCell(d.key,bud)}</tr>`;});
- rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${PD.intermSum?eur.format(PD.intermSum):'—'}</td><td class="n">${eur.format(budInterm)}</td><td class="n">${prodIntermAny?eur.format(prodInterm):'—'}</td><td class="n ${prodIntermAny?eccls(prodInterm-budInterm):''}">${prodIntermAny?ecd(prodInterm-budInterm):'—'}</td></tr>`;
+ DEPTS.forEach(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,stu=SD[d.key]||0,bud=ceilTo(dd.cost+prep+stu,step);budInterm+=bud;const z=dd.cost===0&&prep===0&&stu===0;const hc=d.forfaitJour?`${num.format(dd.hours)} j`:num.format(dd.hours);
+  rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${prep?eur.format(prep):'—'}</td><td class="n">${stu?eur.format(stu):'—'}</td><td class="n">${eur.format(bud)}</td>${prodCell(d.key,bud)}</tr>`;});
+ rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${PD.intermSum?eur.format(PD.intermSum):'—'}</td><td class="n">${studioTot?eur.format(studioTot):'—'}</td><td class="n">${eur.format(budInterm)}</td><td class="n">${prodIntermAny?eur.format(prodInterm):'—'}</td><td class="n ${prodIntermAny?eccls(prodInterm-budInterm):''}">${prodIntermAny?ecd(prodInterm-budInterm):'—'}</td></tr>`;
  let autresSum=0;
- const arow=(lab,v,h,key)=>{autresSum+=v;rows+=`<tr class="${v?'':'muted-row'}"><td>${lab}</td><td class="n">${h||''}</td><td class="n">${eur.format(v)}</td><td class="n">—</td><td class="n">${eur.format(v)}</td>${prodCell(key,v)}</tr>`;};
- arow('MSP studio',r.studio,'','studio');
+ const arow=(lab,v,h,key)=>{autresSum+=v;rows+=`<tr class="${v?'':'muted-row'}"><td>${lab}</td><td class="n">${h||''}</td><td class="n">${eur.format(v)}</td><td class="n">—</td><td class="n">—</td><td class="n">${eur.format(v)}</td>${prodCell(key,v)}</tr>`;};
  arow('Régie technique',r.ad.regie,'','regie');
  {const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)arow('Personnel technique extérieur',peT,'','persext');}
  arow('Frais techniques',r.ad.frais,'','frais');
  arow('Transports / Logistique',r.ad.transports,'','transports');
- if(PD.other>0){autresSum+=PD.other;rows+=`<tr><td>Préparation (autre)</td><td class="n"></td><td class="n">—</td><td class="n">${eur.format(PD.other)}</td><td class="n">${eur.format(PD.other)}</td>${prodCell('prepother',PD.other)}</tr>`;}
- let prodAutres=0,prodAutresAny=false;['studio','regie','persext','frais','transports','prepother'].forEach(function(k){var p=pv(k);if(p!=null){prodAutres+=p;prodAutresAny=true;}});
+ if(PD.other>0){autresSum+=PD.other;rows+=`<tr><td>Préparation (autre)</td><td class="n"></td><td class="n">—</td><td class="n">${eur.format(PD.other)}</td><td class="n">—</td><td class="n">${eur.format(PD.other)}</td>${prodCell('prepother',PD.other)}</tr>`;}
+ let prodAutres=0,prodAutresAny=false;['regie','persext','frais','transports','prepother'].forEach(function(k){var p=pv(k);if(p!=null){prodAutres+=p;prodAutresAny=true;}});
  const gBud=budInterm+autresSum;const prodGrand=prodInterm+prodAutres,prodAny=prodIntermAny||prodAutresAny;
- rows+=`<tr class="grand"><td>Total général production</td><td class="n"></td><td class="n">${eur.format(r.grand-PD.total)}</td><td class="n">${PD.total?eur.format(PD.total):'—'}</td><td class="n">${eur.format(gBud)}</td><td class="n">${prodAny?eur.format(prodGrand):'—'}</td><td class="n ${prodAny?eccls(prodGrand-gBud):''}">${prodAny?ecd(prodGrand-gBud):'—'}</td></tr>`;
+ rows+=`<tr class="grand"><td>Total général production</td><td class="n"></td><td class="n">${eur.format(r.grand-PD.total-studioTot)}</td><td class="n">${PD.total?eur.format(PD.total):'—'}</td><td class="n">${studioTot?eur.format(studioTot):'—'}</td><td class="n">${eur.format(gBud)}</td><td class="n">${prodAny?eur.format(prodGrand):'—'}</td><td class="n ${prodAny?eccls(prodGrand-gBud):''}">${prodAny?ecd(prodGrand-gBud):'—'}</td></tr>`;
  document.getElementById('recap-body').innerHTML=rows;document.getElementById('grandBudget').textContent=eur.format(gBud);
  // sous-totaux des blocs
  const smp=document.getElementById('sm-persext');if(smp)smp.textContent=eur.format(r.ad.persext);
@@ -1433,12 +1432,12 @@ document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspd
  // récap
  if(ex.recap){let y=title(newPage(),'Récapitulatif budgétaire');let budI=0;const PD=prepDist();const PBx=state.prodBudget||{};const pvx=function(k){const x=PBx[k];return (x!=null&&String(x).trim()!=='')?Math.round(+x||0):null;};
   let prodInterm=0,prodIntermAny=false;
-  const body=DEPTS.map(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,b=ceilTo(dd.cost+prep,step);budI+=b;const pb=pvx(d.key);if(pb!=null){prodInterm+=pb;prodIntermAny=true;}return [d.label,d.forfaitJour?numP(dd.hours)+' j':numP(dd.hours),eurP(dd.cost),prep?eurP(prep):'—',eurP(b),pb!=null?eurP(pb):'—',pb!=null?eurP(pb-b):'—'];});
-  doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Prépa','Budget DT','Budget Prod','Écart']],body,styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'}},didParseCell:hr(1,2,3,4,5,6),margin:{left:M,right:M},foot:[['Total intermittent','',eurP(r.interm),PD.intermSum?eurP(PD.intermSum):'—',eurP(budI),prodIntermAny?eurP(prodInterm):'—',prodIntermAny?eurP(prodInterm-budI):'—']],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
-  const ab=[['MSP studio',r.studio,'studio'],['Régie technique',r.ad.regie,'regie']];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT,'persext']);}ab.push(['Frais techniques',r.ad.frais,'frais'],['Transports / Logistique',r.ad.transports,'transports']);if(PD.other>0)ab.push(['Préparation (autre)',PD.other,'prepother']);
+  const body=DEPTS.map(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,stu=(r.studioBy||{})[d.key]||0,b=ceilTo(dd.cost+prep+stu,step);budI+=b;const pb=pvx(d.key);if(pb!=null){prodInterm+=pb;prodIntermAny=true;}return [d.label,d.forfaitJour?numP(dd.hours)+' j':numP(dd.hours),eurP(dd.cost),prep?eurP(prep):'—',stu?eurP(stu):'—',eurP(b),pb!=null?eurP(pb):'—',pb!=null?eurP(pb-b):'—'];});
+  doc.autoTable({startY:y+10,head:[['Département','Heures','Prévi','Prépa','Studio','Budget DT','Budget Prod','Écart']],body,styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'}},didParseCell:hr(1,2,3,4,5,6,7),margin:{left:M,right:M},foot:[['Total intermittent','',eurP(r.interm),PD.intermSum?eurP(PD.intermSum):'—',r.studio?eurP(r.studio):'—',eurP(budI),prodIntermAny?eurP(prodInterm):'—',prodIntermAny?eurP(prodInterm-budI):'—']],footStyles:{fillColor:[240,243,248],textColor:ink,fontStyle:'bold',halign:'right'}});
+  const ab=[['Régie technique',r.ad.regie,'regie']];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT,'persext']);}ab.push(['Frais techniques',r.ad.frais,'frais'],['Transports / Logistique',r.ad.transports,'transports']);if(PD.other>0)ab.push(['Préparation (autre)',PD.other,'prepother']);
   doc.autoTable({startY:doc.lastAutoTable.finalY+14,head:[['Autres postes','Budget DT','Budget Prod','Écart']],body:ab.map(x=>{const pb=pvx(x[2]);return [x[0],eurP(x[1]),pb!=null?eurP(pb):'—',pb!=null?eurP(pb-Math.round(x[1])):'—'];}),styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:ink},headStyles:{fillColor:navy,textColor:[255,255,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},didParseCell:hr(1,2,3),margin:{left:M,right:M}});
   let y3=doc.lastAutoTable.finalY+18,gBud=budI+ab.reduce((s,x)=>s+Math.round(x[1]),0);
-  let prodGrand=prodInterm;['studio','regie','persext','frais','transports','prepother'].forEach(function(k){const pb=pvx(k);if(pb!=null)prodGrand+=pb;});const prodAny=prodIntermAny||['studio','regie','persext','frais','transports','prepother'].some(function(k){return pvx(k)!=null;});
+  let prodGrand=prodInterm;['regie','persext','frais','transports','prepother'].forEach(function(k){const pb=pvx(k);if(pb!=null)prodGrand+=pb;});const prodAny=prodIntermAny||['regie','persext','frais','transports','prepother'].some(function(k){return pvx(k)!=null;});
   const boxH=prodAny?64:46;doc.setFillColor(243,231,207);doc.rect(M,y3,W-2*M,boxH,'F');doc.setTextColor(...navy);
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL GÉNÉRAL — prévisionnel',M+12,y3+18);const gt=eurP(r.grand);doc.text(gt,W-M-12-doc.getTextWidth(gt),y3+18);
   doc.setFontSize(13);doc.text('TOTAL GÉNÉRAL — budget DT',M+12,y3+37);const gb=eurP(gBud);doc.text(gb,W-M-12-doc.getTextWidth(gb),y3+37);
@@ -1528,17 +1527,17 @@ document.getElementById('btn-xlsx').addEventListener('click',()=>{if(!window.XLS
  const ed=frDate(new Date().toISOString().slice(0,10));
  if(ex.pagedegarde)add('Page de garde',[['Opéra Orchestre National Montpellier'],[state.production||''],['Budget prévisionnel — Direction technique'],[],['Représentations',datesLabel()],['Édité le',ed]],[{wch:34},{wch:24}]);
  if(ex.recap){let budI=0;const PD=prepDist();const PBx=state.prodBudget||{};const pvx=function(k){const x=PBx[k];return (x!=null&&String(x).trim()!=='')?Math.round(+x||0):null;};
-  const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Arrondi',step+' € (supérieur)'],[],['Poste','Heures','Prévi (€)','Prépa (€)','Budget DT (€)','Budget Prod (€)','Écart (€)']];
+  const rc=[['Opéra Orchestre National Montpellier'],['Budget prévisionnel — Direction technique'],['Ouvrage',state.production||''],['Représentations',datesLabel()],['Arrondi',step+' € (supérieur)'],[],['Poste','Heures','Prévi (€)','Prépa (€)','Studio (€)','Budget DT (€)','Budget Prod (€)','Écart (€)']];
   let prodInterm=0,prodIntermAny=false;
-  DEPTS.forEach(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,b=ceilTo(dd.cost+prep,step);budI+=b;const pb=pvx(d.key);if(pb!=null){prodInterm+=pb;prodIntermAny=true;}rc.push([d.label,d.forfaitJour?Math.round(dd.hours)+' j':Math.round(dd.hours),Math.round(dd.cost),Math.round(prep),b,pb!=null?pb:'',pb!=null?pb-b:'']);});
-  rc.push(['Total intermittent','',Math.round(r.interm),Math.round(PD.intermSum),budI,prodIntermAny?prodInterm:'',prodIntermAny?prodInterm-budI:'']);rc.push([]);
-  const ab=[['MSP studio',r.studio,'studio'],['Régie technique',r.ad.regie,'regie']];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT,'persext']);}ab.push(['Frais techniques',r.ad.frais,'frais'],['Transports / Logistique',r.ad.transports,'transports']);
-  ab.forEach(x=>{const pb=pvx(x[2]);rc.push([x[0],'',Math.round(x[1]),0,Math.round(x[1]),pb!=null?pb:'',pb!=null?pb-Math.round(x[1]):'']);});
-  if(PD.other>0){const pb=pvx('prepother');rc.push(['Préparation (autre)','','',Math.round(PD.other),Math.round(PD.other),pb!=null?pb:'',pb!=null?pb-Math.round(PD.other):'']);}
+  DEPTS.forEach(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,stu=(r.studioBy||{})[d.key]||0,b=ceilTo(dd.cost+prep+stu,step);budI+=b;const pb=pvx(d.key);if(pb!=null){prodInterm+=pb;prodIntermAny=true;}rc.push([d.label,d.forfaitJour?Math.round(dd.hours)+' j':Math.round(dd.hours),Math.round(dd.cost),Math.round(prep),Math.round(stu),b,pb!=null?pb:'',pb!=null?pb-b:'']);});
+  rc.push(['Total intermittent','',Math.round(r.interm),Math.round(PD.intermSum),Math.round(r.studio),budI,prodIntermAny?prodInterm:'',prodIntermAny?prodInterm-budI:'']);rc.push([]);
+  const ab=[['Régie technique',r.ad.regie,'regie']];{const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)ab.push(['Personnel technique extérieur',peT,'persext']);}ab.push(['Frais techniques',r.ad.frais,'frais'],['Transports / Logistique',r.ad.transports,'transports']);
+  ab.forEach(x=>{const pb=pvx(x[2]);rc.push([x[0],'',Math.round(x[1]),0,0,Math.round(x[1]),pb!=null?pb:'',pb!=null?pb-Math.round(x[1]):'']);});
+  if(PD.other>0){const pb=pvx('prepother');rc.push(['Préparation (autre)','','',Math.round(PD.other),0,Math.round(PD.other),pb!=null?pb:'',pb!=null?pb-Math.round(PD.other):'']);}
   const gBud=budI+ab.reduce((s,x)=>s+Math.round(x[1]),0)+(PD.other>0?Math.round(PD.other):0);
-  let prodGrand=prodInterm;['studio','regie','persext','frais','transports','prepother'].forEach(function(k){const pb=pvx(k);if(pb!=null)prodGrand+=pb;});const prodAny=prodIntermAny||['studio','regie','persext','frais','transports','prepother'].some(function(k){return pvx(k)!=null;});
-  rc.push(['TOTAL GÉNÉRAL PRODUCTION','',Math.round(r.grand-PD.total),Math.round(PD.total),gBud,prodAny?prodGrand:'',prodAny?prodGrand-gBud:'']);
-  add('Récapitulatif',rc,[{wch:30},{wch:10},{wch:12},{wch:12},{wch:13},{wch:13},{wch:11}],[2,3,4,5,6]);}
+  let prodGrand=prodInterm;['regie','persext','frais','transports','prepother'].forEach(function(k){const pb=pvx(k);if(pb!=null)prodGrand+=pb;});const prodAny=prodIntermAny||['regie','persext','frais','transports','prepother'].some(function(k){return pvx(k)!=null;});
+  rc.push(['TOTAL GÉNÉRAL PRODUCTION','',Math.round(r.grand-PD.total-r.studio),Math.round(PD.total),Math.round(r.studio),gBud,prodAny?prodGrand:'',prodAny?prodGrand-gBud:'']);
+  add('Récapitulatif',rc,[{wch:30},{wch:10},{wch:12},{wch:12},{wch:12},{wch:13},{wch:13},{wch:11}],[2,3,4,5,6,7]);}
  if(ex.effectifs){const d=[['Service',...DEPTS.map(x=>x.short+' tot'),...DEPTS.map(x=>x.short+' perm'),...DEPTS.map(x=>x.short+' int')]];
   ACTS.forEach(a=>d.push([a.label,...DEPTS.map(x=>state.act[a.key].tot[x.key]||0),...DEPTS.map(x=>state.act[a.key].perm[x.key]||0),...DEPTS.map(x=>Math.max(0,(state.act[a.key].tot[x.key]||0)-(state.act[a.key].perm[x.key]||0)))]));
   d.push([]);d.push(['Permanents en poste',...DEPTS.map(x=>state.permanents[x.key]||0)]);
@@ -1848,7 +1847,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v123';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v124';})();
 </script>
 </body>
 </html>
