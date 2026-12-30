@@ -882,6 +882,10 @@ function loadStore(){let store=null;
  if(!store){let seed=null;try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.act)seed=o;}catch(e){}store={settings:defSettings(),currentId:null,projects:[]};if(seed){const p=newProject(seed);if(!p.data.production)p.data.production='Projet repris';store.projects.push(p);store.currentId=p.id;}}
  const fs=applySeeds(store);migrateSeasons(store);if(fs)store.currentId=fs;else if(!store.currentId)store.currentId=(store.projects[0]&&store.projects[0].id);if(!store.projects.find(p=>p.id===store.currentId))store.currentId=store.projects[0].id;return store;}
 let store=loadStore();
+let _sigs={};
+function sigOf(p){try{return JSON.stringify(p&&p.data);}catch(e){return 'x'+Math.random();}}
+function initSigs(){_sigs={};(store.projects||[]).forEach(function(p){_sigs[p.id]=sigOf(p);});}
+initSigs();
 function current(){return store.projects.find(p=>p.id===store.currentId)||store.projects[0];}
 let state=current().data;
 let VIEWONLY=false;
@@ -889,7 +893,7 @@ let VIEWONLY=false;
  if(window.LZString){const dc=LZString.decompressFromEncodedURIComponent(raw);if(dc)json=dc;}
  if(!json){try{json=decodeURIComponent(escape(atob(raw)));}catch(e){}}
  if(json){const o=JSON.parse(json);state=cleanData(o&&o.data?o.data:o);VIEWONLY=true;}}catch(e){}})();
-function persist(){if(VIEWONLY)return;current().updatedAt=Date.now();try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}}
+function persist(){if(VIEWONLY)return;var cur=current();if(cur){var sg=sigOf(cur);if(_sigs[cur.id]!==sg){cur.updatedAt=Date.now();_sigs[cur.id]=sg;}}try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}}
 
 /* ============ calendrier ============ */
 const dnum=iso=>{if(!iso)return null;const a=iso.split('-').map(Number);if(a.length!==3||!a[0])return null;return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5);};
@@ -1670,7 +1674,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
       let merged=(firstSync&&onlySeeds&&remote.projects&&remote.projects.length)?remote:mergeStores(store,remote);
       merged.settings=merged.settings||{};merged.settings.cloudSyncedOnce=true;
       const before=JSON.stringify(store);
-      store=merged;
+      store=merged;initSigs();
       const after=JSON.stringify(store);
       applyingRemote=true;try{localStorage.setItem(STORE,after);}catch(e){}applyingRemote=false;
       if(before!==after){reloadUI();pushSoon();}
@@ -1683,7 +1687,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
       try{const rr=await sb.from('budget_state').select('data').eq('user_id',user.id).maybeSingle();if(!rr.error)remote=rr.data&&rr.data.data;}catch(e){}
       if(remote&&Array.isArray(remote.projects)){
         const merged=mergeStores(store,remote),a=JSON.stringify(merged),b=JSON.stringify(store);
-        if(a!==b){store=merged;applyingRemote=true;try{localStorage.setItem(STORE,a);}catch(e){}if(!isEditing()){try{reloadUI();}catch(e){}}applyingRemote=false;}
+        if(a!==b){store=merged;initSigs();applyingRemote=true;try{localStorage.setItem(STORE,a);}catch(e){}if(!isEditing()){try{reloadUI();}catch(e){}}applyingRemote=false;}
       }
       await sb.from('budget_state').upsert({user_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'user_id'});
     }catch(e){}
@@ -1844,7 +1848,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v122';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v123';})();
 </script>
 </body>
 </html>
