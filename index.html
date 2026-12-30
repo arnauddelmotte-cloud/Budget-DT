@@ -122,6 +122,8 @@ table.rc th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:u
 table.rc td.n{text-align:right}
 table.rc tr.sum td{font-weight:600;background:var(--surface-2)}
 table.rc tr.grand td{font-weight:700;font-size:15px;color:var(--primary);background:var(--accent-soft);border-bottom:none}
+table.rc .prodin{width:96px;text-align:right;font:inherit;font-size:13px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit}
+table.rc .prodin:focus{outline:none;border-color:var(--accent)}
 .muted-row td{color:var(--muted)}td.ecart.pos{color:var(--warn)}
 .ec-pos{color:var(--good)!important}.ec-neg{color:var(--warn)!important}
 details.block{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
@@ -579,7 +581,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
       <span class="round-ctl">Budget arrondi au supérieur
         <span class="seg" id="roundSeg"><button type="button" data-step="500">500 €</button><button type="button" data-step="1000">1000 €</button></span></span>
     </div>
-    <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Prépa</th><th style="text-align:right">Budget DT</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
+    <div class="recap"><table class="rc"><thead><tr><th>Poste</th><th style="text-align:right">Heures</th><th style="text-align:right">Prévi</th><th style="text-align:right">Prépa</th><th style="text-align:right">Budget DT</th><th style="text-align:right">Budget Prod</th><th style="text-align:right">Écart</th></tr></thead><tbody id="recap-body"></tbody></table></div>
     <p class="hint" style="margin:10px 2px 0;line-height:1.5"><b>Budget DT</b> : estimation du coût technique par la Direction technique (prévisionnel arrondi au supérieur, préparation incluse). Ces montants peuvent différer de ceux de la Production ; la colonne Écart sert à discuter ces différences.</p>
   </section>
 
@@ -1269,19 +1271,24 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  // récap
  const eccls=v=>v>0?'ec-pos':v<0?'ec-neg':'',ecd=v=>v===0?'—':(v>0?'+':'')+eur.format(v);
  let budInterm=0,rows='';const PD=prepDist();
- DEPTS.forEach(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,bud=ceilTo(dd.cost+prep,step),ec=bud-dd.cost-prep;budInterm+=bud;const z=dd.cost===0&&prep===0;const hc=d.forfaitJour?`${num.format(dd.hours)} j`:num.format(dd.hours);
-  rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${prep?eur.format(prep):'—'}</td><td class="n">${eur.format(bud)}</td><td class="n ${eccls(ec)}">${ecd(ec)}</td></tr>`;});
- const se=budInterm-r.interm-PD.intermSum;rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${PD.intermSum?eur.format(PD.intermSum):'—'}</td><td class="n">${eur.format(budInterm)}</td><td class="n ${eccls(se)}">${ecd(se)}</td></tr>`;
+ const PB=state.prodBudget||{};
+ const pv=function(k){const x=PB[k];return (x!=null&&String(x).trim()!=='')?(+x||0):null;};
+ const prodCell=function(key,dtBud){const p=pv(key);const inp=VIEWONLY?(p!=null?eur.format(p):'—'):('<input class="prodin" data-prodkey="'+key+'" inputmode="numeric" value="'+(p!=null?p:'')+'">');var ecCell;if(p==null){ecCell='<td class="n">—</td>';}else{var ec=p-dtBud;ecCell='<td class="n '+eccls(ec)+'">'+ecd(ec)+'</td>';}return '<td class="n">'+inp+'</td>'+ecCell;};
+ let prodInterm=0,prodIntermAny=false;DEPTS.forEach(function(d){var p=pv(d.key);if(p!=null){prodInterm+=p;prodIntermAny=true;}});
+ DEPTS.forEach(d=>{const dd=r.dept[d.key],prep=PD.by[d.key]||0,bud=ceilTo(dd.cost+prep,step);budInterm+=bud;const z=dd.cost===0&&prep===0;const hc=d.forfaitJour?`${num.format(dd.hours)} j`:num.format(dd.hours);
+  rows+=`<tr class="${z?'muted-row':''}"><td>${d.label}</td><td class="n">${hc}</td><td class="n">${eur.format(dd.cost)}</td><td class="n">${prep?eur.format(prep):'—'}</td><td class="n">${eur.format(bud)}</td>${prodCell(d.key,bud)}</tr>`;});
+ rows+=`<tr class="sum"><td>Total intermittent</td><td class="n"></td><td class="n">${eur.format(r.interm)}</td><td class="n">${PD.intermSum?eur.format(PD.intermSum):'—'}</td><td class="n">${eur.format(budInterm)}</td><td class="n">${prodIntermAny?eur.format(prodInterm):'—'}</td><td class="n ${prodIntermAny?eccls(prodInterm-budInterm):''}">${prodIntermAny?ecd(prodInterm-budInterm):'—'}</td></tr>`;
  let autresSum=0;
- const arow=(lab,v,h)=>{autresSum+=v;rows+=`<tr class="${v?'':'muted-row'}"><td>${lab}</td><td class="n">${h||''}</td><td class="n">${eur.format(v)}</td><td class="n">—</td><td class="n">${eur.format(v)}</td><td class="n">—</td></tr>`;};
- arow('MSP studio',r.studio);
- arow('Régie technique',r.ad.regie);
- {const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)arow('Personnel technique extérieur',peT,'');}
- arow('Frais techniques',r.ad.frais);
- arow('Transports / Logistique',r.ad.transports);
- if(PD.other>0){autresSum+=PD.other;rows+=`<tr><td>Préparation (autre)</td><td class="n"></td><td class="n">—</td><td class="n">${eur.format(PD.other)}</td><td class="n">${eur.format(PD.other)}</td><td class="n">—</td></tr>`;}
- const gBud=budInterm+autresSum,ge=gBud-r.grand;
- rows+=`<tr class="grand"><td>Total général production</td><td class="n"></td><td class="n">${eur.format(r.grand-PD.total)}</td><td class="n">${PD.total?eur.format(PD.total):'—'}</td><td class="n">${eur.format(gBud)}</td><td class="n ${eccls(ge)}">${ecd(ge)}</td></tr>`;
+ const arow=(lab,v,h,key)=>{autresSum+=v;rows+=`<tr class="${v?'':'muted-row'}"><td>${lab}</td><td class="n">${h||''}</td><td class="n">${eur.format(v)}</td><td class="n">—</td><td class="n">${eur.format(v)}</td>${prodCell(key,v)}</tr>`;};
+ arow('MSP studio',r.studio,'','studio');
+ arow('Régie technique',r.ad.regie,'','regie');
+ {const peT=(state.persext||[]).reduce((s,l)=>s+peComputed(l).total,0);if(peT>0)arow('Personnel technique extérieur',peT,'','persext');}
+ arow('Frais techniques',r.ad.frais,'','frais');
+ arow('Transports / Logistique',r.ad.transports,'','transports');
+ if(PD.other>0){autresSum+=PD.other;rows+=`<tr><td>Préparation (autre)</td><td class="n"></td><td class="n">—</td><td class="n">${eur.format(PD.other)}</td><td class="n">${eur.format(PD.other)}</td>${prodCell('prepother',PD.other)}</tr>`;}
+ let prodAutres=0,prodAutresAny=false;['studio','regie','persext','frais','transports','prepother'].forEach(function(k){var p=pv(k);if(p!=null){prodAutres+=p;prodAutresAny=true;}});
+ const gBud=budInterm+autresSum;const prodGrand=prodInterm+prodAutres,prodAny=prodIntermAny||prodAutresAny;
+ rows+=`<tr class="grand"><td>Total général production</td><td class="n"></td><td class="n">${eur.format(r.grand-PD.total)}</td><td class="n">${PD.total?eur.format(PD.total):'—'}</td><td class="n">${eur.format(gBud)}</td><td class="n">${prodAny?eur.format(prodGrand):'—'}</td><td class="n ${prodAny?eccls(prodGrand-gBud):''}">${prodAny?ecd(prodGrand-gBud):'—'}</td></tr>`;
  document.getElementById('recap-body').innerHTML=rows;document.getElementById('grandBudget').textContent=eur.format(gBud);
  // sous-totaux des blocs
  const smp=document.getElementById('sm-persext');if(smp)smp.textContent=eur.format(r.ad.persext);
@@ -1289,6 +1296,7 @@ function refresh(){const r=computeAll(),step=store.settings.roundStep,mode=store
  const smf=document.getElementById('sm-frais');if(smf)smf.textContent=eur.format(r.ad.frais);
  buildStudioTable();buildTimeline();updateProd();
  persist();}
+document.addEventListener('change',function(e){var i=(e.target&&e.target.closest)?e.target.closest('input[data-prodkey]'):null;if(!i||VIEWONLY)return;var k=i.dataset.prodkey;var raw=(i.value||'').replace(/[^0-9.,-]/g,'').replace(',','.');state.prodBudget=state.prodBudget||{};if(raw===''||isNaN(parseFloat(raw)))delete state.prodBudget[k];else state.prodBudget[k]=Math.round(parseFloat(raw));refresh();});
 function renderAll(){calEdit.clear();evEdit.clear();patEdit=false;peEdit=false;trEdit=false;frEdit=false;buildPerm0();buildBody();buildPatron();buildMaq();buildAutres();buildPrep();buildStudioTable();buildProd();buildTimeline();renderHsup();renderDocs();buildTarifs();buildEvents();buildPassations();buildExportSel();syncPlan();syncMatSeg();syncHcount();updateCurrentOption();refresh();}
 
 /* ============ saisies ============ */
@@ -1817,7 +1825,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v119';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v120';})();
 </script>
 </body>
 </html>
