@@ -325,7 +325,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
 <div class="topstick">
 <header class="bar">
   <div class="bar-in">
-    <div class="brand"><span class="k">Opéra Orchestre National Montpellier</span><h1>Budget prévisionnel — Direction technique</h1></div>
+    <div class="brand"><span class="k">© Arnaud Delmotte</span><h1>Budget prévisionnel — Direction technique</h1></div>
     <div class="total-chip"><div class="lbl">Total général — budget</div><div class="val" id="grandBudget">—</div><div class="sub">Prévisionnel : <b id="grandTotal">—</b></div></div>
   </div>
 </header>
@@ -720,6 +720,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
       <div id="acc-requests"></div>
       <div class="blkbar" style="justify-content:space-between;align-items:center;gap:8px">
         <button class="minibtn calvalid" id="acc-publish" type="button">⤴ Publier pour les invités</button>
+        <button class="minibtn" id="acc-preview" type="button">👁 Aperçu invité (nouvel onglet)</button>
         <button class="minibtn" id="acc-edit" type="button">Modifier</button>
       </div>
       <div class="acc-add" id="acc-addwrap" style="display:none">
@@ -1634,6 +1635,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   let sb; try{ sb=window.supabase.createClient(SUPA_URL,SUPA_KEY); }catch(e){ return; }
   let user=null, pushTimer=null, applyingRemote=false, role=null, CLOUDVIEW=false, recovering=(location.hash||'').indexOf('type=recovery')>=0;
   const OWNER_UID='d5a77db4-ac2f-4698-9daf-4a9539dcddeb';
+  const PREVIEW=/[?&]apercu=1/.test(location.search);
   const VIEW_SECTIONS=[['planning','Planning'],['frise','Frise'],['effectifs','Équipes'],['maquillage','Maquillage'],['studio','Studio / Prépa'],['budget','Frais & logistique'],['prod','Production'],['recap','Récap'],['regles','Règles'],['docs','Docs']];
   const _renderAllCV=renderAll; renderAll=function(){_renderAllCV.apply(this,arguments);if(CLOUDVIEW)lockInputs();};
   const _setTabCV=setTab; setTab=function(){_setTabCV.apply(this,arguments);if(CLOUDVIEW)lockInputs();};
@@ -1695,7 +1697,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   function publishShared(cb){if(!user||user.id!==OWNER_UID){if(cb)cb('notowner');return;}try{sb.from('shared_budget').upsert({owner_id:user.id,data:store,updated_at:new Date().toISOString()},{onConflict:'owner_id'}).then(function(r){if(cb)cb(r&&r.error?r.error.message:null);},function(e){if(cb)cb(String(e&&e.message||e));});}catch(e){if(cb)cb(String(e));}}
 
   const _persist=persist;
-  persist=function(){_persist.apply(this,arguments);if(!applyingRemote&&user&&role==='owner')pushSoon();};
+  persist=function(){if(PREVIEW)return;_persist.apply(this,arguments);if(!applyingRemote&&user&&role==='owner')pushSoon();};
 
   /* ---- Lecture seule (invités) ---- */
   function lockInputs(){document.querySelectorAll('.wrap input,.wrap select,.wrap textarea,.meta input,#prod').forEach(function(el){if(el.id==='projSelect')return;el.disabled=true;});document.querySelectorAll('.wrap button').forEach(function(b){if(b.closest('.seg'))return;b.style.display='none';});}
@@ -1724,6 +1726,12 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
     user=u||null;setBtn(user);
     if(recovering){showGate('wnew');return;}
     if(!user){role=null;showGate('wauth');return;}
+    if(user.id===OWNER_UID&&PREVIEW){role='viewer';
+      var pdata=null;try{var rp=await sb.from('shared_budget').select('data').eq('owner_id',OWNER_UID).maybeSingle();if(!rp.error&&rp.data)pdata=rp.data.data;}catch(e){}
+      if(!pdata||!Array.isArray(pdata.projects)||!pdata.projects.length){greeting('Aperçu invité');showPending('Rien n\'est encore publié. Cliquez sur « Publier pour les invités » dans l\'onglet Autorisations, puis rouvrez cet aperçu.');return;}
+      store=pdata;var allSecs=[].slice.call(document.querySelectorAll('#tabs .tab')).map(function(b){return b.dataset.tab;}).filter(function(t){return t&&t!=='autorisations';});applyCloudView(allSecs.length?allSecs:['recap']);hideGate();
+      var ban=document.getElementById('cloudban');if(ban)ban.innerHTML='👁 <b>Aperçu invité</b> — voici exactement ce que voient les personnes autorisées (lecture seule).';
+      return;}
     if(user.id===OWNER_UID){role='owner';var tb=document.getElementById('tab-autorisations');if(tb)tb.style.display='inline-flex';greeting((user.user_metadata&&user.user_metadata.first_name)||'Arnaud');hideGate();accLoad();reqLoad();await pull();publishShared();return;}
     role='viewer';
     var ac=null;try{var r=await sb.from('access_control').select('sections,first_name,last_name').eq('email',(user.email||'').toLowerCase()).maybeSingle();if(!r.error)ac=r.data;}catch(e){}
@@ -1827,6 +1835,8 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   if(accEditBtn)accEditBtn.addEventListener('click',function(){accEdit=!accEdit;accEditBtn.textContent=accEdit?'Valider':'Modifier';accEditBtn.classList.toggle('calvalid',accEdit);var aw=document.getElementById('acc-addwrap');if(aw)aw.style.display=accEdit?'flex':'none';accRender();if(!accEdit)accStatus('Modifications enregistrées.','ok');});
   var accPub=document.getElementById('acc-publish');
   if(accPub)accPub.addEventListener('click',function(){accStatus('Publication…');publishShared(function(err){accStatus(err?('Erreur : '+err):'Données publiées pour les invités ✓',err?'err':'ok');});});
+  var accPrev=document.getElementById('acc-preview');
+  if(accPrev)accPrev.addEventListener('click',function(){window.open(location.origin+location.pathname+'?apercu=1','_blank');});
   var accListEl=document.getElementById('acc-list');
   if(accListEl){
     accListEl.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.accsec)return;var em=t.dataset.email;var secs=[];document.querySelectorAll('#acc-list input[data-accsec]').forEach(function(c){if(c.dataset.email===em&&c.checked)secs.push(c.dataset.accsec);});var lab=t.closest('.chk');if(lab)lab.classList.toggle('on',t.checked);sb.from('access_control').update({sections:secs}).eq('email',em).eq('owner_id',user.id).then(function(r){if(r.error)accStatus('Erreur : '+r.error.message,'err');else accStatus('Sections mises à jour pour '+em+'.','ok');});});
@@ -1847,7 +1857,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v131';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v132';})();
 </script>
 </body>
 </html>
