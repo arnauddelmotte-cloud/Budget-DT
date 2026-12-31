@@ -379,10 +379,10 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
       <div class="card">
         <div class="params">
           <div class="pf"><label for="p-debut">Date de début</label><input id="p-debut" type="date" data-plan="debut"></div>
-          <div class="pf"><label for="p-dech">Jours déchargement</label><input id="p-dech" inputmode="numeric" type="number" min="0" data-plan="dech"></div>
-          <div class="pf"><label for="p-montage">Jours montage</label><input id="p-montage" inputmode="numeric" type="number" min="0" data-plan="montage"></div>
-          <div class="pf"><label for="p-msp">Jours MSP</label><input id="p-msp" inputmode="numeric" type="number" min="0" data-plan="msp"></div>
-          <div class="pf"><label for="p-demont">Jours démontage</label><input id="p-demont" inputmode="numeric" type="number" min="0" data-plan="demont"></div>
+          <div class="pf"><label for="p-dech">Jours déchargement</label><input id="p-dech" inputmode="numeric" type="text" min="0" data-plan="dech"></div>
+          <div class="pf"><label for="p-montage">Jours montage</label><input id="p-montage" inputmode="numeric" type="text" min="0" data-plan="montage"></div>
+          <div class="pf"><label for="p-msp">Jours MSP</label><input id="p-msp" inputmode="numeric" type="text" min="0" data-plan="msp"></div>
+          <div class="pf"><label for="p-demont">Jours démontage</label><input id="p-demont" inputmode="numeric" type="text" min="0" data-plan="demont"></div>
         </div>
         <div class="evwrap">
           <table class="ev">
@@ -460,10 +460,10 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <div class="sec-h"><h2>Maquillage — dimensionnement</h2><span class="hint">Nombre de maquilleuses selon les fenêtres</span></div>
     <div class="card">
       <div class="params">
-        <div class="pf"><label for="mq-fenCho">Fenêtre choristes (min)</label><input id="mq-fenCho" inputmode="numeric" type="number" min="1" data-maq="fenCho"></div>
-        <div class="pf"><label for="mq-fenSol">Fenêtre solistes/fig./danseurs (min)</label><input id="mq-fenSol" inputmode="numeric" type="number" min="1" data-maq="fenSol"></div>
-        <div class="pf"><label for="mq-taux">Taux horaire (€)</label><input id="mq-taux" inputmode="decimal" type="number" min="0" step="0.5" data-maq="taux"></div>
-        <div class="pf"><label for="mq-hpj">Heures payées / jour</label><input id="mq-hpj" inputmode="numeric" type="number" min="0" data-maq="hpj"></div>
+        <div class="pf"><label for="mq-fenCho">Fenêtre choristes (min)</label><input id="mq-fenCho" inputmode="numeric" type="text" min="1" data-maq="fenCho"></div>
+        <div class="pf"><label for="mq-fenSol">Fenêtre solistes/fig./danseurs (min)</label><input id="mq-fenSol" inputmode="numeric" type="text" min="1" data-maq="fenSol"></div>
+        <div class="pf"><label for="mq-taux">Taux horaire (€)</label><input id="mq-taux" inputmode="decimal" type="text" min="0" step="0.5" data-maq="taux"></div>
+        <div class="pf"><label for="mq-hpj">Heures payées / jour</label><input id="mq-hpj" inputmode="numeric" type="text" min="0" data-maq="hpj"></div>
       </div>
       <div class="dtab" style="margin-top:12px">
         <table class="dt" id="maq-cats">
@@ -483,9 +483,9 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <div class="sec-h"><h2>MSP studio</h2><span class="hint">Chiffrage séparé du plateau</span></div>
     <div class="card">
       <div class="params" id="studio-params">
-        <div class="pf"><label for="p-studioNb">Nb de jours de MSP studio</label><input id="p-studioNb" inputmode="numeric" type="number" min="0" data-plan="studioNb"></div>
+        <div class="pf"><label for="p-studioNb">Nb de jours de MSP studio</label><input id="p-studioNb" inputmode="numeric" type="text" min="0" data-plan="studioNb"></div>
         <div class="pf"><label for="p-studioDate">Date de début</label><input id="p-studioDate" type="date" data-plan="studioDate"></div>
-        <div class="pf"><label for="p-studioHj">Heures / jour (patron)</label><input id="p-studioHj" inputmode="numeric" type="number" min="0" data-plan="studioHj"></div>
+        <div class="pf"><label for="p-studioHj">Heures / jour (patron)</label><input id="p-studioHj" inputmode="numeric" type="text" min="0" data-plan="studioHj"></div>
       </div>
       <div class="dtab" style="margin-top:12px">
         <table class="dt" id="t-studio">
@@ -518,7 +518,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <section>
     <div class="sec-h"><h2>Autres postes</h2><span class="hint">Détail → récapitulatif</span></div>
     <div class="grid2">
-      <div class="post"><label for="au-regie">Régie technique</label><span class="ei"><input id="au-regie" inputmode="numeric" type="number" min="0" step="100" data-regie value=""><span class="eu">€</span></span></div>
+      <div class="post"><label for="au-regie">Régie technique</label><span class="ei"><input id="au-regie" inputmode="numeric" type="text" min="0" step="100" data-regie value=""><span class="eu">€</span></span></div>
     </div>
     <details class="block" id="blk-persext"><summary>Personnel technique extérieur <span class="sm-tot" id="sm-persext"></span></summary>
       <div class="blockpad dtab">
@@ -550,7 +550,7 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
   <div class="panel" data-panel="prod">
   <section>
     <div class="sec-h"><h2>Budget de production</h2><span class="hint">Décors, costumes, accessoires, son, lumière, vidéo, maquillage…</span></div>
-    <div class="grid2"><div class="post"><label for="prod-global">Budget global alloué</label><span class="ei"><input id="prod-global" inputmode="numeric" type="number" min="0" step="100"><span class="eu">€</span></span></div></div>
+    <div class="grid2"><div class="post"><label for="prod-global">Budget global alloué</label><span class="ei"><input id="prod-global" inputmode="numeric" type="text" min="0" step="100"><span class="eu">€</span></span></div></div>
     <p class="note" id="prod-reste-note"></p>
   </section>
   <section>
@@ -1127,11 +1127,11 @@ function buildBody(){const mode=store.settings.matMode;document.getElementById('
  let c=`<td class="act"><div class="nm">${a.label}</div><div class="src">${a.src}</div></td>`;
  DEPTS.forEach(d=>{let cell;
   if(mode==='interm'){const tt=st.tot[d.key]||0,pp=st.perm[d.key]||0;cell=`<span class="cellro" id="ic-${a.key}-${d.key}">${cellDeriv(Math.max(0,tt-pp),tt,pp)}</span>`;}
-  else{const v=(mode==='tot'?st.tot[d.key]:st.perm[d.key])||'';cell=`<input class="cellin" inputmode="numeric" type="number" min="0" step="1" data-act="${a.key}" data-dept="${d.key}" data-fld="${mode}" value="${v}" aria-label="${d.label} ${a.label}">`;}
+  else{const v=(mode==='tot'?st.tot[d.key]:st.perm[d.key])||'';cell=`<input class="cellin" inputmode="numeric" type="text" min="0" step="1" data-act="${a.key}" data-dept="${d.key}" data-fld="${mode}" value="${v}" aria-label="${d.label} ${a.label}">`;}
   c+=`<td>${cell}</td>`;});
  c+=`<td><span class="jrbadge" id="jrs-${a.key}">0</span></td><td class="cost" id="rowcost-${a.key}">—</td>`;
  return `<tr data-row="${a.key}">${c}</tr>`;}).join('');}
-function buildPerm0(){document.getElementById('perm0').innerHTML=DEPTS.map(d=>`<div class="pc"><label for="pm-${d.key}">${d.short}</label><input id="pm-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-perm0="${d.key}" value="${state.permanents[d.key]||''}"></div>`).join('');}
+function buildPerm0(){document.getElementById('perm0').innerHTML=DEPTS.map(d=>`<div class="pc"><label for="pm-${d.key}">${d.short}</label><input id="pm-${d.key}" inputmode="numeric" type="text" min="0" step="1" data-perm0="${d.key}" value="${state.permanents[d.key]||''}"></div>`).join('');}
 function buildPatron(){const ed=patEdit;document.getElementById('ptab-body').innerHTML=PATRON_ACTS.map(k=>{const p=state.patron[k]||DEF_PATRON[k];const a=ACTS.find(x=>x.key===k);
  let tds='';for(let i=0;i<5;i++)tds+=ed?`<td><input type="checkbox" data-pat="${k}" data-pl="${i}"${p[i]?' checked':''} aria-label="${a.label} plage ${i+1}"></td>`:`<td class="pcell${p[i]?' on':''}">${p[i]?'✓':''}</td>`;
  return `<tr><td>${a.label}</td>${tds}</tr>`;}).join('');
@@ -1140,8 +1140,8 @@ function buildMaq(){const m=state.maq||defMaq();['fenCho','fenSol','taux','hpj']
  document.getElementById('maq-cats-body').innerHTML=(m.cats||[]).map((c,i)=>`<tr>
   <td><input class="lbl" type="text" data-mc="${i}" data-f="label" value="${esc(c.label)}"></td>
   <td><select data-mc="${i}" data-f="group" style="min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink)"><option value="cho"${c.group==='cho'?' selected':''}>Choristes</option><option value="sol"${c.group==='sol'?' selected':''}>Solistes/fig./dans.</option></select></td>
-  <td><input inputmode="numeric" type="number" min="0" data-mc="${i}" data-f="nb" value="${c.nb||0}"></td>
-  <td><input inputmode="numeric" type="number" min="0" data-mc="${i}" data-f="duree" value="${c.duree||0}"></td>
+  <td><input inputmode="numeric" type="text" min="0" data-mc="${i}" data-f="nb" value="${c.nb||0}"></td>
+  <td><input inputmode="numeric" type="text" min="0" data-mc="${i}" data-f="duree" value="${c.duree||0}"></td>
   <td class="tot">${num.format((+c.nb||0)*(+c.duree||0))}</td>
   <td><button class="table-rm" type="button" data-mcrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');
  renderMaqSyn();}
@@ -1159,7 +1159,7 @@ function syncBlk(p){const ed={pe:peEdit,tr:trEdit,fr:frEdit}[p];const add={pe:'p
  const btn=document.getElementById(p+'-edit');if(btn){btn.textContent=ed?'✓ Valider':'Modifier';btn.classList.toggle('calvalid',ed);}
  const a=document.getElementById(add);if(a)a.style.display=ed?'':'none';}
 function buildPersext(){const b=document.getElementById('persext-body');if(!b)return;const ed=peEdit;
- const N=(i,f,v)=>ed?`<input inputmode="numeric" type="number" data-pe="${i}" data-f="${f}" value="${+v||0}">`:num.format(+v||0);
+ const N=(i,f,v)=>ed?`<input inputmode="numeric" type="text" data-pe="${i}" data-f="${f}" value="${+v||0}">`:num.format(+v||0);
  b.innerHTML=(state.persext||[]).map((l,i)=>{const c=peComputed(l);return `<tr>
   <td>${ed?`<input class="lbl" type="text" data-pe="${i}" data-f="poste" value="${esc(l.poste)}">`:esc(l.poste)}</td>
   <td>${N(i,'salJ',l.salJ)}</td>
@@ -1176,18 +1176,18 @@ function buildPersext(){const b=document.getElementById('persext-body');if(!b)re
   <td>${ed?`<button class="table-rm" type="button" data-perm="${i}" aria-label="Supprimer">×</button>`:''}</td></tr>`;}).join('');syncBlk('pe');}
 function buildTransports(){const b=document.getElementById('transports-body');if(!b)return;const ed=trEdit;b.innerHTML=(state.transports||[]).map((l,i)=>`<tr>
   <td>${ed?`<input class="lbl" type="text" data-tr="${i}" data-f="label" value="${esc(l.label)}">`:esc(l.label)}</td>
-  <td>${ed?`<input inputmode="numeric" type="number" data-tr="${i}" data-f="montant" value="${+l.montant||0}">`:eur.format(+l.montant||0)}</td>
+  <td>${ed?`<input inputmode="numeric" type="text" data-tr="${i}" data-f="montant" value="${+l.montant||0}">`:eur.format(+l.montant||0)}</td>
   <td>${ed?`<button class="table-rm" type="button" data-trrm="${i}" aria-label="Supprimer">×</button>`:''}</td></tr>`).join('');syncBlk('tr');}
 function buildFrais(){const wrap=document.getElementById('frais-groups');if(!wrap)return;const ed=frEdit;wrap.innerHTML=(state.frais||[]).map((c,ci)=>{const sub=(c.lines||[]).reduce((s,l)=>s+(+l.montant||0),0);
-  const lines=(c.lines||[]).map((l,li)=>`<tr><td>${ed?`<input class="lbl" type="text" data-fr="${ci}" data-li="${li}" data-f="label" value="${esc(l.label)}">`:esc(l.label)}</td><td>${ed?`<input inputmode="numeric" type="number" data-fr="${ci}" data-li="${li}" data-f="montant" value="${+l.montant||0}">`:eur.format(+l.montant||0)}</td><td>${ed?`<button class="table-rm" type="button" data-frrm="${ci}:${li}" aria-label="Supprimer">×</button>`:''}</td></tr>`).join('');
+  const lines=(c.lines||[]).map((l,li)=>`<tr><td>${ed?`<input class="lbl" type="text" data-fr="${ci}" data-li="${li}" data-f="label" value="${esc(l.label)}">`:esc(l.label)}</td><td>${ed?`<input inputmode="numeric" type="text" data-fr="${ci}" data-li="${li}" data-f="montant" value="${+l.montant||0}">`:eur.format(+l.montant||0)}</td><td>${ed?`<button class="table-rm" type="button" data-frrm="${ci}:${li}" aria-label="Supprimer">×</button>`:''}</td></tr>`).join('');
   return `<div class="fcat"><div class="fcat-h">${ed?`<input class="catname" type="text" data-frc="${ci}" value="${esc(c.cat)}" aria-label="Catégorie">`:`<span class="catname">${esc(c.cat)}</span>`}<span class="fcat-tot">${eur.format(sub)}</span></div><table class="dt"><tbody>${lines}</tbody></table>${ed?`<button class="minibtn addbtn" type="button" data-fradd="${ci}">+ Ligne</button>`:''}</div>`;}).join('');syncBlk('fr');}
 function buildPrep(){const b=document.getElementById('prep-body');if(!b)return;b.innerHTML=(state.prep||[]).map((l,i)=>`<tr>
   <td><input class="lbl" type="text" data-pr="${i}" data-f="service" value="${esc(l.service)}"></td>
-  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="jours" value="${l.jours||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="perm" value="${l.perm||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="interm" value="${l.interm||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="hj" value="${l.hj||0}"></td>
-  <td><input inputmode="numeric" type="number" data-pr="${i}" data-f="tarif" value="${l.tarif||0}"></td>
+  <td><input inputmode="numeric" type="text" data-pr="${i}" data-f="jours" value="${l.jours||0}"></td>
+  <td><input inputmode="numeric" type="text" data-pr="${i}" data-f="perm" value="${l.perm||0}"></td>
+  <td><input inputmode="numeric" type="text" data-pr="${i}" data-f="interm" value="${l.interm||0}"></td>
+  <td><input inputmode="numeric" type="text" data-pr="${i}" data-f="hj" value="${l.hj||0}"></td>
+  <td><input inputmode="numeric" type="text" data-pr="${i}" data-f="tarif" value="${l.tarif||0}"></td>
   <td class="tot">${eur.format(prepLine(l))}</td>
   <td><button class="table-rm" type="button" data-prrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');
  const el=document.getElementById('prep-total');if(el)el.textContent=eur.format((state.prep||[]).reduce((s,l)=>s+prepLine(l),0));}
@@ -1198,8 +1198,8 @@ function buildStudioTable(){const b=document.getElementById('studio-body');if(!b
 function prodRecap(){const p=state.prod||defProd(),lines=p.lines||[];const rows=PROD_CATS.map(c=>{const budget=+p.budgets[c.k]||0,realise=lines.filter(l=>l.cat===c.k).reduce((s,l)=>s+(+l.montant||0),0);return {k:c.k,l:c.l,budget,realise,ecart:budget-realise};});
  const budgetTot=rows.reduce((s,x)=>s+x.budget,0),realiseTot=rows.reduce((s,x)=>s+x.realise,0);return {rows,budgetTot,realiseTot,ecartTot:budgetTot-realiseTot,global:+p.global||0};}
 function buildProd(){const p=state.prod;const g=document.getElementById('prod-global');if(g)g.value=p.global||'';
- const cb=document.getElementById('prodcat-body');if(cb)cb.innerHTML=PROD_CATS.map(c=>`<tr><td>${c.l}</td><td><input class="lbl" style="text-align:right" inputmode="numeric" type="number" min="0" step="100" data-pb="${c.k}" value="${p.budgets[c.k]||0}"></td><td class="tot" id="pr-real-${c.k}">—</td><td class="tot" id="pr-ec-${c.k}">—</td></tr>`).join('');
- const lb=document.getElementById('prodlines-body');if(lb)lb.innerHTML=(p.lines||[]).map((l,i)=>`<tr><td><input class="lbl" type="text" data-pl2="${i}" data-f="desig" value="${esc(l.desig)}"></td><td><select data-pl2="${i}" data-f="cat" style="min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink)">${PROD_CATS.map(c=>`<option value="${c.k}"${c.k===l.cat?' selected':''}>${c.l}</option>`).join('')}</select></td><td><input inputmode="numeric" type="number" data-pl2="${i}" data-f="montant" value="${l.montant||0}"></td><td><button class="table-rm" type="button" data-plrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
+ const cb=document.getElementById('prodcat-body');if(cb)cb.innerHTML=PROD_CATS.map(c=>`<tr><td>${c.l}</td><td><input class="lbl" style="text-align:right" inputmode="numeric" type="text" min="0" step="100" data-pb="${c.k}" value="${p.budgets[c.k]||0}"></td><td class="tot" id="pr-real-${c.k}">—</td><td class="tot" id="pr-ec-${c.k}">—</td></tr>`).join('');
+ const lb=document.getElementById('prodlines-body');if(lb)lb.innerHTML=(p.lines||[]).map((l,i)=>`<tr><td><input class="lbl" type="text" data-pl2="${i}" data-f="desig" value="${esc(l.desig)}"></td><td><select data-pl2="${i}" data-f="cat" style="min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink)">${PROD_CATS.map(c=>`<option value="${c.k}"${c.k===l.cat?' selected':''}>${c.l}</option>`).join('')}</select></td><td><input inputmode="numeric" type="text" data-pl2="${i}" data-f="montant" value="${l.montant||0}"></td><td><button class="table-rm" type="button" data-plrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
 function updateProd(){const r=prodRecap();const eccls=v=>v>0?'ec-pos':v<0?'ec-neg':'';
  r.rows.forEach(x=>{const re=document.getElementById('pr-real-'+x.k),ec=document.getElementById('pr-ec-'+x.k);if(re)re.textContent=eur.format(x.realise);if(ec){ec.textContent=eur.format(x.ecart);ec.style.color=x.ecart>0?'var(--good)':x.ecart<0?'var(--warn)':'';}});
  const bt=document.getElementById('pr-btot'),rt=document.getElementById('pr-rtot'),et=document.getElementById('pr-etot');if(bt)bt.textContent=eur.format(r.budgetTot);if(rt)rt.textContent=eur.format(r.realiseTot);if(et){et.textContent=eur.format(r.ecartTot);et.style.color=r.ecartTot>0?'var(--good)':r.ecartTot<0?'var(--warn)':'';}
@@ -1208,12 +1208,12 @@ function updateProd(){const r=prodRecap();const eccls=v=>v>0?'ec-pos':v<0?'ec-ne
  if(prb){const vis=r.rows.filter(x=>x.budget||x.realise);if(sec)sec.style.display=(vis.length||r.global)?'':'none';
   let rows=vis.map(x=>`<tr><td>${x.l}</td><td class="n">${eur.format(x.budget)}</td><td class="n">${eur.format(x.realise)}</td><td class="n ${eccls(x.ecart)}">${eur.format(x.ecart)}</td></tr>`).join('');
   rows+=`<tr class="grand"><td>Total Nouvelle Production</td><td class="n">${eur.format(r.budgetTot)}</td><td class="n">${eur.format(r.realiseTot)}</td><td class="n ${eccls(r.ecartTot)}">${eur.format(r.ecartTot)}</td></tr>`;prb.innerHTML=rows;}}
-function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="number" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
+function buildTarifs(){document.getElementById('tarif-grid').innerHTML=DEPTS.map(d=>`<div class="tarif"><label for="tf-${d.key}">${d.label}</label><span class="ei"><input id="tf-${d.key}" inputmode="numeric" type="text" min="0" step="1" data-rate="${d.key}" value="${state.rates[d.key]}"><span class="eu">${d.unit}</span></span></div>`).join('');}
 function evHH(v){if(v===''||v==null)return '';const n=+v;return Number.isInteger(n)?n+'h':Math.floor(n)+'h'+String(Math.round((n%1)*60)).padStart(2,'0');}
 function buildPassations(){const b=document.getElementById('pass-body');if(!b)return;b.innerHTML=(state.plan.passations||[]).map((p,i)=>`<tr>
  <td><input type="date" data-pass="${i}" data-f="date" value="${p.date||''}"></td>
  <td><select data-pass="${i}" data-f="dept">${DEPTS.map(d=>`<option value="${d.key}"${d.key===p.dept?' selected':''}>${d.label}</option>`).join('')}</select></td>
- <td><input inputmode="numeric" type="number" min="1" step="1" data-pass="${i}" data-f="n" value="${p.n||1}"></td>
+ <td><input inputmode="numeric" type="text" min="1" step="1" data-pass="${i}" data-f="n" value="${p.n||1}"></td>
  <td><button class="table-rm" type="button" data-passrm="${i}" aria-label="Supprimer">×</button></td></tr>`).join('');}
 function buildEvents(){(state.plan.events||[]).forEach(e=>{if(e.type==='relache'&&!e._touched)relDefault(e);});
  document.getElementById('ev-body').innerHTML=(state.plan.events||[]).map((e,i)=>{
@@ -1221,7 +1221,7 @@ function buildEvents(){(state.plan.events||[]).forEach(e=>{if(e.type==='relache'
  if(e.type==='relache'){
   mid=`<td colspan="2" class="relscope"><button type="button" class="reltog${e.scene!==false?' on':''}" data-ev="${i}" data-relf="scene" aria-pressed="${e.scene!==false}">Scène</button><button type="button" class="reltog${e.studio!==false?' on':''}" data-ev="${i}" data-relf="studio" aria-pressed="${e.studio!==false}">Studio</button></td>`;
  }else if(evEdit.has(i)){
-  mid=`<td colspan="2" class="evtimes"><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="déb."><input inputmode="numeric" type="number" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="fin"><button class="minibtn calvalid" type="button" data-evval="${i}">Valider</button></td>`;
+  mid=`<td colspan="2" class="evtimes"><input inputmode="numeric" type="text" min="0" max="24" step="0.5" data-ev="${i}" data-f="deb" value="${e.deb===''?'':e.deb}" placeholder="déb."><input inputmode="numeric" type="text" min="0" max="24" step="0.5" data-ev="${i}" data-f="fin" value="${e.fin===''?'':e.fin}" placeholder="fin"><button class="minibtn calvalid" type="button" data-evval="${i}">Valider</button></td>`;
  }else{
   const has=(e.deb!==''&&e.deb!=null&&e.fin!==''&&e.fin!=null);
   mid=`<td colspan="2" class="evtimes"><span class="evt">${has?evHH(e.deb)+' – '+evHH(e.fin):'—'}</span><button class="minibtn calmod" type="button" data-evmod="${i}">Modifier</button></td>`;
@@ -1310,6 +1310,7 @@ document.getElementById('matrix').addEventListener('input',e=>{const t=e.target;
  if(f==='tot')state.act[t.dataset.act].tot[t.dataset.dept]=v;else if(f==='perm')state.act[t.dataset.act].perm[t.dataset.dept]=v;refresh();});
 function cellNav(el,dir){var td=el.closest('td,th'),tr=el.closest('tr'),table=el.closest('table');if(!td||!tr||!table)return null;var col=td.cellIndex,rows=[].slice.call(table.querySelectorAll('tr')),ri=rows.indexOf(tr);function fld(r){if(!r)return null;var c=r.children[col];if(!c)return null;return c.querySelector('input:not([type=checkbox]):not([type=radio]):not([disabled]),select:not([disabled])');}if(dir==='down'||dir==='up'){var st=dir==='down'?1:-1;for(var i=ri+st;i>=0&&i<rows.length;i+=st){var f=fld(rows[i]);if(f)return f;}return null;}var all=[].slice.call(table.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([disabled]),select:not([disabled])')),idx=all.indexOf(el);return dir==='right'?(all[idx+1]||null):(all[idx-1]||null);}
 document.addEventListener('keydown',function(e){var el=e.target;if(!el||!el.matches||!el.matches('table input,table select'))return;var isText=el.tagName==='INPUT'&&!/^(checkbox|radio|button)$/.test(el.type||'text');var dir=null;if(e.key==='Enter'||e.key==='ArrowDown')dir='down';else if(e.key==='ArrowUp')dir='up';else if(e.key==='ArrowLeft'){if(isText&&(el.selectionStart||0)>0)return;dir='left';}else if(e.key==='ArrowRight'){if(isText&&(el.selectionEnd||0)<(el.value||'').length)return;dir='right';}else return;var tgt=cellNav(el,dir);if(tgt){e.preventDefault();if(tgt.focus)tgt.focus();if(tgt.select){try{tgt.select();}catch(x){}}}else{e.preventDefault();}});
+document.addEventListener('change',function(e){var el=e.target;if(!el||el.tagName!=='INPUT')return;var tp=(el.type||'text');if(tp==='date'||tp==='checkbox'||tp==='radio'||tp==='password')return;var v=(el.value||'').trim();if(v.charAt(0)!=='=')return;var expr=v.slice(1).replace(/\s+/g,'').replace(/,/g,'.');if(expr===''||!/^[-+*/().\d]+$/.test(expr))return;var res;try{res=Function('"use strict";return('+expr+')')();}catch(x){return;}if(typeof res!=='number'||!isFinite(res))return;res=Math.round(res*1e6)/1e6;el.value=String(res);el.dispatchEvent(new Event('input',{bubbles:true}));},true);
 document.getElementById('matSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.matMode=b.dataset.mode;syncMatSeg();buildBody();if(VIEWONLY)document.querySelectorAll('#mx-body input,#mx-body select').forEach(el=>el.disabled=true);refresh();});
 document.getElementById('friseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.settings.friseMode=b.dataset.fm;syncFriseSeg();buildTimeline();persist();});
 document.getElementById('hcountSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.hcount=(b.dataset.hc==='reel')?'reel':'plages';syncHcount();refresh();persist();});
@@ -1840,7 +1841,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v128';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v129';})();
 </script>
 </body>
 </html>
