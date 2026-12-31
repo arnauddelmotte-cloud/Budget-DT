@@ -354,7 +354,8 @@ details.block{box-shadow:0 1px 3px rgba(20,30,50,.05)}
     <span class="seg" id="hcountSeg"><button type="button" data-hc="plages">Plages</button><button type="button" data-hc="reel">Heures réelles</button></span>
     <span class="sp"></span>
     <button class="minibtn" id="projShare" type="button">Partager (lecture seule)</button>
-    <button class="minibtn" id="projExport" type="button">Sauvegarde .json</button>
+    <button class="minibtn" id="projExport" type="button">Sauvegarde projet</button>
+    <button class="minibtn" id="projExportAll" type="button">Sauvegarde complète</button>
     <button class="minibtn" id="projImport" type="button">Importer</button>
     <button class="minibtn" id="cloudBtn" type="button">☁︎ Se connecter</button>
     <input id="fileInput" type="file" accept="application/json,.json" hidden>
@@ -1406,8 +1407,12 @@ function fname(ext){const p=(state.production||'Production').replace(/[^\p{L}\p{
 function datesLabel(){const rs=(state.plan.events||[]).filter(e=>e.type==='repr'&&e.date).map(e=>e.date).sort();if(!rs.length)return'—';return rs.length>1?`du ${frDate(rs[0])} au ${frDate(rs[rs.length-1])}`:frDate(rs[0]);}
 async function doSave(filename,data,ok){try{setStatus('Préparation du fichier…');if(downloads){await downloads.save({filename,data});setStatus(ok,'ok');return;}const blob=(data instanceof Blob)?data:new Blob([data]);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);setStatus(ok,'ok');}catch(err){const c=err&&err.code;setStatus(c==='declined'?'Export annulé.':'Export impossible ('+(c||'erreur')+').',c==='declined'?'':'err');}}
 document.getElementById('projExport').addEventListener('click',()=>{doSave(fname('json'),new Blob([JSON.stringify(current(),null,2)],{type:'application/json'}),'Sauvegarde du projet enregistrée.');});
+document.getElementById('projExportAll').addEventListener('click',()=>{const full={oonmFull:1,app:'budget-dt',when:new Date().toISOString(),projects:store.projects,settings:store.settings};const d=new Date(),z=n=>String(n).padStart(2,'0');const fn='Budget_DT_SAUVEGARDE_COMPLETE_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+'.json';const nb=(store.projects||[]).length;doSave(fn,new Blob([JSON.stringify(full,null,2)],{type:'application/json'}),'Sauvegarde complète enregistrée ('+nb+' projet'+(nb>1?'s':'')+').');});
 document.getElementById('projImport').addEventListener('click',()=>document.getElementById('fileInput').click());
-document.getElementById('fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{let o=JSON.parse(rd.result);let data=o.data?o.data:o;const p=newProject(cleanData(data));store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet importé : '+(state.production||'Sans titre'),'ok');}catch(err){setStatus('Fichier illisible.','err');}e.target.value='';};rd.readAsText(f);});
+document.getElementById('fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{let o=JSON.parse(rd.result);
+   if(o&&Array.isArray(o.projects)){let n=0,last=null;o.projects.forEach(bp=>{const data=(bp&&bp.data)?bp.data:bp;if(!data)return;const p=newProject(cleanData(data));store.projects.push(p);last=p.id;n++;});if(last){store.currentId=last;state=current().data;}buildProjects();renderAll();persist();setStatus('Sauvegarde complète importée : '+n+' projet'+(n>1?'s':'')+' ajouté'+(n>1?'s':'')+'.','ok');}
+   else{let data=o.data?o.data:o;const p=newProject(cleanData(data));store.projects.push(p);store.currentId=p.id;state=p.data;buildProjects();renderAll();persist();setStatus('Projet importé : '+(state.production||'Sans titre'),'ok');}
+  }catch(err){setStatus('Fichier illisible.','err');}e.target.value='';};rd.readAsText(f);});
 
 /* ============ export PDF ============ */
 document.getElementById('btn-pdf').addEventListener('click',()=>{if(!window.jspdf){setStatus('Librairie PDF non chargée (connexion requise).','err');return;}
@@ -1696,7 +1701,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   function lockInputs(){document.querySelectorAll('.wrap input,.wrap select,.wrap textarea,.meta input,#prod').forEach(function(el){if(el.id==='projSelect')return;el.disabled=true;});document.querySelectorAll('.wrap button').forEach(function(b){if(b.closest('.seg'))return;b.style.display='none';});}
   function applyCloudView(sections){
     VIEWONLY=true;CLOUDVIEW=true;document.body.classList.add('viewonly','cloudview');
-    ['projNew','projDup','projDel','projShare','projExport','projImport','btn-pdf','btn-xlsx'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});
+    ['projNew','projDup','projDel','projShare','projExport','projExportAll','projImport','btn-pdf','btn-xlsx'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});
     document.querySelectorAll('#tabs .tab').forEach(function(b){var t=b.dataset.tab;var ok=(t!=='autorisations')&&sections.indexOf(t)>=0;b.style.display=ok?'':'none';});
     var pb=document.querySelector('.projbar');
     if(pb&&!document.getElementById('cloudban')){var ban=document.createElement('div');ban.id='cloudban';ban.className='viewban';ban.innerHTML='Accès en lecture seule — consultation uniquement, les valeurs ne sont pas modifiables.';pb.parentNode.insertBefore(ban,pb);}
@@ -1842,7 +1847,7 @@ setTimeout(function(){var _b=document.getElementById('boot');if(_b)_b.style.disp
   setBtn(null);
 })();
 
-(function(){const b=document.getElementById('build');if(b)b.textContent='Version v130';})();
+(function(){const b=document.getElementById('build');if(b)b.textContent='Version v131';})();
 </script>
 </body>
 </html>
